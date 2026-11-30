@@ -226,6 +226,7 @@ body{overflow-y:auto;overflow-x:hidden}
 }
 
 .pgrid button{position:relative}.phx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:22px;text-align:center;cursor:pointer;opacity:.85;z-index:2}.phx:hover{background:var(--bad);opacity:1}
+@media (hover:hover){.phx{opacity:0;pointer-events:none}.pgrid button:hover .phx{opacity:.9;pointer-events:auto}.pgrid button:hover .phx:hover{opacity:1}}
 </style>
 
 </head><body>
