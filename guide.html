@@ -224,6 +224,8 @@ body{overflow-y:auto;overflow-x:hidden}
 .card{overflow:visible}
 .card .body{overflow:visible}
 }
+
+.pgrid button{position:relative}.phx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:22px;text-align:center;cursor:pointer;opacity:.85;z-index:2}.phx:hover{background:var(--bad);opacity:1}
 </style>
 
 </head><body>
@@ -419,14 +421,16 @@ function srcCard(id){
 
 /* ---------- TAB 6: 사진대지 ---------- */
 const PH=D.photos||[];
+const HID=new Set(store.get("bpv-hidph",[]));
 const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex);
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 const SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"));
 function phSummary(){
-  return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · ${PH.filter(p=>!p.ex).length}장</span></div>
+  return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span></div>
   <h2>설치확인에 필요한 사진</h2>
   <p class="lead">지금까지 제출한 사진대지에서 사진만 모아 종류별로 나눴습니다. 종류를 누르면 해당 카드로 이동하고, 사진을 누르면 크게 보입니다. 주황 테두리는 사내 예시 사진입니다.</p>
   <label class="sec"><h3>현장 선택</h3><select class="sitesel" id="sitesel" aria-label="현장 선택"><option value="">전체 현장</option>${SITES.map(s=>`<option value="${s}">${s}</option>`).join("")}</select></label>
+  <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button></div>
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>
   <div class="src">사진 원본: 건물지원사업필요사진 폴더의 사진대지 PDF</div>`};
 }
@@ -436,7 +440,7 @@ function phCard(c){
   <h2>${c.name}</h2>
   ${sec("찍어야 할 것",c.g)}
   ${ex.length?`<div class="sec"><h3>예시</h3><div class="exrow">${ex.map(p=>`<button type="button" data-ph="${p.id}"><img data-src="${p.id}" alt="${p.cap}"><span>${p.cap}</span></button>`).join("")}</div></div>`:""}
-  <div class="sec"><h3>제출했던 사진</h3><div class="pgrid">${ph.map(p=>`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`).join("")}</div></div>
+  <div class="sec"><h3>제출했던 사진</h3><div class="pgrid">${ph.map(p=>`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`).join("")}</div></div>
   <div class="src">${HINT}</div>`};
 }
 
@@ -502,9 +506,12 @@ function loadPhotoNear(){
 }
 let siteF="";
 function applySite(){
-  tracks.photo.querySelectorAll(".pgrid [data-site]").forEach(b=>{b.hidden=!!siteF&&b.dataset.site!==siteF});
+  tracks.photo.querySelectorAll(".pgrid [data-site]").forEach(b=>{b.hidden=HID.has(b.dataset.ph)||(!!siteF&&b.dataset.site!==siteF)});
+  const hn=PH.filter(p=>!p.ex&&HID.has(p.id)).length;
+  const rs=tracks.photo.querySelector("#phrestore");if(rs){rs.hidden=!hn;const hb=rs.querySelector("[data-phhid]");if(hb)hb.textContent=hn}
+  const tt=tracks.photo.querySelector("[data-ptot]");if(tt)tt.textContent=PH.filter(p=>!p.ex&&!HID.has(p.id)).length;
   D.pcats.forEach(c=>{
-    const n=phByCat(c.id).filter(p=>!siteF||p.site===siteF).length;
+    const n=phByCat(c.id).filter(p=>!HID.has(p.id)&&(!siteF||p.site===siteF)).length;
     const a=tracks.photo.querySelector(`[data-pcnt="${c.id}"]`),b=tracks.photo.querySelector(`[data-pcnt2="${c.id}"]`);
     if(a)a.textContent=n;if(b)b.textContent=n+"장"+(siteF?" · "+siteF:"");
   });
@@ -512,6 +519,8 @@ function applySite(){
 document.getElementById("sitesel").addEventListener("change",e=>{siteF=e.target.value;applySite()});
 tracks.photo.addEventListener("click",e=>{
   const j=e.target.closest("[data-pjump]");if(j){goto(+j.dataset.pjump);return}
+  if(e.target.closest("[data-phrestore]")){HID.clear();store.set("bpv-hidph",[]);applySite();return}
+  const hx=e.target.closest("[data-phx]");if(hx){e.stopPropagation();const id=hx.closest("[data-ph]").dataset.ph;HID.add(id);store.set("bpv-hidph",[...HID]);applySite();return}
   const b=e.target.closest("[data-ph]");if(!b)return;
   const card=b.closest(".card");
   const btns=[...card.querySelectorAll("[data-ph]")].filter(x=>!x.hidden);
@@ -519,6 +528,7 @@ tracks.photo.addEventListener("click",e=>{
   openGallery(items,btns.indexOf(b),null);
 });
 
+applySite();
 const q=document.getElementById("q"),qclr=document.getElementById("qclr"),res=document.getElementById("results");
 
 function applyYear(){
