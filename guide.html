@@ -213,6 +213,17 @@ td.num{font-family:var(--f-mono);white-space:nowrap}
 .vs.z{justify-content:flex-start}
 .vs img{display:block;width:calc(100% - 20px);max-width:none;height:auto;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.25);margin:0 10px}
 .vs .ph{font-size:13px;color:#fff;opacity:.7;padding:40px}
+
+/* PC: 카드 안쪽 스크롤 없이 페이지 전체가 위아래로 스크롤 */
+@media (min-width:760px){
+html,body{height:auto}
+body{overflow-y:auto;overflow-x:hidden}
+.app{height:auto;min-height:100vh;grid-template-rows:auto auto auto auto auto}
+.stage{min-height:300px}
+.track{height:auto;overflow-y:visible;align-items:stretch;padding-block:10px 14px}
+.card{overflow:visible}
+.card .body{overflow:visible}
+}
 </style>
 
 </head><body>
@@ -574,7 +585,7 @@ next.addEventListener("click",()=>goto(curIndex()+1));
 function showTab(id){
   curTab=id;store.set("bpv-tab",id);
   TABS.forEach(t=>{tracks[t.id].hidden=t.id!==id;document.getElementById("tab-"+t.id).setAttribute("aria-selected",String(t.id===id))});
-  document.getElementById("years").style.visibility=TABS.find(t=>t.id===id).years?"visible":"hidden";
+  document.getElementById("years").style.display=TABS.find(t=>t.id===id).years?"":"none";
   res.hidden=true;
   requestAnimationFrame(updatePager);
 }
