@@ -227,6 +227,8 @@ body{overflow-y:auto;overflow-x:hidden}
 
 .pgrid button{position:relative}.phx{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:22px;text-align:center;cursor:pointer;opacity:.85;z-index:2}.phx:hover{background:var(--bad);opacity:1}
 @media (hover:hover){.phx{opacity:0;pointer-events:none}.pgrid button:hover .phx{opacity:.9;pointer-events:auto}.pgrid button:hover .phx:hover{opacity:1}}
+
+.vs.fit{align-items:center}.vs.fit img{width:calc(100% - 24px)!important;height:calc(100vh - 150px);object-fit:contain;margin:0 auto;background:transparent;box-shadow:none}
 </style>
 
 </head><body>
@@ -627,7 +629,7 @@ function openGallery(items,index,doc){
   vitems=items;vcur=doc;
   vdoc.hidden=!doc;if(doc)vdoc.value=doc;
   vtrack.innerHTML=items.map((it,i)=>`<div class="vs"><img alt="${it.label}" data-i="${i}"></div>`).join("");
-  zi=0;applyZoom();viewer.hidden=false;
+  zi=0;applyZoom();viewer.hidden=false;try{parent.postMessage({gviewer:1},"*")}catch(e){}
   requestAnimationFrame(()=>{vgo(index,false);document.getElementById("vclose").focus()});
 }
 function loadNear(i){
@@ -653,11 +655,11 @@ function openViewer(id,p){
   if(i<0){i=list.findIndex(x=>x>=p);if(i<0)i=list.length-1}
   openGallery(list.map(pg=>({src:pageSrc(id,pg),label:`p.${pg} / ${D.pages[id].total}쪽 · ${D.meta[id].short}`})),i,id);
 }
-function closeViewer(){viewer.hidden=true;vtrack.innerHTML="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function closeViewer(){viewer.hidden=true;try{parent.postMessage({gviewer:0},"*")}catch(e){}vtrack.innerHTML="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function applyZoom(){
   const z=ZOOMS[zi];
   vtrack.classList.toggle("zoomed",z>1);
-  [...vtrack.children].forEach(s=>{s.classList.toggle("z",z>1);s.querySelector("img").style.width=`calc(${z*100}% - 20px)`});
+  [...vtrack.children].forEach(s=>{s.classList.toggle("z",z>1);const fit=z===1&&!vcur;s.classList.toggle("fit",fit);s.querySelector("img").style.width=fit?"":`calc(${z*100}% - 20px)`});
   document.getElementById("vzo").disabled=zi===0;document.getElementById("vzi").disabled=zi===ZOOMS.length-1;
 }
 document.getElementById("vzi").addEventListener("click",()=>{const i=vIndex();zi=Math.min(zi+1,ZOOMS.length-1);applyZoom();vgo(i,false)});
