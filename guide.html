@@ -229,6 +229,14 @@ body{overflow-y:auto;overflow-x:hidden}
 @media (hover:hover){.phx{opacity:0;pointer-events:none}.pgrid button:hover .phx{opacity:.9;pointer-events:auto}.pgrid button:hover .phx:hover{opacity:1}}
 
 .vs.fit{align-items:center}.vs.fit img{width:calc(100% - 24px)!important;height:calc(100vh - 150px);object-fit:contain;margin:0 auto;background:transparent;box-shadow:none}
+
+@media (min-width:760px){
+.viewer.modal{background:rgba(10,15,20,.5);grid-template-columns:minmax(0,min(1100px,94%));justify-content:center;padding:4vh 0}
+.viewer.modal .vbar{border-radius:16px 16px 0 0;padding-top:8px}
+.viewer.modal .vfoot{border-radius:0 0 16px 16px}
+.viewer.modal .vtrack{background:var(--paper)}
+.viewer.modal .vs.fit img{height:calc(92vh - 140px)}
+}
 </style>
 
 </head><body>
@@ -627,7 +635,7 @@ let vitems=[];
 function openGallery(items,index,doc){
   if(viewer.hidden)lastFocus=document.activeElement;
   vitems=items;vcur=doc;
-  vdoc.hidden=!doc;if(doc)vdoc.value=doc;
+  vdoc.hidden=!doc;if(doc)vdoc.value=doc;viewer.classList.toggle("modal",!doc);
   vtrack.innerHTML=items.map((it,i)=>`<div class="vs"><img alt="${it.label}" data-i="${i}"></div>`).join("");
   zi=0;applyZoom();viewer.hidden=false;
   requestAnimationFrame(()=>{vgo(index,false);document.getElementById("vclose").focus()});
@@ -665,6 +673,7 @@ function applyZoom(){
 document.getElementById("vzi").addEventListener("click",()=>{const i=vIndex();zi=Math.min(zi+1,ZOOMS.length-1);applyZoom();vgo(i,false)});
 document.getElementById("vzo").addEventListener("click",()=>{const i=vIndex();zi=Math.max(zi-1,0);applyZoom();vgo(i,false)});
 document.getElementById("vclose").addEventListener("click",closeViewer);
+viewer.addEventListener("click",e=>{if(e.target===viewer&&viewer.classList.contains("modal"))closeViewer()});
 vprev.addEventListener("click",()=>vgo(vIndex()-1));
 vnext.addEventListener("click",()=>vgo(vIndex()+1));
 vdoc.addEventListener("change",()=>openViewer(vdoc.value,D.pages[vdoc.value].list[0]));
