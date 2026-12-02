@@ -352,7 +352,6 @@ body.f10,body.f10 :is(input,select,textarea,button,table,th,td,code){font-family
 .gm-r{display:flex;gap:6px}
 .gear-menu .font-sel{position:static !important;transform:none !important;display:block !important;width:100%;margin-bottom:8px}
 @media(max-width:700px){.tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;white-space:nowrap;font-size:15px;padding:8px 12px}.header{padding:8px 12px !important;min-height:44px !important}}
-#guideFrame.gfull{position:fixed !important;inset:0;width:100vw !important;height:100vh !important;height:100dvh !important;z-index:9999;border-radius:0 !important}
 </style>
 </head>
 <body>
@@ -1257,7 +1256,6 @@ window.tabDP=e=>{e.preventDefault();const el=e.currentTarget,to=el.dataset.k,fro
   const r=el.getBoundingClientRect(),after=e.clientX>=r.left+r.width/2;
   const ks=tabOrder().map(t=>t.k).filter(k=>k!==from);let i=ks.indexOf(to);if(after)i++;ks.splice(i,0,from);
   try{localStorage.setItem('bst_taborder',JSON.stringify(ks))}catch(x){}_tabDrag=null;render();};
-window.addEventListener('message',e=>{if(e.data&&typeof e.data==='object'&&'gviewer' in e.data){const f=document.getElementById('guideFrame');if(f)f.classList.toggle('gfull',!!e.data.gviewer);}});
 window.fixGuideH=function(){const f=document.getElementById('guideFrame');if(!f)return;f.style.height=Math.max(window.innerWidth<=700?560:400,window.innerHeight-f.getBoundingClientRect().top-6)+'px';};
 window.toggleFontSel=()=>{window._fsOpen=!window._fsOpen;const e=document.getElementById('gearMenu');if(e)e.style.display=window._fsOpen?'block':'none';};
 function render(){
