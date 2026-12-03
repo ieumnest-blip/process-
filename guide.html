@@ -263,8 +263,11 @@ body{overflow:visible}
 .card .body{overflow:visible;max-height:none}
 }
 
-.phauth{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
-.phauth .btn{padding:4px 10px;font-size:13px}.phauth .who{font-weight:700;color:var(--ink)}
+.khead .phauth{margin-left:auto;display:inline-flex;gap:6px;align-items:center}
+.phic{all:unset;box-sizing:border-box;cursor:pointer;width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:var(--surface2);color:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;line-height:1}
+.phic:hover{color:var(--ink);border-color:var(--muted)}.phic.on{color:#fff;background:#2f6fd0;border-color:#2f6fd0}.phic.add{color:#2f6fd0}
+.phic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.phgpn{font-size:12px;color:#d6453a;margin:-4px 0 6px}
 .phadd{margin-left:8px;padding:2px 9px;font-size:12px;vertical-align:middle}.phadd[hidden]{display:none}
 .phdel{background:rgba(214,69,58,.85)!important}
 .pgrid button[data-extra] .th{border-color:#2f6fd0}
@@ -483,11 +486,10 @@ const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
 const EXTRA={};let GPU=null,GPN="";
 function phSummary(){
-  return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span></div>
+  return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
   <p class="lead">지금까지 제출한 사진대지에서 사진만 모아 종류별로 나눴습니다. 종류를 누르면 해당 카드로 이동하고, 사진을 누르면 크게 보입니다. 주황 테두리는 사내 예시 사진입니다.</p>
   <label class="sec"><h3>현장 선택</h3><select class="sitesel" id="sitesel" aria-label="현장 선택"><option value="">전체 현장</option>${SITES.map(s=>`<option value="${s}">${s}</option>`).join("")}</select></label>
-  <div class="sec phauth" id="phauth"></div>
   <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button></div>
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>
   <div class="src">사진 원본: 건물지원사업필요사진 폴더의 사진대지 PDF</div>`};
@@ -608,10 +610,12 @@ function refreshPhotos(){
   syncStageH();postH();
 }
 function drawPhAuth(){
-  const el=tracks.photo.querySelector("#phauth");if(!el)return;
-  if(!window.__GP){el.innerHTML=GPN?`<span>${GPN}</span>`:"";return}
-  el.innerHTML=GPU?`<span class="who">✔ ${GPU}</span><button type="button" class="btn pri" data-phaddtop>＋ 사진 추가</button><button type="button" class="btn" data-phlogout>로그아웃</button>${GPN?`<span>${GPN}</span>`:""}`
-    :`<button type="button" class="btn" data-phlogin>🔒 로그인 (사진 추가·삭제)</button>${GPN?`<span style="color:#d6453a">${GPN}</span>`:""}`;
+  const el=tracks.photo.querySelector("#phauth"),mg=tracks.photo.querySelector("#phgpn");if(!el)return;
+  if(mg){mg.textContent=GPN;mg.hidden=!GPN}
+  if(!window.__GP){el.innerHTML="";return}
+  const ico='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-3.6 0-8 1.8-8 5.3V21h16v-1.5c0-3.5-4.4-5.3-8-5.3z"/></svg>';
+  el.innerHTML=GPU?`<button type="button" class="phic add" data-phaddtop title="사진 추가" aria-label="사진 추가">＋</button><button type="button" class="phic on" data-phlogout title="로그아웃 (${GPU})" aria-label="로그아웃">${ico}</button>`
+    :`<button type="button" class="phic" data-phlogin title="로그인 (사진 추가·삭제)" aria-label="로그인">${ico}</button>`;
 }
 async function ensureExtras(ids){
   await Promise.all(ids.map(async id=>{if(EXTRA[id])return;try{const d=await window.__GP.img(id.slice(2));if(d)EXTRA[id]=d}catch(e){console.warn("사진 불러오기 실패",e)}}));
