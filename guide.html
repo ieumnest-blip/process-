@@ -288,6 +288,7 @@ body{overflow:visible}
 .catl button{padding:7px 8px;letter-spacing:-.03em}
 }
 .catl button{word-break:keep-all}
+.khead .phhome{margin-left:auto}
 </style>
 
 </head><body>
@@ -507,7 +508,7 @@ function phSummary(){
 }
 function phCard(c){
   const ex=exByCat(c.id),ph=phByCat(c.id);
-  return {title:"사진 · "+c.name,html:`<div class="khead"><span class="chip ${c.req[1]}">${c.req[0]}</span><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span></div>
+  return {title:"사진 · "+c.name,html:`<div class="khead"><span class="chip ${c.req[1]}">${c.req[0]}</span><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button></div>
   <h2>${c.name}</h2>
   ${sec("찍어야 할 것",c.g)}
   ${ex.length?`<div class="sec"><h3>예시</h3><div class="exrow">${ex.map(p=>`<button type="button" data-ph="${p.id}"><img data-src="${p.id}" alt="${p.cap}"><span>${p.cap}</span></button>`).join("")}</div></div>`:""}
@@ -593,6 +594,7 @@ function applySite(){
 tracks.photo.addEventListener("change",e=>{if(e.target.id==="sitesel"){siteF=e.target.value;applySite()}});
 tracks.photo.addEventListener("click",e=>{
   const j=e.target.closest("[data-pjump]");if(j){goto(+j.dataset.pjump);return}
+  if(e.target.closest("[data-phhome]")){goto(0);return}
   if(e.target.closest("[data-phrestore]")){HID.clear();store.set("bpv-hidph",[]);applySite();return}
   const ad=e.target.closest("[data-phadd]");if(ad){openPhDlg(ad.dataset.phadd);return}
   const gi=e.target.closest("[data-phlogin]");if(gi){phLogin();return}
