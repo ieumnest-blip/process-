@@ -251,6 +251,17 @@ body{overflow-y:auto;overflow-x:hidden}
 /* 칸 위치 고정: 연도줄을 숨겨도 카드 칸(1fr)이 밀리지 않게 */
 .app>.top{grid-row:1}.app>.tabwrap{grid-row:2}.app>.years{grid-row:3}.app>.stage{grid-row:4}.app>.pager{grid-row:5}
 @media (max-width:759px){.track{touch-action:pan-y pinch-zoom}}
+
+/* 모바일: 제목·탭만 바깥 페이지에 고정, 가이드 안의 검색·탭도 함께 스크롤 (카드 높이만큼 늘어남) */
+@media (max-width:759px){
+html,body{height:auto}
+body{overflow:visible}
+.app{height:auto;min-height:0;grid-template-rows:auto auto auto auto auto}
+.stage{min-height:0}
+.track{height:auto;align-items:flex-start;padding-block:8px 10px}
+.card{height:auto;max-height:none;overflow:visible}
+.card .body{overflow:visible;max-height:none}
+}
 </style>
 
 </head><body>
@@ -599,7 +610,12 @@ function curIndex(){
   let best=0,bd=Infinity;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft-padL(tr)-tr.scrollLeft);if(d<bd){bd=d;best=i}});return best;
 }
 let raf=0;function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;updatePager()})}
-function updatePager(){
+function postH(){if(innerWidth>=760)return;try{parent.postMessage({gh:document.documentElement.scrollHeight},"*")}catch(e){}}
+function syncStageH(){const tr=tracks[curTab];if(!tr)return;
+  if(innerWidth>=760){tr.style.height="";return}
+  const cards=visibleCards(tr),c=cards[curIndex()];if(!c)return;const cs=getComputedStyle(tr);
+  tr.style.height=Math.ceil(c.getBoundingClientRect().height+(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0))+"px";postH();}
+function updatePager(){syncStageH();
   const tr=tracks[curTab],cards=visibleCards(tr);const i=curIndex(),n=cards.length;
   const atEnd=tr.scrollLeft+tr.clientWidth>=tr.scrollWidth-4;
   prev.disabled=i<=0&&tr.scrollLeft<4;next.disabled=i>=n-1||atEnd;
@@ -659,7 +675,7 @@ function openGallery(items,index,doc){
   vitems=items;vcur=doc;
   vdoc.hidden=!doc;if(doc)vdoc.value=doc;viewer.classList.toggle("modal",!doc);
   vtrack.innerHTML=items.map((it,i)=>`<div class="vs"><img alt="${it.label}" data-i="${i}"></div>`).join("");
-  zi=0;applyZoom();viewer.hidden=false;
+  zi=0;applyZoom();viewer.hidden=false;if(innerWidth<760)try{parent.postMessage({gviewer:1},"*")}catch(e){}
   requestAnimationFrame(()=>{vgo(index,false);document.getElementById("vclose").focus()});
 }
 function loadNear(i){
@@ -685,7 +701,7 @@ function openViewer(id,p){
   if(i<0){i=list.findIndex(x=>x>=p);if(i<0)i=list.length-1}
   openGallery(list.map(pg=>({src:pageSrc(id,pg),label:`p.${pg} / ${D.pages[id].total}쪽 · ${D.meta[id].short}`})),i,id);
 }
-function closeViewer(){viewer.hidden=true;vtrack.innerHTML="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function closeViewer(){viewer.hidden=true;if(innerWidth<760)try{parent.postMessage({gviewer:0},"*")}catch(e){}vtrack.innerHTML="";if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 function applyZoom(){
   const z=ZOOMS[zi];
   vtrack.classList.toggle("zoomed",z>1);
@@ -767,7 +783,8 @@ res.addEventListener("click",e=>{
 
 showTab(curTab);
 applyYear();
-})();
-</script>
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>syncStageH());document.querySelectorAll(".card").forEach(c=>ro.observe(c))}
+addEventListener("resize",()=>{syncStageH();postH()});setTimeout(()=>{syncStageH();postH()},300);
+})();</script>
 
 </body></html>

@@ -356,8 +356,8 @@ body.f10,body.f10 :is(input,select,textarea,button,table,th,td,code){font-family
 
 /* 설치확인 통계: 연도·차수 옆, 테두리 없이 밑줄 */
 .tb-left .tb-stats{margin-left:16px;gap:16px;flex-wrap:wrap}
-.tb-left .tbs{background:none;border:none;border-radius:0;border-bottom:2.5px solid #e8820c;padding:1px 3px;font-size:17px;color:#5c6b86}
-.tb-left .tbs b{font-size:19px}
+.tb-left .tbs{background:none;border:none;border-radius:0;border-bottom:2.5px solid #2f6fd0;padding:1px 3px;font-size:17px;color:#5c6b86}
+.tb-left .tbs b{font-size:19px;color:#2f6fd0}
 /* 설치확인 본부·키워드: 사업신청·사업변경과 같은 밑줄 모양 */
 .hx-fxfilters .stage-pill{border:none !important;background:none !important;border-radius:0 !important;border-bottom:3px solid transparent !important;font-size:16px !important;font-weight:500;color:#5c6b86 !important;padding:2px 9px !important;box-shadow:none !important}
 .hx-fxfilters .stage-pill b{color:#e8820c}
@@ -391,11 +391,11 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .round-panel-title{font-size:20px}
 .round-panel-stat{font-size:15px}.round-panel-stat b{font-size:19px}
 .dur-cards{gap:6px}
-.dur-card{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:2px 10px;padding:8px 12px}
+.dur-card{flex:1 1 100%;min-width:0;flex-wrap:nowrap;justify-content:space-between;align-items:baseline;gap:6px;padding:8px 10px}
 .dur-card.dur-empty{flex:1 1 100%}
-.dl{white-space:normal;font-size:14px}
-.dv{white-space:nowrap;font-size:18px;letter-spacing:0}
-.dv-tag{white-space:nowrap}
+.dl{white-space:nowrap;font-size:min(14px,3.6vw)}
+.dv{white-space:nowrap;font-size:min(17px,4.4vw);letter-spacing:0}
+.dv-tag{white-space:nowrap;font-size:11px}
 .sec-dur{font-size:16px;gap:6px 12px}
 .stage-pills{gap:5px}
 .stage-pill{font-size:14px;padding:3px 9px}
@@ -405,8 +405,18 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .tbs{flex:0 1 auto;min-width:0}
 .tb-left .tb-stats{margin-left:0;margin-top:4px;flex:1 1 100%}
 .tb-left{flex-wrap:wrap !important;overflow-x:visible}
+/* 검색 없는 탭: 빈 칸 제거 */
+.toolbar{gap:6px}
+.toolbar.nosearch .tb-right,.toolbar.nosearch .tb-mid:empty{display:none}
+.chips:empty{display:none}
+.tb-left .tbs{border-bottom-width:2px}
+/* 달력: 위아래 스크롤 없이, 좌우로만 */
+.gt-scroll{overflow-x:auto;overflow-y:visible;margin:0 8px;-webkit-overflow-scrolling:touch}
+.gt-scroll .gt-wrap{margin:0;min-width:860px;overflow:visible}
+.gt-scroll .gt-name{flex:0 0 120px !important;position:sticky;left:0;z-index:4;background:#fff}
+.gt-scroll .gt-head .gt-name{background:#eef3fb}
+.gt-scroll .gt-bt{font-size:13px !important}
 /* 평균·최소~최대, 본부는 한 줄 */
-.gt-name{font-size:13px !important;flex-basis:84px !important}
 .gt-mh{font-size:11px !important;white-space:nowrap}
 .gt-bt{font-size:12px !important}
 .gt-ph em{display:none}
@@ -473,13 +483,11 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .hx-card .badge,.hxt .badge{font-size:15px}
 }
 @media(max-width:700px){
-html.guide-mob,html.guide-mob body{height:100dvh;overflow:hidden}
-html.guide-mob .header{min-height:34px !important;padding:3px 10px !important}
-html.guide-mob .site-title{font-size:16px !important;line-height:1.1}
-html.guide-mob .site-title-img{max-height:28px}
-html.guide-mob .hd-tools{display:none}
-html.guide-mob .tab{padding:5px 10px;font-size:14px}
-html.guide-mob .tabs{padding-top:4px}
+/* 모든 탭 화면에서 탭 크기를 가이드라인 화면과 똑같이 */
+.tab{padding:5px 10px !important;font-size:14px !important}
+.tabs{padding-top:4px !important}
+#guideFrame.gfull{position:fixed !important;inset:0;width:100vw !important;height:100dvh !important;z-index:9999;border-radius:0 !important}
+}
 }
 @media(max-width:700px){
 /* 제목줄 + 탭 고정, 내용만 스크롤 */
@@ -1391,9 +1399,11 @@ window.tabDP=e=>{e.preventDefault();const el=e.currentTarget,to=el.dataset.k,fro
   const ks=tabOrder().map(t=>t.k).filter(k=>k!==from);let i=ks.indexOf(to);if(after)i++;ks.splice(i,0,from);
   try{localStorage.setItem('bst_taborder',JSON.stringify(ks))}catch(x){}_tabDrag=null;render();};
 window.fixGuideH=function(){const f=document.getElementById('guideFrame');if(!f)return;
-  if(window.innerWidth<=700){window.scrollTo(0,0);const vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;const top=f.getBoundingClientRect().top;f.style.height=Math.max(280,Math.floor(vh-top-2))+'px';}
+  if(window.innerWidth<=700){if(!f.dataset.h)f.style.height=Math.max(400,window.innerHeight-f.getBoundingClientRect().top)+'px';}
   else f.style.height=Math.max(400,window.innerHeight-f.getBoundingClientRect().top-6)+'px';};
-if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(cv==='guide')fixGuideH();});
+window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object')return;const f=document.getElementById('guideFrame');if(!f)return;
+  if('gh' in d&&window.innerWidth<=700&&!f.classList.contains('gfull')){f.dataset.h='1';f.style.height=Math.ceil(d.gh)+'px';}
+  if('gviewer' in d&&window.innerWidth<=700){f.classList.toggle('gfull',!!d.gviewer);if(!d.gviewer&&f.dataset.h){}}});
 window.toggleFontSel=()=>{window._fsOpen=!window._fsOpen;const e=document.getElementById('gearMenu');if(e)e.style.display=window._fsOpen?'block':'none';};
 function render(){
   if(cv==='date')cv='duration';
@@ -1411,7 +1421,7 @@ function render(){
   <div class="tabs">
     ${tabOrder().map(t=>`<button class="tab ${cv===t.k?'active':''}" draggable="true" data-k="${t.k}" onclick="sv('${t.k}')" ondragstart="tabDS(event)" ondragover="tabDO(event)" ondragleave="tabDL(event)" ondrop="tabDP(event)" ondragend="tabDE(event)" title="끌어서 순서 변경">${t.l}</button>`).join('')}
   </div>
-  <div class="toolbar">
+  <div class="toolbar${(cv==='chg'||cv==='app'||cv==='inst')?' nosearch':''}">
     ${yrBar}<div class="tb-mid">${cv==='inst'?'':regBar}</div>
     <div class="tb-right">
     ${(cv==='chg'||cv==='app'||cv==='inst')?'':`<div class="search-wrap">
@@ -1426,7 +1436,6 @@ function render(){
   <div class="content" id="ct">${ctHtml}</div>`;
   document.getElementById('app').innerHTML=h;
   applyFont();checkFonts();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(window.layoutGantt&&cv==='calendar')layoutGantt()});
-  document.documentElement.classList.toggle('guide-mob',cv==='guide');
   {const hd=document.querySelector('.header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:48)+'px');}
   if(cv==='guide'){document.querySelectorAll('.toolbar,.chips').forEach(x=>x.style.display='none');fixGuideH();}{const a=document.querySelector('.tab.active'),t=document.querySelector('.tabs');if(a&&t&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-12;}
   if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}
@@ -1696,7 +1705,7 @@ function rGantt(fl){
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button></div>
    <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><i style="background:${p.c}">${p.ic}</i><b>${p.l}</b><em>${p.d}</em></span>`).join('')+`</div><div class="gt-sub">사선·점선 막대 = 아직 완료 전(오늘까지) · 🟠보완요청 🔴반려 · 막대를 누르면 일정</div></div>
-   <div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
+   <div class="gt-scroll" id="gt-scroll"><div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
   for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
   h+=`</div></div><div class="gt-body">`;
   rows.forEach(r=>{
@@ -1709,7 +1718,7 @@ function rGantt(fl){
       return `<div class="gt-bar${g.done?'':' ing'}" style="left:${l}%;width:${w}%;background:${c};--c:${c}" title="${PH[g.ph].l} ${g.start} → ${g.end||'진행중'}${g.n>1?' ('+g.n+'건)':''}" ${r.site?`onclick="showSiteEvents('${r.site.replace(/'/g,"\\'")}')"`:''}>${g.ph==='app'?mk:''}<span class="gt-bt">${txt}</span></div>`;}).join('');
     h+=`<div class="gt-row"><div class="gt-name" title="${esc(r.name)}">${esc(r.name)}</div><div class="gt-area">${bars}</div></div>`;
   });
-  return h+`</div><div class="gt-today" id="gt-today"></div></div>`;
+  return h+`</div><div class="gt-today" id="gt-today"></div></div></div>`;
 }
 window.showSiteEvents=st=>{
   const ev=data.filter(x=>x.site===st).sort((a,b)=>a.date<b.date?-1:1);
@@ -1739,6 +1748,14 @@ window.layoutGantt=function(){
 };
 window.fixYearH=function(){
   const w=document.getElementById('yr-wrap');if(!w)return;
+  if(window.innerWidth<=700){
+    w.style.height='auto';
+    const rows=w.querySelectorAll('.gt-row');rows.forEach(r=>r.style.height='30px');
+    w.querySelectorAll('.gt-body').forEach(b=>b.style.overflowY='visible');
+    setTimeout(()=>{if(window.layoutGantt)layoutGantt();const t=document.getElementById('gt-today');const d=new Date();if(t&&d.getFullYear()===cy){const a=w.querySelector('.gt-head .gt-area').getBoundingClientRect(),wr=w.getBoundingClientRect();t.style.left=(a.left-wr.left+a.width*((d-new Date(cy,0,1))/(new Date(cy+1,0,1)-new Date(cy,0,1))))+'px';t.style.display='block';}
+      const sc=document.getElementById('gt-scroll');if(sc&&!sc.dataset.pos){sc.dataset.pos='1';const bs=[...w.querySelectorAll('.gt-bar')];if(bs.length){const wl=w.getBoundingClientRect().left;const ml=Math.min(...bs.map(b=>b.getBoundingClientRect().left-wl));sc.scrollLeft=Math.max(0,ml-140);}}},0);
+    return;
+  }
   const top=w.getBoundingClientRect().top;
   w.style.height=Math.max(420,window.innerHeight-top-14)+'px';
   setTimeout(()=>{if(window.layoutGantt)layoutGantt();},0);
