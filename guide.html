@@ -488,8 +488,6 @@ const EXTRA={};let GPU=null,GPN="";
 function phSummary(){
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
-  <p class="lead">지금까지 제출한 사진대지에서 사진만 모아 종류별로 나눴습니다. 종류를 누르면 해당 카드로 이동하고, 사진을 누르면 크게 보입니다. 주황 테두리는 사내 예시 사진입니다.</p>
-  <label class="sec"><h3>현장 선택</h3><select class="sitesel" id="sitesel" aria-label="현장 선택"><option value="">전체 현장</option>${SITES.map(s=>`<option value="${s}">${s}</option>`).join("")}</select></label>
   <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button></div>
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>
   <div class="src">사진 원본: 건물지원사업필요사진 폴더의 사진대지 PDF</div>`};
