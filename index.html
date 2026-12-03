@@ -353,9 +353,34 @@ body.f10,body.f10 :is(input,select,textarea,button,table,th,td,code){font-family
 .gear-menu .font-sel{position:static !important;transform:none !important;display:block !important;width:100%;margin-bottom:8px}
 @media(max-width:700px){.tabs{overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;white-space:nowrap;font-size:15px;padding:8px 12px}.header{padding:8px 12px !important;min-height:44px !important}}
 
+
+/* 설치확인 통계: 연도·차수 옆, 테두리 없이 밑줄 */
+.tb-left .tb-stats{margin-left:16px;gap:16px;flex-wrap:wrap}
+.tb-left .tbs{background:none;border:none;border-radius:0;border-bottom:2.5px solid #e8820c;padding:1px 3px;font-size:17px;color:#5c6b86}
+.tb-left .tbs b{font-size:19px}
+/* 설치확인 본부·키워드: 사업신청·사업변경과 같은 밑줄 모양 */
+.hx-fxfilters .stage-pill{border:none !important;background:none !important;border-radius:0 !important;border-bottom:3px solid transparent !important;font-size:16px !important;font-weight:500;color:#5c6b86 !important;padding:2px 9px !important;box-shadow:none !important}
+.hx-fxfilters .stage-pill b{color:#e8820c}
+.hx-fxfilters .stage-pill.active{border-bottom-color:#e8820c !important;color:#22336b !important;font-weight:700}
+.hx-fxfilters .hx-prl{font-size:15px}
+.hx-fxfilters .stage-pills{gap:2px}
+
+
+/* 달력 기간표: 구분이 잘 되게 + 글자 키움 */
+.gt-note{font-size:16px;text-align:left;padding:2px 12px 8px}
+.gt-leg{display:flex;flex-wrap:wrap;gap:6px 10px;margin-bottom:5px}
+.gt-ph{display:inline-flex;align-items:center;gap:6px;margin:0;padding:3px 10px 3px 4px;border:2px solid var(--c);border-radius:999px;background:#fff;font-size:16px}
+.gt-ph i{width:22px;height:22px;border-radius:50%;margin:0;color:#fff;font-style:normal;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.gt-ph b{color:var(--c);font-weight:800}
+.gt-ph em{font-style:normal;color:#5c6b86;font-weight:500;font-size:14px}
+.gt-sub{font-size:14px;color:#5c6b86}
+.gt-name{font-size:16px !important}
+.gt-bt{font-size:14px !important}
+.gt-mh{font-size:15px !important}
+
 /* ===== 모바일 정리 (PC는 그대로) ===== */
 @media(max-width:700px){
-html,body{overflow-x:hidden;max-width:100%}
+html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 /* 1차·2차 두 칸 → 위아래로 */
 .split-view{flex-direction:column}
 .split-view>.split-pane{min-width:0 !important;width:100% !important;flex:none !important;overflow-x:visible}
@@ -366,23 +391,41 @@ html,body{overflow-x:hidden;max-width:100%}
 .round-panel-title{font-size:20px}
 .round-panel-stat{font-size:15px}.round-panel-stat b{font-size:19px}
 .dur-cards{gap:6px}
-.dur-card{flex:1 1 calc(50% - 6px);min-width:0;flex-wrap:wrap;gap:2px 8px;padding:8px 10px}
+.dur-card{flex:1 1 100%;min-width:0;flex-wrap:wrap;gap:2px 10px;padding:8px 12px}
 .dur-card.dur-empty{flex:1 1 100%}
 .dl{white-space:normal;font-size:14px}
-.dv{white-space:normal;font-size:19px}
+.dv{white-space:nowrap;font-size:18px;letter-spacing:0}
+.dv-tag{white-space:nowrap}
 .sec-dur{font-size:16px;gap:6px 12px}
 .stage-pills{gap:5px}
 .stage-pill{font-size:14px;padding:3px 9px}
 /* 설치확인 통계 칩, 보완내역 머리글 */
 .tb-mid{overflow-x:visible}
-.tb-stats{flex:1 1 100%;min-width:0;flex-wrap:wrap;justify-content:center;gap:5px}
+.tb-stats{flex:1 1 100%;min-width:0;flex-wrap:wrap;justify-content:flex-start;gap:6px 14px}
 .tbs{flex:0 1 auto;min-width:0}
+.tb-left .tb-stats{margin-left:0;margin-top:4px;flex:1 1 100%}
+.tb-left{flex-wrap:wrap !important;overflow-x:visible}
+/* 평균·최소~최대, 본부는 한 줄 */
+.gt-name{font-size:13px !important;flex-basis:84px !important}
+.gt-mh{font-size:11px !important;white-space:nowrap}
+.gt-bt{font-size:12px !important}
+.gt-ph em{display:none}
+.gt-ph{font-size:15px}
+.gt-note{padding:2px 8px 6px}
+
+.hx-h{font-size:17px}
+.hx-st{display:flex;flex-wrap:nowrap;margin:4px 0 0;gap:10px;font-size:14px;white-space:nowrap;overflow-x:auto}
+.hx-st-i{white-space:nowrap}
+.hx-regs{display:flex;margin:6px 0 0;padding:0;border-left:0;overflow-x:auto;max-width:100%}
+.hx-regs .stage-pills,.hx-fxfilters .stage-pills{flex-wrap:nowrap !important;white-space:nowrap;overflow-x:auto;max-width:100%}
+.hx-regs .stage-pill,.hx-fxfilters .stage-pill{font-size:13px !important;padding:2px 4px !important;white-space:nowrap}
+.hx-regs .hx-prl,.hx-fxfilters .hx-prl{font-size:14px;min-width:0;white-space:nowrap;flex:none}
 .tbs{white-space:normal;font-size:14px;padding:3px 10px}
 .tbs b{font-size:15px}
 .hx-fxhead{flex-wrap:wrap;overflow:visible}
 .hx-fxsec-t{white-space:normal;font-size:20px}
 .hx-fxfilters,.hx-fxhead>.hx-fxfilters{flex:1 1 100%;min-width:0;flex-wrap:wrap}
-.hx-fxfilters .stage-pills{flex:1 1 100%;min-width:0;flex-wrap:wrap}
+.hx-fxfilters .stage-pills{flex:1 1 100%;min-width:0}
 .hx-fxsec-t .n{display:inline-block;margin-left:6px;font-size:15px}
 .hx-fxfilters .hx-kwbtn{margin-left:0}
 .hx-h{font-size:19px}
@@ -437,6 +480,11 @@ html.guide-mob .site-title-img{max-height:28px}
 html.guide-mob .hd-tools{display:none}
 html.guide-mob .tab{padding:5px 10px;font-size:14px}
 html.guide-mob .tabs{padding-top:4px}
+}
+@media(max-width:700px){
+/* 제목줄 + 탭 고정, 내용만 스크롤 */
+.header{position:sticky !important;top:0;z-index:310}
+.tabs{top:var(--hh,48px) !important;z-index:300}
 }
 </style>
 </head>
@@ -1184,11 +1232,11 @@ function rHist(kind){
   const withFix=list.filter(r=>r.items.some(i=>HIST_FIX.test(i.result))).length;
   const done=list.filter(r=>{if(kind==='app')return !!histSel(r);const l=[...r.items].sort((a,b)=>b.no-a.no)[0];return l&&l.result==='적합';}).length;
   if(kind==='inst'){
-    window._regBar=`<div class="tb-stats"><span class="tbs">설치확인 현장 <b>${list.length}건</b></span><span class="tbs">보완 이력 있음 <b>${withFix}건</b></span><span class="tbs">최종 결과 적합 <b class="ok">${done}건</b></span></div>`;
+    window._regBar=`<div class="tb-stats"><span class="tbs">설치확인 현장 <b>${list.length}건</b></span><span class="tbs">보완 이력 없음 <b>${list.length-withFix}건</b></span></div>`;
     return histCards(kind);
   }
   const durs=list.map(r=>histDoneDays(kind,r));
-  const pre=`<span class="hx-st-i">${HIST_LABEL[kind]} 현장 <b>${list.length}곳</b></span><span class="hx-st-i">보완 이력 있음 <b>${withFix}건</b></span>`;
+  const pre='';
   const body=histCards(kind);const rb=window._regBar||'';window._regBar='';
   const h=`<div class="hx-h">${kind==='app'?'처리이력 · 보완내역':HIST_LABEL[kind]+' 처리이력'}${hxStat(durs,kind==='app'?'선정(최종 적합)':'최종 적합',pre)}${rb?`<span class="hx-regs">${rb}</span>`:''}</div>`;
   return h+body;
@@ -1279,9 +1327,9 @@ function histDoneDays(kind,r){
 }
 function hxStat(durs,label,pre){
   durs=durs.filter(d=>d!==null&&d!==undefined);
-  if(!durs.length)return `<span class="hx-st">${pre||''}<span class="hx-st-i">${label} 0건</span></span>`;
+  if(!durs.length)return pre?`<span class="hx-st">${pre}</span>`:'';
   const avg=Math.round(durs.reduce((a,b)=>a+b,0)/durs.length*10)/10;
-  return `<span class="hx-st">${pre||''}<span class="hx-st-i">${label} <b>${durs.length}건</b></span><span class="hx-st-i">평균 소요일수 <b>${avg}일</b></span><span class="hx-st-i">최소~최대 <b>${Math.min(...durs)}일 ~ ${Math.max(...durs)}일</b></span></span>`;
+  return `<span class="hx-st">${pre||''}<span class="hx-st-i">평균 소요일수 <b>${avg}일</b></span><span class="hx-st-i">최소~최대 <b>${Math.min(...durs)}일 ~ ${Math.max(...durs)}일</b></span></span>`;
 }
 function chgStats(rows){
   const durs=rows.map(r=>dB(r.appDate,r.apprDate)).filter(d=>d!==null&&d!==undefined);
@@ -1355,7 +1403,7 @@ function render(){
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||cv==='guide');
-  const yrBar=showYr?`<div class="tb-left">${years.map(y=>`<button class="yp${y===selYear?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}</div>`:'';
+  const yrBar=showYr?`<div class="tb-left">${years.map(y=>`<button class="yp${y===selYear?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}${cv==='inst'?regBar:''}</div>`:'';
   let h=`<div class="header"><div class="hd-l">${siteTitleImg?`<img class="site-title-img" ondblclick="openDataMenu()" src="${siteTitleImg}" alt="${esc(siteTitle)}" title="${esc(siteTitle)}">`:`<div class="site-title" ondblclick="openDataMenu()" style="color:${siteTitleColor}" contenteditable="true" spellcheck="false" title="눌러서 제목 수정 (Enter로 저장) · 더블클릭: 데이터 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="setSiteTitle(this.textContent);this.textContent=siteTitle">${esc(siteTitle)}</div>`}<span class="hd-tools"><label class="hd-t" title="제목 글자색 바꾸기">🎨<input type="color" value="${siteTitleColor}" oninput="setTitleColor(this.value,false)" onchange="setTitleColor(this.value,true)"></label><button class="hd-t" onclick="pickTitleImg()" title="이미지로 제목 넣기">🖼</button>${siteTitleImg?'<button class="hd-t" onclick="clearTitleImg()" title="이미지 빼고 글자 제목으로">✕</button>':''}</span></div><button class="gear" onclick="toggleFontSel()" title="글꼴 설정">⚙</button>
   <div id="gearMenu" class="gear-menu" style="display:${window._fsOpen?'block':'none'}"><div class="gm-t">글꼴</div><select id="fontSel" class="font-sel" onchange="setFont(this.value)" title="글꼴 바꾸기">${FONTS.map((f,i)=>`<option value="${i+1}"${String(fontNo)===String(i+1)?' selected':''}>${f[0]}${f.ok===false?' (글꼴 파일 없음)':''}</option>`).join('')}</select><div class="gm-t">계정</div><div class="gm-r" style="margin-bottom:8px"></div><div class="gm-t">데이터 보관</div><div class="gm-r"><button class="btn btn-icon btn-bk" onclick="exportData()" title="데이터 백업 파일로 저장">💾 백업</button><button class="btn btn-icon btn-rs" onclick="importBackup()" title="백업 파일로 복원">📂 복원</button></div></div>
   ${selStage?`<div style="text-align:center;margin-top:12px;font-size:18px;color:#F3C39F">'${selStage}' 단계만 보는 중 · <span style="cursor:pointer;text-decoration:underline" onclick="clearStage()">필터 해제</span></div>`:''}
@@ -1364,7 +1412,7 @@ function render(){
     ${tabOrder().map(t=>`<button class="tab ${cv===t.k?'active':''}" draggable="true" data-k="${t.k}" onclick="sv('${t.k}')" ondragstart="tabDS(event)" ondragover="tabDO(event)" ondragleave="tabDL(event)" ondrop="tabDP(event)" ondragend="tabDE(event)" title="끌어서 순서 변경">${t.l}</button>`).join('')}
   </div>
   <div class="toolbar">
-    ${yrBar}<div class="tb-mid">${regBar}</div>
+    ${yrBar}<div class="tb-mid">${cv==='inst'?'':regBar}</div>
     <div class="tb-right">
     ${(cv==='chg'||cv==='app'||cv==='inst')?'':`<div class="search-wrap">
       <span class="search-icon">🔍</span>
@@ -1379,6 +1427,7 @@ function render(){
   document.getElementById('app').innerHTML=h;
   applyFont();checkFonts();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(window.layoutGantt&&cv==='calendar')layoutGantt()});
   document.documentElement.classList.toggle('guide-mob',cv==='guide');
+  {const hd=document.querySelector('.header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:48)+'px');}
   if(cv==='guide'){document.querySelectorAll('.toolbar,.chips').forEach(x=>x.style.display='none');fixGuideH();}{const a=document.querySelector('.tab.active'),t=document.querySelector('.tabs');if(a&&t&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-12;}
   if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}
 }
@@ -1614,7 +1663,7 @@ function rYearCal(fl){
   return h+'</div>';
 }
 
-const PH={app:{l:'사업신청',s:'신청',c:'#2e86de'},chg:{l:'사업변경',s:'변경',c:'#8e44ad'},inst:{l:'설치확인',s:'설치',c:'#1f9d55'}};
+const PH={app:{l:'사업신청',s:'신청',c:'#2e86de',ic:'▶',d:'신청서 제출 → 검토 적합'},chg:{l:'사업변경',s:'변경',c:'#8e44ad',ic:'◆',d:'변경신청 → 승인'},inst:{l:'설치확인',s:'설치',c:'#1f9d55',ic:'●',d:'제출 → 적합'}};
 function rGantt(fl){
   const td=new Date(),ts=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
   const y0=new Date(cy,0,1).getTime(),y1=new Date(cy+1,0,1).getTime(),T=y1-y0;
@@ -1646,7 +1695,7 @@ function rGantt(fl){
     .filter(r=>r.segs.some(x=>x.eff>=cy+'-01-01'&&x.start<=cy+'-12-31')).sort((a,b)=>a.s0<b.s0?-1:a.s0>b.s0?1:0);
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button></div>
-   <div class="gt-note">`+Object.values(PH).map(p=>`<span class="gt-ph"><i style="background:${p.c}"></i>${p.l}</span>`).join('')+` 사업신청: 신청서 제출→검토 적합 · 사업변경: 변경신청→승인 · 설치확인: 제출→적합 · 점선=아직 완료 전(오늘까지) · 🟠보완요청 🔴반려 · 막대 클릭=일정</div>
+   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><i style="background:${p.c}">${p.ic}</i><b>${p.l}</b><em>${p.d}</em></span>`).join('')+`</div><div class="gt-sub">사선·점선 막대 = 아직 완료 전(오늘까지) · 🟠보완요청 🔴반려 · 막대를 누르면 일정</div></div>
    <div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
   for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
   h+=`</div></div><div class="gt-body">`;
@@ -1656,7 +1705,7 @@ function rGantt(fl){
     const segs=Object.values(mg);
     const bars=segs.map(g=>{const l=pct(g.start),w=Math.max(.5,pct(g.eff)-l),c=PH[g.ph].c;
       const dd=Math.round((tm(g.eff)-tm(g.start))/864e5);
-      const txt=`${PH[g.ph].s} ${md(g.start)}→${g.done?md(g.end):'진행중'} · ${dd}일${g.n>1?' ×'+g.n:''}`;
+      const txt=`${PH[g.ph].ic} ${PH[g.ph].s} ${md(g.start)}→${g.done?md(g.end):'진행중'} · ${dd}일${g.n>1?' ×'+g.n:''}`;
       return `<div class="gt-bar${g.done?'':' ing'}" style="left:${l}%;width:${w}%;background:${c};--c:${c}" title="${PH[g.ph].l} ${g.start} → ${g.end||'진행중'}${g.n>1?' ('+g.n+'건)':''}" ${r.site?`onclick="showSiteEvents('${r.site.replace(/'/g,"\\'")}')"`:''}>${g.ph==='app'?mk:''}<span class="gt-bt">${txt}</span></div>`;}).join('');
     h+=`<div class="gt-row"><div class="gt-name" title="${esc(r.name)}">${esc(r.name)}</div><div class="gt-area">${bars}</div></div>`;
   });
@@ -2148,7 +2197,7 @@ window.addChg=()=>{
   document.querySelector('.ov').remove();saveAll();render();
 };
 
-window.addEventListener('resize',()=>{if(cv==='guide')fixGuideH();if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}});
+window.addEventListener('resize',()=>{{const hd=document.querySelector('.header');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');}if(cv==='guide')fixGuideH();if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}});
 window.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.querySelector('.ov'))return;
   if(selectedRows.size>0){selectedRows.clear();render();return;}

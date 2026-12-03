@@ -247,6 +247,10 @@ body{overflow-y:auto;overflow-x:hidden}
 .search svg{top:8px}
 .search .clr{top:1px}
 }
+
+/* 칸 위치 고정: 연도줄을 숨겨도 카드 칸(1fr)이 밀리지 않게 */
+.app>.top{grid-row:1}.app>.tabwrap{grid-row:2}.app>.years{grid-row:3}.app>.stage{grid-row:4}.app>.pager{grid-row:5}
+@media (max-width:759px){.track{touch-action:pan-y pinch-zoom}}
 </style>
 
 </head><body>
@@ -612,6 +616,14 @@ function goto(i,smooth=true){
   return c;
 }
 prev.addEventListener("click",()=>goto(curIndex()-1));
+/* 모바일: 좌우로 밀어서 카드 넘기기 */
+(function(){let sx=0,sy=0,sl=0,on=false;
+  stage.addEventListener("touchstart",e=>{if(innerWidth>=760||e.touches.length!==1||!viewer.hidden){on=false;return}const t=e.touches[0];sx=t.clientX;sy=t.clientY;sl=tracks[curTab].scrollLeft;on=true},{passive:true});
+  stage.addEventListener("touchend",e=>{if(!on)return;on=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+    if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.3)return;
+    if(Math.abs(tracks[curTab].scrollLeft-sl)>20)return;
+    goto(curIndex()+(dx<0?1:-1))},{passive:true});
+})();
 next.addEventListener("click",()=>goto(curIndex()+1));
 function showTab(id){
   curTab=id;store.set("bpv-tab",id);
