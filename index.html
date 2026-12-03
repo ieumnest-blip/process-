@@ -494,6 +494,14 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .header{position:sticky !important;top:0;z-index:310}
 .tabs{top:var(--hh,48px) !important;z-index:300}
 }
+
+.hx-kwl{cursor:pointer;display:inline-flex;align-items:center;gap:3px;white-space:nowrap}.hx-kwl:hover{color:#2f6fd0}.hx-gear{opacity:.75}
+.cal-title{white-space:nowrap}.cal-nav .btn{white-space:nowrap}
+.gt-leg{display:flex;flex-wrap:wrap;gap:2px 14px;margin-bottom:4px}
+.gt-ph,.gt-ph em{all:unset}
+.gt-ph{display:inline-flex !important;align-items:baseline;gap:5px;font-size:15px;border:0 !important;background:none !important;padding:0 !important;margin:0 !important}
+.gt-ph b{color:var(--c);font-weight:800}.gt-ph em{display:inline !important;font-style:normal;font-weight:500;color:#5c6b86;font-size:14px}
+@media(max-width:700px){.cal-nav{gap:6px;flex-wrap:nowrap}.cal-nav .btn{padding:4px 8px;font-size:13px}.cal-title{font-size:18px}.cal-nav .btn[style*="margin-left"]{margin-left:4px !important}.gt-ph,.gt-ph em{font-size:13px}.gt-ph em{display:inline !important}}
 </style>
 </head>
 <body>
@@ -1149,9 +1157,9 @@ function histFixSection(list,info){
   const noFx=hxFixKw?[]:(hxFixSel?by[hxFixSel]:names.flatMap(n=>by[n])).filter(r=>!r.items.some(i=>HIST_FIX.test(i.result)));
   const filters=`<div class="hx-fxfilters"><div class="stage-pills"><span class="hx-prl">본부</span>${pill(!hxFixSel,allEnt.filter(inK).length,"setHxFix('')",'전체')}`
     +have.map(n=>pill(hxFixSel===n,allEnt.filter(x=>x.region===n&&inK(x)).length,`setHxFix('${n}')`,n)).join('')
-    +`</div><div class="stage-pills"><span class="hx-prl">키워드</span>${pill(!hxFixKw,allEnt.filter(inR).length,"setHxKw(-1)",'전체')}`
+    +`</div><div class="stage-pills"><span class="hx-prl hx-kwl" title="눌러서 키워드 설정" onclick="showKwEdit()">키워드<svg class="hx-gear" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.4a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.4a.5.5 0 0 0 .1.6L4.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.4c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.3.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.4a.5.5 0 0 0-.1-.6zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></span>${pill(!hxFixKw,allEnt.filter(inR).length,"setHxKw(-1)",'전체')}`
     +hxKwLabels.map((l,i)=>pill(hxFixKw===l,allEnt.filter(x=>x.label===l&&inR(x)).length,`setHxKw(${i})`,esc(l))).join('')
-    +`</div><button class="btn btn-s hx-kwbtn" title="키워드 편집" onclick="showKwEdit()">⚙ 편집</button></div>`;
+    +`</div></div>`;
   return`<div class="hx-fxsec"><div class="hx-fxhead"><span class="hx-fxsec-t" onclick="toggleFx()" title="눌러서 접기/펴기">${hxFixOpen?'▼':'▶'} ⚠ 보완내역 모음<span class="n">${have.length}개 본부 · 보완 항목 ${allEnt.length}건</span></span>${hxFixOpen?filters:''}</div>`
     +(hxFixOpen?`<div class="hx-fxgrid">${groups.map(g=>histKwCardHtml(g.label,g.items,g.etc)).join('')}</div>`
     +(groups.length?'':`<div class="hx-empty">선택한 본부·키워드에 해당하는 보완 항목이 없습니다</div>`)
@@ -1704,7 +1712,7 @@ function rGantt(fl){
     .filter(r=>r.segs.some(x=>x.eff>=cy+'-01-01'&&x.start<=cy+'-12-31')).sort((a,b)=>a.s0<b.s0?-1:a.s0>b.s0?1:0);
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button></div>
-   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><i style="background:${p.c}">${p.ic}</i><b>${p.l}</b><em>${p.d}</em></span>`).join('')+`</div><div class="gt-sub">사선·점선 막대 = 아직 완료 전(오늘까지) · 🟠보완요청 🔴반려 · 막대를 누르면 일정</div></div>
+   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><b>${p.ic} ${p.l}</b><em>${p.d}</em></span>`).join("")+`</div></div>
    <div class="gt-scroll" id="gt-scroll"><div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
   for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
   h+=`</div></div><div class="gt-body">`;
