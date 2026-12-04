@@ -14,7 +14,7 @@ body{padding:8px 10px 40px}
 .nb{flex:0 0 auto;border:1px solid #c9d6ee;background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:14px;font-weight:700;color:#22336b;cursor:pointer;white-space:nowrap}
 .nb.num{background:#fff6dc;border-color:#f0d58a;color:#7a5a00}
 .nb i{font-style:normal;font-weight:500;color:#7a88a8;margin-left:3px}
-.grp{margin-top:12px;scroll-margin-top:44px}
+.grp{margin-top:12px}
 .gh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 5px;padding:0 2px}
 .gd{font-size:18px;font-weight:800;color:#22336b;white-space:nowrap}
 .gn{background:#f2c200;color:#4d3b00;border-radius:7px;padding:0 8px;font-size:16px;font-weight:800}
@@ -39,7 +39,6 @@ body{padding:8px 10px 40px}
 #lbCnt{color:#cfd8ee;text-align:center;padding:6px;font-size:14px}
 </style></head><body>
 <div class="sites" id="sites"></div>
-<div class="nav" id="nav"></div>
 <div id="main"><div class="empty">불러오는 중…</div></div>
 <div id="lb"><div id="lbTop"><div id="lbCap"></div><button id="lbX" aria-label="닫기">✕</button></div>
 <div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
@@ -57,9 +56,8 @@ function drawSites(){
   $('sites').innerHTML=M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');
 }
 function drawSite(){
-  const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';$('nav').innerHTML='';return;}
-  $('nav').innerHTML=s.groups.map(g=>`<button class="nb${g.kind==='num'?' num':''}" data-g="${g.id}">${g.kind==='num'?g.id.slice(1)+'.':dlab(g.id)}<i>${g.photos.length}</i></button>`).join('');
-  $('main').innerHTML=s.groups.map(g=>{
+  const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';return;}
+    $('main').innerHTML=s.groups.map(g=>{
     const base='photos/'+enc(s.name)+'/';
     const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span><span class="gt">${esc(g.title)}</span>`:`<span class="gd">${dlab(g.id)}</span><span class="gt">${esc(g.title)}</span>`;
     return `<section class="grp" id="g_${g.id}"><div class="gh">${head}<span class="gc">${g.photos.length}장</span></div><div class="grid">`+
@@ -82,7 +80,6 @@ function step(d){const n=li+d;if(n<0||n>=list.length)return;li=n;show();}
 function close(){$('lb').classList.remove('on');$('lbImg').src='';try{parent.postMessage({gviewer:false},'*')}catch(e){}}
 document.addEventListener('click',e=>{
   const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
-  const nb=e.target.closest('.nb');if(nb){const el=$('g_'+nb.dataset.g);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return;}
   const th=e.target.closest('.th');if(th){open(th.dataset.g,+th.dataset.i);return;}
 });
 $('lbX').onclick=close;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
