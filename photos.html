@@ -15,6 +15,10 @@ body{padding:8px 10px 40px}
 .chh h2{margin:0;font-size:17px;color:#22336b}.arw{font-size:13px;color:#7a88a8;font-weight:600}
 .sum{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
 .pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.si{width:27px;height:27px;border-radius:50%;border:2px solid;font-weight:800;font-size:15px;cursor:pointer;background:#fff;line-height:1;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
+.si.s-ok{color:#1f8a52;border-color:#3aa86b;background:#e9f7ee}.si.s-part{color:#c9700a;border-color:#f0a030;background:#fff4e2}.si.s-none{color:#d6453a;border-color:#e5605a;background:#fdeeed}.si.s-na{color:#6b7893;border-color:#aab4c8;background:#eff2f7}
+.sum .pill{display:inline-flex;align-items:center;gap:5px}.sum .si{width:20px;height:20px;font-size:11px;border-width:1.5px;cursor:default}
+.mine{font-size:10.5px;color:#7a88a8;font-weight:600}
 .p-ok{background:#e2f4e8;color:#1f8a52}.p-part{background:#fff1dc;color:#c9700a}.p-none{background:#fdeaea;color:#d6453a}.p-na{background:#eceff5;color:#6b7893}
 .chb{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
 .chb[hidden]{display:none}
@@ -86,8 +90,14 @@ function rotAll(){document.querySelectorAll('img[data-rf]').forEach(im=>{const f
   rotUrl(im.dataset.o,dg).then(u=>{if((+im.dataset.rd||0)===dg)im.src=u}).catch(()=>{});});}
 function rotSet(f,dg){const k=rkey(f),o={r:dg,u:Date.now()};ROT[k]=o;try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}if(window.__PR)window.__PR.set(k,o).catch(()=>{});rotAll();}
 function rotMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k];if(!v||typeof v.r!=='number')return;const o=ROT[k];if(!o||(v.u||0)>(o.u||0)){ROT[k]=v;ch=true}});if(ch){try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}rotAll();if($('lb').classList.contains('on')&&list[li])show();}}
-function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>rotMerge(m));
-  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));}
+function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>{rotMerge(m);ckMerge(m)});
+  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));}
+const CKV='bpv-ckov';let CKO={};try{CKO=JSON.parse(localStorage.getItem(CKV)||'{}')||{}}catch(e){CKO={}}
+function ckSave(){try{localStorage.setItem(CKV,JSON.stringify(CKO))}catch(e){}}
+function ckCycle(id){const s=M.sites[cur],k=s.name+'|'+id,c=CK[s.name]||{},cur0=CKO[k]?CKO[k].s:(c[id]?c[id].s:'none');
+  const nx=ORD[(ORD.indexOf(cur0)+1)%ORD.length],o={s:nx,u:Date.now()};CKO[k]=o;ckSave();if(window.__PR)window.__PR.set('ck|'+k,o).catch(()=>{});
+  const y=window.scrollY;drawSite();window.scrollTo(0,y);}
+function ckMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{if(k.slice(0,3)!=='ck|')return;const v=m[k],kk=k.slice(3);if(!v||!ORD.includes(v.s))return;const o=CKO[kk];if(!o||(v.u||0)>(o.u||0)){CKO[kk]=v;ch=true}});if(ch){ckSave();if(M)drawSite()}}
 if(window.__PR)prStart();else window.addEventListener('pr-ready',prStart);
 const ITEMS=[
  ['view','설치 전경','필수','설치완료 후 건물과 설비가 함께 보이는 전경, 드론·높은 곳에서 전체 배열'],
@@ -107,7 +117,8 @@ const ITEMS=[
  ['safe','접근장치·안전','해당 시','용량·건물높이에 맞는 사다리, 안전난간·발판'],
  ['work','공정·기타','해당 시','공정별 사진, 자재 반입, 전압 측정 등']
 ];
-const ST={ok:['있음','p-ok'],part:['보강 권장','p-part'],none:['없음','p-none'],na:['해당 없을 수 있음','p-na']};
+const ST={ok:['O','있음'],part:['△','보강 권장'],none:['X','없음'],na:['–','해당 없을 수 있음']},ORD=['ok','part','none','na'];
+const gl=k=>`<span class="si s-${k}" aria-hidden="true">${ST[k][0]}</span>`;
 let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
@@ -117,12 +128,12 @@ const base=s=>'photos/'+enc(s.name)+'/';
 function drawSites(){$('sites').innerHTML=M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');}
 function chkHTML(s){
   const c=CK[s.name];if(!c)return '';
-  const cs=ITEMS.map(it=>({it,v:c[it[0]]||{s:'none',p:[],n:'확인 전'}}));
+  const cs=ITEMS.map(it=>{const b=c[it[0]]||{s:'none',p:[],n:'확인 전'},o=CKO[s.name+'|'+it[0]];return {it,v:o?Object.assign({},b,{s:o.s}):b,mine:!!o}});
   const n=k=>cs.filter(x=>x.v.s===k).length;
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
-  const pills=`<span class="sum"><span class="pill p-ok">있음 ${n('ok')}</span><span class="pill p-part">보강 ${n('part')}</span><span class="pill p-none">없음 ${n('none')}</span>${n('na')?`<span class="pill p-na">해당없음? ${n('na')}</span>`:''}</span>`;
-  const items=cs.map(({it,v})=>`<div class="ci s-${v.s}"><div class="cih"><b>${it[1]}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span><span class="pill ${ST[v.s][1]}">${ST[v.s][0]}</span></div>
+  const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
+  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 O·△·X·해당없음 순서로 바뀜)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${it[1]}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}</div>
    <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}>${items}</div></section>`;
 }
@@ -151,6 +162,7 @@ function step(d){const n=li+d;if(n<0||n>=list.length)return;li=n;show();}
 function closeLB(){$('lb').classList.remove('on');$('lbImg').src='';if(!$('gv').classList.contains('on')){try{parent.postMessage({gviewer:false},'*')}catch(e){}}}
 document.addEventListener('click',e=>{
   const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
+  const st=e.target.closest('[data-st]');if(st){e.stopPropagation();ckCycle(st.dataset.st);return;}
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=ITEMS.find(x=>x[0]===ct.dataset.ci),v=CK[s.name][it[0]];openLB(v.p,+ct.dataset.i,it[1]);return;}
   const gc=e.target.closest('.gc');if(gc){openGV(gc.dataset.g);return;}
