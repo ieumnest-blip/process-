@@ -68,13 +68,27 @@ body{padding:8px 10px 40px}
 <div class="sites" id="sites"></div>
 <div id="main"><div class="empty">불러오는 중…</div></div>
 <div id="gv"><div id="gvTop"><button id="gvBack">‹ 목록</button><div id="gvT"></div></div><div id="gvG"></div></div>
-<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="원래 크기">⟲</button><button id="lbX" aria-label="닫기">✕</button></div>
+<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="확대 원래 크기">1×</button><button class="zb" id="rL" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↺</button><button class="zb" id="rR" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↻</button><button id="lbX" aria-label="닫기">✕</button></div>
 <div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
 <div id="lbCnt"></div></div>
 <script>
 (function(){
 const $=id=>document.getElementById(id);
 const WD=['일','월','화','수','목','금','토'];
+const RK='bpv-prot';let ROT={};try{ROT=JSON.parse(localStorage.getItem(RK)||'{}')||{}}catch(e){ROT={}}
+const rkey=f=>(M&&M.sites[cur]?M.sites[cur].name:'')+'|'+f.replace(/\./g,'_');
+const rotOf=f=>{const o=ROT[rkey(f)];return o?((o.r%360)+360)%360:0};
+const RC=new Map();
+function rotUrl(src,deg){const k=src+'|'+deg;if(RC.has(k))return RC.get(k);const p=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,sw=deg%180?h:w,sh=deg%180?w:h,c=document.createElement('canvas');c.width=sw;c.height=sh;const x=c.getContext('2d');x.translate(sw/2,sh/2);x.rotate(deg*Math.PI/180);x.drawImage(im,-w/2,-h/2);c.toBlob(b=>res(URL.createObjectURL(b)),'image/jpeg',.9)};im.onerror=rej;im.src=src});RC.set(k,p);return p}
+function rotAll(){document.querySelectorAll('img[data-rf]').forEach(im=>{const f=im.dataset.rf,dg=rotOf(f);if(!im.dataset.o)im.dataset.o=im.getAttribute('src');
+  if((+im.dataset.rd||0)===dg)return;im.dataset.rd=dg;
+  if(!dg){im.src=im.dataset.o;return}
+  rotUrl(im.dataset.o,dg).then(u=>{if((+im.dataset.rd||0)===dg)im.src=u}).catch(()=>{});});}
+function rotSet(f,dg){const k=rkey(f),o={r:dg,u:Date.now()};ROT[k]=o;try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}if(window.__PR)window.__PR.set(k,o).catch(()=>{});rotAll();}
+function rotMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k];if(!v||typeof v.r!=='number')return;const o=ROT[k];if(!o||(v.u||0)>(o.u||0)){ROT[k]=v;ch=true}});if(ch){try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}rotAll();if($('lb').classList.contains('on')&&list[li])show();}}
+function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>rotMerge(m));
+  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));}
+if(window.__PR)prStart();else window.addEventListener('pr-ready',prStart);
 const ITEMS=[
  ['view','설치 전경','필수','설치완료 후 건물과 설비가 함께 보이는 전경, 드론·높은 곳에서 전체 배열'],
  ['mod_nm','모듈 명판','필수','KS 명판 글자가 읽히게 · 모델명 = 시스템구성 = KS인증서'],
@@ -109,7 +123,7 @@ function chkHTML(s){
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum"><span class="pill p-ok">있음 ${n('ok')}</span><span class="pill p-part">보강 ${n('part')}</span><span class="pill p-none">없음 ${n('none')}</span>${n('na')?`<span class="pill p-na">해당없음? ${n('na')}</span>`:''}</span>`;
   const items=cs.map(({it,v})=>`<div class="ci s-${v.s}"><div class="cih"><b>${it[1]}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span><span class="pill ${ST[v.s][1]}">${ST[v.s][0]}</span></div>
-   <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" src="${base(s)}t/${enc(f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
+   <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}>${items}</div></section>`;
 }
 function drawSite(){
@@ -118,20 +132,21 @@ function drawSite(){
   const card=g=>{const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span>`:`<span class="gd">${dlab(g.id)}</span>`;
     const pv=g.photos.slice(0,4),more=g.photos.length-4;
     return `<button class="card gc" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
-     <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
+     <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
   const nums=s.groups.filter(g=>g.kind==='num'),days=s.groups.filter(g=>g.kind!=='num');
   $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'');
+  rotAll();
 }
 function gtitle(g){return g.kind==='num'?g.id.slice(1)+'. '+g.title:dlab(g.id)+(g.title?' · '+g.title:'');}
 function openGV(gid){
   const s=M.sites[cur],g=s.groups.find(x=>x.id===gid);if(!g)return;
   $('gvT').innerHTML=esc(gtitle(g))+`<small>${esc(s.name)} · ${g.photos.length}장</small>`;
-  $('gvG').innerHTML=g.photos.map((p,i)=>`<button class="th" data-gv="${gid}" data-i="${i}"><img loading="lazy" src="${base(s)}t/${enc(p)}" alt=""></button>`).join('');
-  $('gv').classList.add('on');try{parent.postMessage({gviewer:true},'*')}catch(e){}
+  $('gvG').innerHTML=g.photos.map((p,i)=>`<button class="th" data-gv="${gid}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${base(s)}t/${enc(p)}" alt=""></button>`).join('');
+  rotAll();$('gv').classList.add('on');try{parent.postMessage({gviewer:true},'*')}catch(e){}
 }
 function closeGV(){$('gv').classList.remove('on');try{parent.postMessage({gviewer:false},'*')}catch(e){}}
-function openLB(files,i,cap){const s=M.sites[cur];list=files.map(f=>({src:base(s)+enc(f)}));li=i;lbCap='<b>'+esc(s.name)+'</b>'+esc(cap);show();$('lb').classList.add('on');try{parent.postMessage({gviewer:true},'*')}catch(e){}}
-function show(){zReset();$('lbImg').src=list[li].src;$('lbCap').innerHTML=lbCap;$('lbCnt').textContent=(li+1)+' / '+list.length;[li-1,li+1].forEach(k=>{if(list[k]){const im=new Image();im.src=list[k].src;}});}
+function openLB(files,i,cap){const s=M.sites[cur];list=files.map(f=>({f,src:base(s)+enc(f)}));li=i;lbCap='<b>'+esc(s.name)+'</b>'+esc(cap);show();$('lb').classList.add('on');try{parent.postMessage({gviewer:true},'*')}catch(e){}}
+function show(){zReset();const it=list[li],dg=rotOf(it.f);if(dg){$('lbImg').style.visibility='hidden';rotUrl(it.src,dg).then(u=>{if(list[li]===it&&rotOf(it.f)===dg){$('lbImg').src=u;$('lbImg').style.visibility=''}})}else{$('lbImg').style.visibility='';$('lbImg').src=it.src;}$('lbCap').innerHTML=lbCap;$('lbCnt').textContent=(li+1)+' / '+list.length;[li-1,li+1].forEach(k=>{if(list[k]){const im=new Image();im.src=list[k].src;}});}
 function step(d){const n=li+d;if(n<0||n>=list.length)return;li=n;show();}
 function closeLB(){$('lb').classList.remove('on');$('lbImg').src='';if(!$('gv').classList.contains('on')){try{parent.postMessage({gviewer:false},'*')}catch(e){}}}
 document.addEventListener('click',e=>{
@@ -151,6 +166,7 @@ function zReset(){z=1;tx=ty=0;zApply();}
 function zAt(nz,cx,cy){nz=Math.max(1,Math.min(8,nz));if(nz===z)return;const k=nz/z;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;z=nz;if(z===1){tx=ty=0}zApply();}
 function stC(){const r=$('lbStage').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
 $('lbStage').addEventListener('wheel',e=>{e.preventDefault();const c=stC(),f=Math.exp(-e.deltaY*(e.ctrlKey?0.004:0.0015));zAt(z*f,e.clientX-c[0],e.clientY-c[1]);},{passive:false});
+$('rL').onclick=()=>{const f=list[li].f;rotSet(f,(rotOf(f)+270)%360);show();};$('rR').onclick=()=>{const f=list[li].f;rotSet(f,(rotOf(f)+90)%360);show();};
 $('zIn').onclick=()=>zAt(z*1.5,0,0);$('zOut').onclick=()=>zAt(z/1.5,0,0);$('zRs').onclick=zReset;
 $('lbStage').addEventListener('dblclick',e=>{const c=stC();if(z>1)zReset();else zAt(2.5,e.clientX-c[0],e.clientY-c[1]);});
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='+'||e.key==='=')zAt(z*1.5,0,0);else if(e.key==='-')zAt(z/1.5,0,0);else if(e.key==='0')zReset();});
@@ -166,4 +182,12 @@ function pEnd(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
 $('lbStage').addEventListener('pointerup',pEnd);$('lbStage').addEventListener('pointercancel',pEnd);
 Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
 })();
-</script></body></html>
+</script><script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
+const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","sitePhotoRot");
+window.__PR={watch(cb){return onSnapshot(REF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},set(k,v){return setDoc(REF,{m:{[k]:v}},{merge:true})}};
+window.dispatchEvent(new Event("pr-ready"));
+</script>
+</body></html>
