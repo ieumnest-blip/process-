@@ -535,9 +535,10 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .gt-sdbh{top:auto !important;bottom:0;height:5px !important;font-size:0 !important;border-radius:3px 3px 0 0 !important}
 .yr-c.sch-sel.sch-notice{background:linear-gradient(135deg,#fff1a0 50%,#d6e8ff 50%) !important}
 
+.gt-srw{display:flex;align-items:stretch;height:28px;border-bottom:2px solid #c9d3e6;background:#fbfcff}.gt-srw .gt-name{font-size:12px !important;color:#6b7893}.gt-sl{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:800;white-space:nowrap;line-height:1;z-index:3}
 .gt-star{color:#f2c200;text-shadow:0 0 1px #b58a00}.gt-sdt{font-style:normal;position:absolute;transform:translateY(-50%);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 2px;z-index:3}
-.gt-head{height:46px !important}
-.gt-mh{top:20px !important}
+.gt-head{height:26px !important}
+.gt-mh{top:0 !important}
 .gt-sdf{top:0 !important;line-height:20px !important;font-size:14px !important;white-space:nowrap}
 .gt-sdf small{font-size:11px;font-weight:800;margin-left:2px}
 .gt-sdbh small{font-size:11px;margin-left:3px;white-space:nowrap}
@@ -1828,7 +1829,10 @@ function rGantt(fl){
     const sdn={};const sdi=x=>{const k=x.date;sdn[k]=(sdn[k]||0)+1;return sdn[k]-1};
   schG().forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}<small>${md(x.date)}~${md(schEnd(x))}</small></div>`;}});
   h+=`</div></div><div class="gt-body">`;
-  const sdn2={},sdn3={};const sdl=schG().map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;return `<i class="gt-sdl" style="left:${pct(x.date)}%;margin-left:${(j-1)*4}px;border-color:${c.c}"><b class="gt-sdt" style="color:${c.fg};left:${((sdn3[x.date+schT(x)]=(sdn3[x.date+schT(x)]||0)+1)-1)*40+3}px;top:${schT(x)==='notice'?'74':'26'}%">${schT(x)==='sel'?'<span class="gt-star">★</span>':c.ic}${md(x.date)}</b></i>`}).join('');
+  const sdn2={};let sLab='';const sdl=schG().map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;const L=pct(x.date),isN=schT(x)==='notice';
+    sLab+=`<b class="gt-sl" style="${isN?`left:${L}%;margin-left:${6+(j-1)*0}px`:`right:${100-L}%;margin-right:${6}px`};color:${c.fg}" title="${esc(schName(x)+' '+x.date)}">${isN?c.ic:'<span class="gt-star">★</span>'}${md(x.date)}</b>`;
+    return `<i class="gt-sdl" style="left:${L}%;margin-left:${(j-1)*4}px;border-color:${c.c}"></i>`}).join('');
+  h+=`<div class="gt-srw"><div class="gt-name">선정·공고</div><div class="gt-area">${sdl}${sLab}</div></div>`;
   rows.forEach(r=>{
     const mk=r.ev.filter(e=>e.result==='보완요청'||e.result==='반려').map(e=>`<b class="gt-mk" style="left:${pct(e.date)}%;background:${e.result==='반려'?'#d6453a':'#f39c12'}" title="${esc(e.date+' '+shortType(e.type)+' '+e.result)}" onclick="event.stopPropagation();showEdit(${e.id})"></b>`).join('');
     const mg={};r.segs.forEach(g=>{const k=g.ph+'|'+g.start+'|'+(g.end||'');if(mg[k])mg[k].n++;else mg[k]={...g,n:1};});
@@ -1883,7 +1887,7 @@ window.fixYearH=function(){
   const top=w.getBoundingClientRect().top;
   w.style.height=Math.max(420,window.innerHeight-top-32)+'px';
   setTimeout(()=>{if(window.layoutGantt)layoutGantt();},0);
-  const rows=w.querySelectorAll('.gt-row');if(rows.length){const hh=w.querySelector('.gt-head').offsetHeight,rh=Math.max(20,Math.min(34,Math.floor((w.clientHeight-hh-4)/rows.length)));rows.forEach(r=>r.style.height=rh+'px');w.querySelectorAll('.gt-body').forEach(b=>b.style.overflowY=(rh*rows.length>w.clientHeight-hh)?'auto':'visible');
+  const rows=w.querySelectorAll('.gt-row');if(rows.length){const hh=w.querySelector('.gt-head').offsetHeight+(w.querySelector('.gt-srw')?w.querySelector('.gt-srw').offsetHeight:0),rh=Math.max(20,Math.min(34,Math.floor((w.clientHeight-hh-4)/rows.length)));rows.forEach(r=>r.style.height=rh+'px');w.querySelectorAll('.gt-body').forEach(b=>b.style.overflowY=(rh*rows.length>w.clientHeight-hh)?'auto':'visible');
    }
 };
 function rCal(fl){
