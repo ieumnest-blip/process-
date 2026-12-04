@@ -536,7 +536,7 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .yr-c.sch-sel.sch-notice{background:linear-gradient(135deg,#fff1a0 50%,#d6e8ff 50%) !important}
 
 .gt-srw{display:flex;align-items:stretch;height:28px;border-bottom:2px solid #c9d3e6;background:#fbfcff}.gt-srw .gt-name{font-size:12px !important;color:#6b7893}.gt-sl{position:absolute;top:50%;transform:translateY(-50%);font-size:12.5px;font-weight:800;white-space:nowrap;line-height:1;z-index:3}
-.gt-star{color:#f2c200;text-shadow:0 0 1px #b58a00}.gt-sdt{font-style:normal;position:absolute;transform:translateY(-50%);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 2px;z-index:3}
+.gt-sl .gt-ic{font-size:13px;line-height:1;margin-right:2px}.gt-sl .gt-sd{font-size:12.5px !important;font-weight:800;line-height:1}.gt-star{color:#f2c200;text-shadow:0 0 1px #b58a00}.gt-sdt{font-style:normal;position:absolute;transform:translateY(-50%);font-size:9.5px;font-weight:800;line-height:1;white-space:nowrap;background:rgba(255,255,255,.85);border-radius:4px;padding:1px 2px;z-index:3}
 .gt-head{height:26px !important}
 .gt-mh{top:0 !important}
 .gt-sdf{top:0 !important;line-height:20px !important;font-size:14px !important;white-space:nowrap}
@@ -1830,7 +1830,7 @@ function rGantt(fl){
   schG().forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}<small>${md(x.date)}~${md(schEnd(x))}</small></div>`;}});
   h+=`</div></div><div class="gt-body">`;
   const sdn2={};let sLab='';const sdl=schG().map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;const L=pct(x.date),isN=schT(x)==='notice';
-    sLab+=`<b class="gt-sl" style="${isN?`left:${L}%;margin-left:${6+(j-1)*0}px`:`right:${100-L}%;margin-right:${6}px`};color:${c.fg}" title="${esc(schName(x)+' '+x.date)}">${isN?c.ic:'<span class="gt-star">★</span>'}${md(x.date)}</b>`;
+    sLab+=`<b class="gt-sl" style="${isN?`left:${L}%;margin-left:${6+(j-1)*0}px`:`right:${100-L}%;margin-right:${6}px`};color:${c.fg}" title="${esc(schName(x)+' '+x.date)}"><span class="gt-ic">${isN?c.ic:'<span class="gt-star">★</span>'}</span><span class="gt-sd">${md(x.date)}</span></b>`;
     return `<i class="gt-sdl" style="left:${L}%;margin-left:${(j-1)*4}px;border-color:${c.c}"></i>`}).join('');
   h+=`<div class="gt-srw"><div class="gt-name">선정·공고</div><div class="gt-area">${sdl}${sLab}</div></div>`;
   rows.forEach(r=>{
