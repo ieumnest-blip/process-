@@ -526,6 +526,12 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .gt-sdf{position:absolute;top:0;transform:translateX(-50%);color:#d99000;font-size:17px;line-height:26px;font-weight:800;pointer-events:auto;z-index:4}
 .gt-sdl{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed #f2a900;pointer-events:none;z-index:1}
 @media(max-width:700px){.cal-nav{gap:4px !important;flex-wrap:wrap !important;justify-content:center}.cal-nav .btn{padding:3px 7px !important;font-size:12px !important}.cal-title{font-size:16px !important}}
+.yr-c.sch-sel{background:#ffe9a8 !important;box-shadow:inset 0 0 0 2px #f2a900 !important}
+.yr-c.sch-notice{background:#d6e8ff !important;box-shadow:inset 0 0 0 2px #2e86de !important}
+.yr-c.sch-period{background:#d3f2e0 !important}
+.gt-sdbh{position:absolute;top:2px;height:22px;border-radius:6px;color:#fff;font-size:13px;line-height:22px;text-align:center;opacity:.9;z-index:3;overflow:hidden}
+.gt-sdb{position:absolute;top:0;bottom:0;opacity:.14;pointer-events:none;z-index:0}
+.gt-sdbh{top:auto !important;bottom:0;height:5px !important;font-size:0 !important;border-radius:3px 3px 0 0 !important}
 </style>
 </head>
 <body>
@@ -789,7 +795,13 @@ function initCloudSync(){
 let data=[...D],nid=300,cv='duration',sf=new Set(),cy=2026,cm=7;
 let sortCol=null,sortDir=1;
 let chgData=[],chgNid=1,chgSortCol=null,chgSortDir=1;
-let selDates=[]; // 선정일(모든 현장 공통) [{id,date,label}]
+let selDates=[]; // 달력 일정(모든 현장 공통) [{id,type:'sel'|'notice'|'period',date,end,label}]
+const SCH={sel:{n:'선정',ic:'★',c:'#d99000',bg:'#ffe9a8',fg:'#8a5a00'},notice:{n:'공고',ic:'📢',c:'#2e86de',bg:'#d6e8ff',fg:'#1a5fb0'},period:{n:'접수',ic:'📝',c:'#1f9d55',bg:'#d3f2e0',fg:'#146b3a'}};
+const schT=x=>SCH[x.type]?x.type:'sel';
+const schName=x=>x.label||SCH[schT(x)].n;
+const schEnd=x=>schT(x)==='period'?(x.end&&x.end>=x.date?x.end:x.date):x.date;
+const schOn=ds=>selDates.filter(x=>x.date<=ds&&ds<=schEnd(x));
+const schYr=y=>selDates.filter(x=>String(x.date).slice(0,4)<=String(y)&&String(schEnd(x)).slice(0,4)>=String(y));
 let hxFixOpen=true; // 보완내역 모음 펼침 여부
 let hxFixKw=''; // 보완내역 키워드 필터('' = 전체)
 let hxKwLabels=[]; // 이번 화면에 그려진 키워드 버튼 이름(클릭 시 번호로 찾음)
@@ -1665,14 +1677,25 @@ window.showSelDates=()=>{
   const old=document.getElementById('selOv');if(old)old.remove();
   const L=selDates.slice().sort((a,b)=>a.date<b.date?-1:1);
   const ov=document.createElement('div');ov.className='ov';ov.id='selOv';ov.onclick=e=>{if(e.target===ov)ov.remove();};
-  ov.innerHTML=`<div class="modal"><h3>★ 선정일 <span style="font-size:14px;font-weight:400;color:#5c6b86">(모든 현장 공통 · 달력에 표시)</span></h3>
-   <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px">${L.length?L.map(x=>`<div style="display:flex;gap:6px;align-items:center"><input type="date" value="${esc(x.date)}" onchange="updSelDate(${x.id},'date',this.value)" style="font:inherit;padding:5px 6px;border:1px solid #dfeafc;border-radius:8px"><input type="text" value="${esc(x.label||'')}" placeholder="이름 (예: 2026-1차 선정)" onchange="updSelDate(${x.id},'label',this.value)" style="font:inherit;padding:5px 8px;border:1px solid #dfeafc;border-radius:8px;flex:1;min-width:0"><button class="btn btn-s" onclick="delSelDate(${x.id})">삭제</button></div>`).join(''):'<div style="color:#5c6b86">등록된 선정일이 없습니다</div>'}</div>
-   <div style="display:flex;gap:6px;align-items:center;border-top:1px solid #dfeafc;padding-top:10px"><input type="date" id="sdNew" style="font:inherit;padding:5px 6px;border:1px solid #dfeafc;border-radius:8px"><input type="text" id="sdLab" placeholder="이름 (예: 2026-1차 선정)" style="font:inherit;padding:5px 8px;border:1px solid #dfeafc;border-radius:8px;flex:1;min-width:0"><button class="btn btn-s" onclick="addSelDate()">추가</button></div>
+  const inp='font:inherit;padding:5px 6px;border:1px solid #dfeafc;border-radius:8px';
+  const row=x=>{const t=schT(x),c=SCH[t];return `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="background:${c.bg};color:${c.fg};font-weight:800;border-radius:8px;padding:3px 8px;white-space:nowrap">${c.ic} ${c.n}</span><input type="date" value="${esc(x.date)}" onchange="updSelDate(${x.id},'date',this.value)" style="${inp}">${t==='period'?`<span>~</span><input type="date" value="${esc(x.end||x.date)}" onchange="updSelDate(${x.id},'end',this.value)" style="${inp}">`:''}<input type="text" value="${esc(x.label||'')}" placeholder="이름 (예: 2026-1차 ${c.n})" onchange="updSelDate(${x.id},'label',this.value)" style="${inp};flex:1;min-width:120px"><button class="btn btn-s" onclick="delSelDate(${x.id})">삭제</button></div>`};
+  ov.innerHTML=`<div class="modal"><h3>📅 일정 <span style="font-size:14px;font-weight:400;color:#5c6b86">(공고·접수·선정 · 모든 현장 공통)</span></h3>
+   <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0 12px">${L.length?L.map(row).join(''):'<div style="color:#5c6b86">등록된 일정이 없습니다</div>'}</div>
+   <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid #dfeafc;padding-top:10px">
+    <select id="sdType" onchange="document.getElementById('sdEndW').style.display=this.value==='period'?'inline-flex':'none'" style="${inp}"><option value="notice">📢 공고일</option><option value="period">📝 접수기간</option><option value="sel">★ 선정일</option></select>
+    <input type="date" id="sdNew" style="${inp}"><span id="sdEndW" style="display:none;align-items:center;gap:6px">~<input type="date" id="sdEnd" style="${inp}"></span>
+    <input type="text" id="sdLab" placeholder="이름 (예: 2026-1차)" style="${inp};flex:1;min-width:120px"><button class="btn btn-s" onclick="addSelDate()">추가</button></div>
    <div style="text-align:right;margin-top:12px"><button class="btn btn-s" onclick="document.getElementById('selOv').remove()">닫기</button></div></div>`;
   document.body.appendChild(ov);
 };
-window.addSelDate=()=>{const d=document.getElementById('sdNew').value,l=document.getElementById('sdLab').value.trim();if(!d){alert('날짜를 선택하세요');return;}selDates.push({id:Date.now(),date:d,label:l});saveAll();render();showSelDates();};
-window.updSelDate=(id,k,v)=>{const x=selDates.find(q=>q.id===id);if(!x)return;if(k==='date'&&!v)return;x[k]=v.trim?v.trim():v;saveAll();render();};
+window.addSelDate=()=>{const t=document.getElementById('sdType').value,d=document.getElementById('sdNew').value,e=document.getElementById('sdEnd').value,l=document.getElementById('sdLab').value.trim();
+  if(!d){alert('날짜를 선택하세요');return;}
+  if(t==='period'&&(!e||e<d)){alert('접수 마감일을 시작일 이후로 선택하세요');return;}
+  selDates.push({id:Date.now(),type:t,date:d,end:t==='period'?e:'',label:l});saveAll();render();showSelDates();};
+window.updSelDate=(id,k,v)=>{const x=selDates.find(q=>q.id===id);if(!x)return;v=v&&v.trim?v.trim():v;if((k==='date'||k==='end')&&!v)return;
+  if(k==='date'&&schT(x)==='period'&&x.end&&v>x.end)x.end=v;
+  if(k==='end'&&v<x.date){alert('마감일이 시작일보다 빠릅니다');showSelDates();return;}
+  x[k]=v;saveAll();render();showSelDates();};
 window.delSelDate=id=>{selDates=selDates.filter(q=>q.id!==id);saveAll();render();showSelDates();};
 let calSel=null,calYr='gantt';
 window.pickCalSite=k=>{calSel=(calSel===k?null:k);render();};
@@ -1692,7 +1715,7 @@ function rYearCal(fl){
   const md=d=>+d.slice(5,7)+'/'+ +d.slice(8,10);
   const vis=spans.filter(sp=>!calSel||sp.site===calSel);
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
-    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('gantt')">📊 기간표</button><button class="btn btn-s" onclick="showSelDates()">★ 선정일</button></div>
+    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('gantt')">📊 기간표</button><button class="btn btn-s" onclick="showSelDates()">📅 일정</button></div>
     <div class="yr-leg">`+spans.map(sp=>`<span class="yr-lg${calSel&&calSel!==sp.site?' off':''}" onclick="pickCalSite('${sp.site.replace(/'/g,"\\'")}')" title="${esc(sp.site)}"><i style="background:${sp.color}"></i>${esc(labelFor(sp.site))} <b>${md(sp.start)}→${sp.done?md(sp.end):'진행중'}</b></span>`).join('')+
     `</div><div class="yr-note">색 띠 = 신청서 제출일 ~ 신청서 검토 적합일 (달이 넘어가도 이어짐, 겹치는 현장이 많을수록 진한 파랑) · <u>신</u>=신청일 · <u>적</u>=적합일 · 점선=아직 적합 전 · 현장 칩을 누르면 그 현장만 강조</div><div class="yr-wrap" id="yr-wrap">`;
   for(let m=0;m<12;m++){
@@ -1711,8 +1734,8 @@ function rYearCal(fl){
       const tag=(st.length?'신':'')+(en.length?'적':'');
       const bd=st.length?st[0].color:en.length?en[0].color:'';
       const ongo=cov.length&&!cov.every(sp=>sp.done||ds<sp.eff)?'':'';
-      const tip=[hol[d]].concat(selDates.filter(x=>x.date===ds).map(x=>'★ '+(x.label||'선정'))).concat(ev.filter(e=>!calSel||e.site===calSel).map(e=>labelFor(e.site)+' '+shortType(e.type)+(e.result?' '+e.result:''))).filter(Boolean).join('\n');
-      h+=`<div class="yr-c${ds===ts?' today':''}${ev.length?' has':''}${selDates.some(x=>x.date===ds)?' sel':''}" style="${bg?'background:'+bg+';':''}${bd?'box-shadow:inset 0 0 0 2px '+bd+';':''}color:${tx}"${tip?` title="${esc(tip)}"`:''}${ev.length?` onclick="showDayEvents('${ds}')"`:''}>${d}${tag?`<sup class="tg">${tag}</sup>`:''}</div>`;
+      const tip=[hol[d]].concat(schOn(ds).map(x=>SCH[schT(x)].ic+' '+schName(x))).concat(ev.filter(e=>!calSel||e.site===calSel).map(e=>labelFor(e.site)+' '+shortType(e.type)+(e.result?' '+e.result:''))).filter(Boolean).join('\n');
+      h+=`<div class="yr-c${ds===ts?' today':''}${ev.length?' has':''}${schOn(ds).map(x=>' sch-'+schT(x)).join('')}" style="${bg?'background:'+bg+';':''}${bd?'box-shadow:inset 0 0 0 2px '+bd+';':''}color:${tx}"${tip?` title="${esc(tip)}"`:''}${ev.length?` onclick="showDayEvents('${ds}')"`:''}>${d}${tag?`<sup class="tg">${tag}</sup>`:''}</div>`;
     }
     h+='</div></div>';
   }
@@ -1750,13 +1773,14 @@ function rGantt(fl){
   const rows=Object.values(rowsMap).map(r=>{r.segs.sort((a,b)=>a.start<b.start?-1:1);r.s0=r.segs[0]&&r.segs[0].start;r.s1=r.segs.length?r.segs.map(x=>x.eff).sort().pop():'';return r;})
     .filter(r=>r.segs.some(x=>x.eff>=cy+'-01-01'&&x.start<=cy+'-12-31')).sort((a,b)=>a.s0<b.s0?-1:a.s0>b.s0?1:0);
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
-   <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button><button class="btn btn-s" onclick="showSelDates()">★ 선정일</button></div>
-   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><b>${p.ic} ${p.l}</b><em>${p.d}</em></span>`).join("")+selDates.filter(x=>String(x.date).slice(0,4)==String(cy)).sort((a,b)=>a.date<b.date?-1:1).map(x=>`<span class="gt-ph" style="--c:#d99000"><b>★ ${esc(x.label||'선정')}</b><em>${md(x.date)}</em></span>`).join("")+`</div></div>
+   <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button><button class="btn btn-s" onclick="showSelDates()">📅 일정</button></div>
+   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><b>${p.ic} ${p.l}</b><em>${p.d}</em></span>`).join("")+schYr(cy).sort((a,b)=>a.date<b.date?-1:1).map(x=>{const c=SCH[schT(x)];return `<span class="gt-ph" style="--c:${c.c}"><b>${c.ic} ${esc(schName(x))}</b><em>${schT(x)==='period'?md(x.date)+'~'+md(schEnd(x)):md(x.date)}</em></span>`}).join("")+`</div></div>
    <div class="gt-scroll" id="gt-scroll"><div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
   for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
-  selDates.filter(x=>String(x.date).slice(0,4)==String(cy)).forEach(x=>{h+=`<div class="gt-sdf" style="left:${pct(x.date)}%" title="${esc((x.label||'선정')+' '+x.date)}">★</div>`;});
+  const sy0=cy+'-01-01',sy1=cy+'-12-31',cl=d=>d<sy0?sy0:d>sy1?sy1:d;
+  schYr(cy).forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}</div>`;}else h+=`<div class="gt-sdf" style="left:${pct(x.date)}%;color:${c.c}" title="${esc(schName(x)+' '+x.date)}">${c.ic}</div>`;});
   h+=`</div></div><div class="gt-body">`;
-  const sdl=selDates.filter(x=>String(x.date).slice(0,4)==String(cy)).map(x=>`<i class="gt-sdl" style="left:${pct(x.date)}%"></i>`).join('');
+  const sdl=schYr(cy).map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}return `<i class="gt-sdl" style="left:${pct(x.date)}%;border-color:${c.c}"></i>`}).join('');
   rows.forEach(r=>{
     const mk=r.ev.filter(e=>e.result==='보완요청'||e.result==='반려').map(e=>`<b class="gt-mk" style="left:${pct(e.date)}%;background:${e.result==='반려'?'#d6453a':'#f39c12'}" title="${esc(e.date+' '+shortType(e.type)+' '+e.result)}" onclick="event.stopPropagation();showEdit(${e.id})"></b>`).join('');
     const mg={};r.segs.forEach(g=>{const k=g.ph+'|'+g.start+'|'+(g.end||'');if(mg[k])mg[k].n++;else mg[k]={...g,n:1};});
@@ -1826,7 +1850,7 @@ function rCal(fl){
     <span class="cal-title">${cy}년 ${MS[cm]}</span>
     <button class="btn btn-s" onclick="cn()">▶</button>
     <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('year')">1년 보기</button>
-    <button class="btn btn-s" onclick="showSelDates()">★ 선정일</button>
+    <button class="btn btn-s" onclick="showSelDates()">📅 일정</button>
   </div><div class="cal-scroll" id="cal-sc"><div class="cal-wrap">`;
   months.forEach(({y,m})=>{h+=rMon(y,m,fl);});
   h+='</div></div>';
@@ -1858,7 +1882,7 @@ function rMon(y,m,fl){
     const dow=i%7;const nc=dow===0?'#d6453a':dow===6?'#22336b':'#1c2a4a';
     const hn=hol[day];
     h+=`<div class="cal-c"><div class="cal-n" style="color:${hn?'#d6453a':nc}">${day}${hn?`<span class="holiday">${hn}</span>`:''}</div>`;
-    selDates.filter(x=>x.date===ds).forEach(x=>{h+='<div class="cal-ev cal-sel">★ '+esc(x.label||'선정')+'<\/div>';});
+    schOn(ds).forEach(x=>{const c=SCH[schT(x)],t=schT(x);let tx=c.ic+' '+esc(schName(x));if(t==='period'){const e=schEnd(x);tx=c.ic+' '+esc(schName(x))+(x.date===e?'':ds===x.date?' 시작':ds===e?' 마감':' 중');}h+='<div class="cal-ev cal-sel" style="background:'+c.bg+' !important;color:'+c.fg+' !important">'+tx+'<\/div>';});
     evts.slice(0,4).forEach(ev=>{
       const bg=ev.result==='적합'?'#e2f4e8':ev.result==='보완요청'?'#fff1dc':ev.result==='반려'?'#fdeaea':'#E4F0F6';
       const tx=ev.result==='적합'?'#1f8a52':ev.result==='보완요청'?'#d9730a':ev.result==='반려'?'#d6453a':'#2E6E92';
