@@ -861,6 +861,7 @@ window.addEventListener("resize",schedule);
 const KEY="bpv-hl",CK="bpv-hlc";
 const COLORS=["#FFF3A6","#FFE4B3","#FFD3B8","#F8CBCB","#F2BFD0","#CBE7C9","#DDEEB3","#BFEFE0","#BFE9EE","#C4E4F7","#BBD6F2","#C9CCF3","#D7C9F1","#E5CBEF","#F2CCE6","#FAD0DC","#F0D9C8","#E8DCC4","#D9D9D9","#C7CDD6","#EFE6D2","#E0E8C8","#D3EBD8","#CFE3E9"];
 let HL=store.get(KEY,[]);if(!Array.isArray(HL))HL=[];
+let DEL=store.get(KEY+"-del",{});if(!DEL||typeof DEL!=="object"||Array.isArray(DEL))DEL={};
 let cur=store.get(CK,COLORS[0]);if(!COLORS.includes(cur))cur=COLORS[0];
 const ic={copy:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>',
  memo:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>',
@@ -906,7 +907,18 @@ function restore(rec){
   if(best>=0)wrap(card,best,best+rec.t.length,rec);
 }
 HL.forEach(restore);
-const save=()=>store.set(KEY,HL);
+const save=()=>{store.set(KEY,HL);store.set(KEY+"-del",DEL);push()};
+function mergeSets(A,B){const del={...A.del,...B.del},m=new Map();[...A.items,...B.items].forEach(x=>{if(!x||!x.id||del[x.id])return;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)});return {items:[...m.values()].sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0),del}}
+const sig=o=>JSON.stringify(o.items.map(x=>[x.id,x.k,x.t,x.c,x.n,x.u||0]))+JSON.stringify(Object.keys(o.del).sort());
+function rerender(){document.querySelectorAll("mark.hl").forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});HL.forEach(restore)}
+function applyMerged(o){const cur={items:HL,del:DEL};if(sig(o)===sig(cur))return false;HL=o.items;DEL=o.del;store.set(KEY,HL);store.set(KEY+"-del",DEL);if(popId===null)rerender();return true}
+let pt=0,ok=false;
+function push(){if(!ok)return;clearTimeout(pt);pt=setTimeout(()=>{const G=window.__GP;if(!G||!G.hlSync)return;
+  G.hlSync(rem=>mergeSets({items:HL,del:DEL},rem)).then(o=>applyMerged(o)).catch(()=>{})},700)}
+function startSync(){const G=window.__GP;if(ok||!G||!G.hlWatch)return;ok=true;
+  G.hlWatch(rem=>{const o=mergeSets({items:HL,del:DEL},{items:(rem&&rem.items)||[],del:(rem&&rem.del)||{}});applyMerged(o);
+    if(!rem||sig(o)!==sig({items:rem.items||[],del:rem.del||{}}))push()});}
+if(window.__GP)startSync();else window.addEventListener("gp-ready",startSync);
 function hide(){bar.hidden=true;pal.hidden=true}
 function place(el,rect,below){
   el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
@@ -931,11 +943,11 @@ document.addEventListener("selectionchange",onSel);
 function clearSel(){const s=getSelection();if(s)s.removeAllRanges()}
 function paint(color,memo){
   const c=capture();if(!c)return null;
-  const rec={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k:cardKey(c.card),t:c.t,a:c.a,p:c.p,s:c.s,c:color,n:memo||""};
+  const rec={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k:cardKey(c.card),t:c.t,a:c.a,p:c.p,s:c.s,c:color,n:memo||"",u:Date.now()};
   clearSel();wrap(c.card,c.a,c.a+c.t.length,rec);HL.push(rec);save();hide();return rec;
 }
 function marksOf(id){return [...document.querySelectorAll('mark.hl[data-hid="'+id+'"]')]}
-function unwrapRec(id){marksOf(id).forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});HL=HL.filter(h=>h.id!==id);save()}
+function unwrapRec(id){marksOf(id).forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});HL=HL.filter(h=>h.id!==id);DEL[id]=Date.now();save()}
 bar.addEventListener("mousedown",e=>e.preventDefault());
 bar.addEventListener("touchstart",e=>{if(!e.target.closest("textarea"))e.preventDefault()},{passive:false});
 bar.addEventListener("click",e=>{
@@ -955,11 +967,11 @@ function openPop(id,el){
   place(pop,el.getBoundingClientRect(),true);setTimeout(()=>ta.focus(),0);
 }
 function closePop(){if(pop.hidden)return;const rec=HL.find(h=>h.id===popId);
-  if(rec&&ta.value.trim()!==(rec.n||"")){rec.n=ta.value.trim();save();marksOf(rec.id).forEach(m=>{m.classList.toggle("hasmemo",!!rec.n);if(rec.n)m.title=rec.n;else m.removeAttribute("title")})}
+  if(rec&&ta.value.trim()!==(rec.n||"")){rec.n=ta.value.trim();rec.u=Date.now();save();marksOf(rec.id).forEach(m=>{m.classList.toggle("hasmemo",!!rec.n);if(rec.n)m.title=rec.n;else m.removeAttribute("title")})}
   pop.hidden=true;popId=null}
 pop.addEventListener("click",e=>{
   const sw=e.target.closest(".sw");
-  if(sw&&popId){const rec=HL.find(h=>h.id===popId);rec.c=sw.dataset.c;marksOf(popId).forEach(m=>m.style.background=rec.c);save();pal2.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===sw));return}
+  if(sw&&popId){const rec=HL.find(h=>h.id===popId);rec.c=sw.dataset.c;rec.u=Date.now();marksOf(popId).forEach(m=>m.style.background=rec.c);save();pal2.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===sw));return}
   const b=e.target.closest("[data-a]");if(!b)return;
   if(b.dataset.a==="pdel"){const id=popId;pop.hidden=true;popId=null;unwrapRec(id)}else closePop();
 });
@@ -1098,11 +1110,13 @@ addEventListener("resize",()=>{syncStageH();postH()});setTimeout(()=>{syncStageH
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import {getFirestore,collection,getDocs,getDoc,doc,writeBatch} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,getDoc,doc,writeBatch,setDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
-const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhotoData";
+const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhotoData",HLDOC=doc(db,"buildingSupportTracker","guideHighlights");
 const toURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 window.__GP={
+  hlWatch(cb){return onSnapshot(HLDOC,s=>cb(s.exists()?s.data():null),()=>{})},
+  hlSync(merge){return runTransaction(db,async tx=>{const s=await tx.get(HLDOC),cur=s.exists()?s.data():{};const out=merge({items:cur.items||[],del:cur.del||{}});tx.set(HLDOC,{items:out.items,del:out.del,ts:Date.now()});return out})},
   onAuth(cb){onAuthStateChanged(auth,cb)},
   login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return signInWithPopup(auth,p)},
   logout(){return signOut(auth)},
