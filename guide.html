@@ -291,6 +291,26 @@ body{overflow:visible}
 .khead .phhome{margin-left:auto}
 .ttlrow{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.ttlrow h2{margin:0;min-width:0}.ttlrow .chip:last-child{margin-left:auto;flex:none}.ttlrow .chip:first-child{flex:none}
 .phic.phhome{border:0;background:none;color:#8a93a6;width:26px;height:26px}.phic.phhome:hover{background:none;color:var(--ink)}
+
+mark.hl{color:#1c2a4a;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
+mark.hl.hasmemo{border-bottom:2px dotted #c28a2a}
+.hlui{position:fixed;z-index:60;background:#fff;color:#1c2a4a;border:1px solid #dfe3ec;border-radius:12px;box-shadow:0 6px 22px rgba(20,30,60,.22)}
+.hlbar{display:flex;align-items:center;gap:2px;padding:5px 6px}
+.hlbar[hidden],.hlpop[hidden],.hlpal[hidden]{display:none}
+.hlb{border:0;background:none;color:#4a5878;min-width:38px;height:36px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:0 6px;font:inherit}
+.hlb:hover{background:#eef2fa}
+.hlcur i{width:20px;height:20px;border-radius:6px;display:block;border:1px solid rgba(0,0,0,.12)}
+.hlcur span{font-size:11px;color:#8a93a6}
+.hlpal{position:absolute;left:0;top:calc(100% + 6px);background:#fff;border:1px solid #dfe3ec;border-radius:12px;box-shadow:0 6px 22px rgba(20,30,60,.22);padding:8px;display:grid;grid-template-columns:repeat(12,22px);gap:6px}
+.hlpop{width:min(330px,calc(100vw - 12px));padding:10px}
+.hlpal2{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:8px}
+.sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.1);cursor:pointer;padding:0;position:relative}
+.hlpal2 .sw{width:100%;height:auto;aspect-ratio:1}
+.sw.on::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#2a3a5a;font-weight:700}
+.hlpop textarea{width:100%;box-sizing:border-box;border:1px solid #dfe3ec;border-radius:8px;padding:6px 8px;font:inherit;font-size:14px;resize:vertical;background:#fff;color:#1c2a4a}
+.hlrow{display:flex;justify-content:space-between;margin-top:6px}
+.hlrow button{border:0;background:#eef2fa;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:#2a3a5a}
+@media(max-width:480px){.hlpal{grid-template-columns:repeat(8,26px)}.sw{width:26px;height:26px}}
 </style>
 
 </head><body>
@@ -835,6 +855,122 @@ document.addEventListener("keydown",e=>{
 });
 tracks.hist.addEventListener("click",e=>{const b=e.target.closest("[data-jump]");if(b)goto(+b.dataset.jump)});
 window.addEventListener("resize",schedule);
+
+/* ---------- 형광펜 (글자 선택 → 색칠·메모·복사·삭제) ---------- */
+(function(){
+const KEY="bpv-hl",CK="bpv-hlc";
+const COLORS=["#FFF3A6","#FFE4B3","#FFD3B8","#F8CBCB","#F2BFD0","#CBE7C9","#DDEEB3","#BFEFE0","#BFE9EE","#C4E4F7","#BBD6F2","#C9CCF3","#D7C9F1","#E5CBEF","#F2CCE6","#FAD0DC","#F0D9C8","#E8DCC4","#D9D9D9","#C7CDD6","#EFE6D2","#E0E8C8","#D3EBD8","#CFE3E9"];
+let HL=store.get(KEY,[]);if(!Array.isArray(HL))HL=[];
+let cur=store.get(CK,COLORS[0]);if(!COLORS.includes(cur))cur=COLORS[0];
+const ic={copy:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 9h10v10H9zM5 15V5h10"/></svg>',
+ memo:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg>',
+ del:'<svg viewBox="0 0 24 24" width="18" height="18"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></svg>'};
+const bar=document.createElement("div");bar.className="hlui hlbar";bar.hidden=true;
+bar.innerHTML=`<button type="button" data-a="paint" class="hlb hlcur" title="형광펜"><i></i><span>▾</span></button><button type="button" data-a="memo" class="hlb" title="메모">${ic.memo}</button><button type="button" data-a="copy" class="hlb" title="복사">${ic.copy}</button><button type="button" data-a="del" class="hlb" title="형광펜 지우기">${ic.del}</button><div class="hlpal" hidden></div>`;
+const pop=document.createElement("div");pop.className="hlui hlpop";pop.hidden=true;
+pop.innerHTML=`<div class="hlpal2"></div><textarea rows="3" placeholder="메모 (선택)"></textarea><div class="hlrow"><button type="button" data-a="pdel">지우기</button><button type="button" data-a="pok">닫기</button></div>`;
+document.body.appendChild(bar);document.body.appendChild(pop);
+const palHTML=()=>COLORS.map(c=>`<button type="button" class="sw${c===cur?" on":""}" data-c="${c}" style="background:${c}" aria-label="색 ${c}"></button>`).join("");
+const pal=bar.querySelector(".hlpal"),pal2=pop.querySelector(".hlpal2"),ta=pop.querySelector("textarea");
+function setCur(c){cur=c;store.set(CK,c);bar.querySelector(".hlcur i").style.background=c;pal.innerHTML=palHTML();}
+setCur(cur);
+const cardOf=n=>{const e=n&&(n.nodeType===1?n:n.parentElement);return e&&e.closest?e.closest(".card"):null};
+const cardKey=c=>{const tr=c.parentElement;return tr.id.slice(6)+":"+[...tr.children].indexOf(c)};
+const cardByKey=k=>{const a=String(k).split(":"),tr=tracks[a[0]];return tr&&tr.children[+a[1]]};
+function textNodes(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode(n){const p=n.parentElement;if(!n.nodeValue||!p||p.closest("button,input,textarea,select,script,style,.hlui"))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT}});const a=[];let n;while(n=w.nextNode())a.push(n);return a}
+function wrap(card,start,end,rec){
+  const nodes=textNodes(card.querySelector(".body")||card);let pos=0;
+  for(const n of nodes){const len=n.nodeValue.length,s=Math.max(start,pos),e=Math.min(end,pos+len);
+    if(s<e){let node=n;if(s-pos>0)node=n.splitText(s-pos);const l=e-s;if(l<node.nodeValue.length)node.splitText(l);
+      if(node.nodeValue.trim()){const m=document.createElement("mark");m.className="hl"+(rec.n?" hasmemo":"");m.dataset.hid=rec.id;m.style.background=rec.c;if(rec.n)m.title=rec.n;node.parentNode.insertBefore(m,node);m.appendChild(node)}}
+    pos+=len}
+}
+function capture(){
+  const sel=getSelection();if(!sel||!sel.rangeCount||sel.isCollapsed)return null;
+  const r=sel.getRangeAt(0),c1=cardOf(r.startContainer),c2=cardOf(r.endContainer);if(!c1||c1!==c2)return null;
+  const body=c1.querySelector(".body");if(!body)return null;
+  const nodes=textNodes(body);let pos=0,full="",first=-1,last=-1;
+  for(const n of nodes){const len=n.nodeValue.length;full+=n.nodeValue;
+    if(r.intersectsNode(n)){const s=n===r.startContainer?r.startOffset:0,e=n===r.endContainer?r.endOffset:len;if(e>s){if(first<0)first=pos+s;last=pos+e}}
+    pos+=len}
+  if(first<0)return null;const t=full.slice(first,last);if(!t.trim())return null;
+  return {card:c1,r,t,a:first,p:full.slice(Math.max(0,first-24),first),s:full.slice(last,last+24)};
+}
+function restore(rec){
+  const card=cardByKey(rec.k);if(!card)return;
+  const full=textNodes(card.querySelector(".body")||card).map(n=>n.nodeValue).join("");
+  let best=-1,bs=-1,bd=1e9,i=-1;
+  while((i=full.indexOf(rec.t,i+1))>=0){
+    const sc=(full.slice(Math.max(0,i-rec.p.length),i)===rec.p?1:0)+(full.slice(i+rec.t.length,i+rec.t.length+rec.s.length)===rec.s?1:0),d=Math.abs(i-rec.a);
+    if(sc>bs||(sc===bs&&d<bd)){best=i;bs=sc;bd=d}}
+  if(best>=0)wrap(card,best,best+rec.t.length,rec);
+}
+HL.forEach(restore);
+const save=()=>store.set(KEY,HL);
+function hide(){bar.hidden=true;pal.hidden=true}
+function place(el,rect,below){
+  el.hidden=false;const w=el.offsetWidth,h=el.offsetHeight,vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
+  let x=rect.left+rect.width/2-w/2;x=Math.max(6,Math.min(vw-w-6,x));
+  let y=below?rect.bottom+10:rect.top-h-10;
+  if(!below&&y<6)y=rect.bottom+10;if(below&&y+h>vh-6)y=Math.max(6,rect.top-h-10);
+  el.style.left=x+"px";el.style.top=y+"px";
+}
+let tm=0;
+function onSel(){
+  clearTimeout(tm);tm=setTimeout(()=>{
+    const sel=getSelection();
+    if(!sel||sel.isCollapsed){hide();return}
+    const c=capture();if(!c){hide();return}
+    pop.hidden=true;
+    const rect=c.r.getBoundingClientRect(),coarse=matchMedia("(pointer:coarse)").matches;
+    pal.hidden=true;place(bar,rect,coarse);
+  },coarse0()?350:120);
+}
+const coarse0=()=>matchMedia("(pointer:coarse)").matches;
+document.addEventListener("selectionchange",onSel);
+function clearSel(){const s=getSelection();if(s)s.removeAllRanges()}
+function paint(color,memo){
+  const c=capture();if(!c)return null;
+  const rec={id:"h"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),k:cardKey(c.card),t:c.t,a:c.a,p:c.p,s:c.s,c:color,n:memo||""};
+  clearSel();wrap(c.card,c.a,c.a+c.t.length,rec);HL.push(rec);save();hide();return rec;
+}
+function marksOf(id){return [...document.querySelectorAll('mark.hl[data-hid="'+id+'"]')]}
+function unwrapRec(id){marksOf(id).forEach(m=>{const p=m.parentNode;while(m.firstChild)p.insertBefore(m.firstChild,m);p.removeChild(m);p.normalize()});HL=HL.filter(h=>h.id!==id);save()}
+bar.addEventListener("mousedown",e=>e.preventDefault());
+bar.addEventListener("touchstart",e=>{if(!e.target.closest("textarea"))e.preventDefault()},{passive:false});
+bar.addEventListener("click",e=>{
+  const sw=e.target.closest(".sw");
+  if(sw){setCur(sw.dataset.c);pal.hidden=true;paint(cur);return}
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="paint"){if(e.target.closest("span")){pal.hidden=!pal.hidden;pal.innerHTML=palHTML();return}paint(cur);return}
+  if(a==="copy"){const t=getSelection().toString();try{navigator.clipboard.writeText(t)}catch(x){document.execCommand&&document.execCommand("copy")}hide();clearSel();return}
+  if(a==="del"){const s=getSelection();if(!s.rangeCount)return;const r=s.getRangeAt(0);
+    document.querySelectorAll("mark.hl").forEach(m=>{if(r.intersectsNode(m))unwrapRec(m.dataset.hid)});clearSel();hide();return}
+  if(a==="memo"){const rec=paint(cur);if(!rec)return;const m=marksOf(rec.id)[0];if(m)openPop(rec.id,m)}
+});
+let popId=null;
+function openPop(id,el){
+  const rec=HL.find(h=>h.id===id);if(!rec)return;popId=id;ta.value=rec.n||"";
+  pal2.innerHTML=COLORS.map(c=>`<button type="button" class="sw${c===rec.c?" on":""}" data-c="${c}" style="background:${c}"></button>`).join("");
+  place(pop,el.getBoundingClientRect(),true);setTimeout(()=>ta.focus(),0);
+}
+function closePop(){if(pop.hidden)return;const rec=HL.find(h=>h.id===popId);
+  if(rec&&ta.value.trim()!==(rec.n||"")){rec.n=ta.value.trim();save();marksOf(rec.id).forEach(m=>{m.classList.toggle("hasmemo",!!rec.n);if(rec.n)m.title=rec.n;else m.removeAttribute("title")})}
+  pop.hidden=true;popId=null}
+pop.addEventListener("click",e=>{
+  const sw=e.target.closest(".sw");
+  if(sw&&popId){const rec=HL.find(h=>h.id===popId);rec.c=sw.dataset.c;marksOf(popId).forEach(m=>m.style.background=rec.c);save();pal2.querySelectorAll(".sw").forEach(x=>x.classList.toggle("on",x===sw));return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  if(b.dataset.a==="pdel"){const id=popId;pop.hidden=true;popId=null;unwrapRec(id)}else closePop();
+});
+document.addEventListener("click",e=>{
+  const m=e.target.closest&&e.target.closest("mark.hl");
+  if(m&&getSelection().isCollapsed&&!e.target.closest(".hlui")){closePop();openPop(m.dataset.hid,m);return}
+  if(!e.target.closest(".hlui"))closePop();
+});
+window.addEventListener("scroll",()=>{if(!bar.hidden)hide();if(!pop.hidden)closePop()},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){hide();closePop()}});
+})();
 
 /* ---------- source viewer ---------- */
 const viewer=document.getElementById("viewer"),vtrack=document.getElementById("vtrack"),vdoc=document.getElementById("vdoc"),vinfo=document.getElementById("vinfo");
