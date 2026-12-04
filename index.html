@@ -261,7 +261,7 @@ body.f5,body.f5 :is(input,select,textarea,button,table,th,td,code){font-family:'
 .gt-head,.gt-row{display:flex;align-items:stretch}
 .gt-head{height:26px;border-bottom:2px solid #2f6fd0;background:#eef3fb}
 .gt-name{flex:0 0 200px;font-size:15px;font-weight:700;color:#22336b;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;border-right:1px solid #c9d3e6}
-.gt-area{position:relative;flex:1;min-width:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/12 - 1px),#d9e1f0 calc(100%/12 - 1px),#d9e1f0 calc(100%/12))}
+.gt-area{position:relative;flex:1;min-width:0;background-image:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/24 - 1px),#d9e1f0 calc(100%/24 - 1px),#d9e1f0 calc(100%/24))}
 .gt-head .gt-area{background:none}
 .gt-mh{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#22336b}
 .gt-body{flex:1;min-height:0}
@@ -411,7 +411,7 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .tb-left .tbs{border-bottom-width:2px}
 /* 달력: 위아래 스크롤 없이, 좌우로만 */
 .gt-scroll{overflow-x:auto;overflow-y:visible;margin:0 8px;-webkit-overflow-scrolling:touch}
-.gt-scroll .gt-wrap{margin:0;min-width:860px;overflow:visible}
+.gt-scroll .gt-wrap{margin:0;width:calc(200% - 120px);min-width:1700px;overflow:visible}
 .gt-scroll .gt-name{flex:0 0 120px !important;position:sticky;left:0;z-index:4;background:#fff}
 .gt-scroll .gt-head .gt-name{background:#eef3fb}
 .gt-scroll .gt-bt{font-size:13px !important}
@@ -534,6 +534,16 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .gt-sdb{position:absolute;top:0;bottom:0;opacity:.14;pointer-events:none;z-index:0}
 .gt-sdbh{top:auto !important;bottom:0;height:5px !important;font-size:0 !important;border-radius:3px 3px 0 0 !important}
 .yr-c.sch-sel.sch-notice{background:linear-gradient(135deg,#fff1a0 50%,#d6e8ff 50%) !important}
+
+.gt-sdf small{font-size:11px;font-weight:800;margin-left:1px}
+.gt-sdbh small{font-size:11px;margin-left:3px;white-space:nowrap}
+.gt-yl{font-size:11px;color:#2f6fd0;margin-right:3px}
+.gt-mh{font-size:12px !important}
+@media(min-width:701px){.gt-scroll{overflow-x:auto;overflow-y:visible;margin:0 8px}.gt-scroll .gt-wrap{margin:0;width:calc(200% - 200px);min-width:1700px;overflow:visible}.gt-scroll .gt-name{position:sticky;left:0;z-index:5;background:#fff}.gt-scroll .gt-head .gt-name{background:#eef3fb}}
+.cal-nav{margin-bottom:3px !important;gap:8px !important}
+.cal-nav .btn{padding:2px 8px !important;font-size:13px !important}
+.cal-title{font-size:16px !important}
+@media(min-width:701px){.toolbar.calbar{display:block;height:0;padding:0;position:relative;z-index:8}.toolbar.calbar>*:not(.tb-right){display:none}.toolbar.calbar .tb-right{position:absolute;right:12px;top:4px}.toolbar.calbar .search-inp{font-size:13px}}
 </style>
 </head>
 <body>
@@ -1481,7 +1491,7 @@ function render(){
   <div class="tabs">
     ${tabOrder().map(t=>`<button class="tab ${cv===t.k?'active':''}" draggable="true" data-k="${t.k}" onclick="sv('${t.k}')" ondragstart="tabDS(event)" ondragover="tabDO(event)" ondragleave="tabDL(event)" ondrop="tabDP(event)" ondragend="tabDE(event)" title="끌어서 순서 변경">${t.l}</button>`).join('')}
   </div>
-  <div class="toolbar${(cv==='chg'||cv==='app'||cv==='inst')?' nosearch':''}">
+  <div class="toolbar${(cv==='chg'||cv==='app'||cv==='inst')?' nosearch':''}${cv==='calendar'?' calbar':''}">
     ${yrBar}<div class="tb-mid">${cv==='inst'?'':regBar}</div>
     <div class="tb-right">
     ${(cv==='chg'||cv==='app'||cv==='inst')?'':`<div class="search-wrap">
@@ -1778,7 +1788,8 @@ function rYearCal(fl){
 const PH={app:{l:'사업신청',s:'신청',c:'#2e86de',ic:'▶',d:'신청서 제출 → 검토 적합'},chg:{l:'사업변경',s:'변경',c:'#8e44ad',ic:'◆',d:'변경신청 → 승인'},inst:{l:'설치확인',s:'설치',c:'#1f9d55',ic:'●',d:'제출 → 적합'}};
 function rGantt(fl){
   const td=new Date(),ts=td.getFullYear()+'-'+String(td.getMonth()+1).padStart(2,'0')+'-'+String(td.getDate()).padStart(2,'0');
-  const y0=new Date(cy,0,1).getTime(),y1=new Date(cy+1,0,1).getTime(),T=y1-y0;
+  const sy0=cy+'-01-01',sy1=(cy+1)+'-12-31',cl=d=>d<sy0?sy0:d>sy1?sy1:d,schG=()=>selDates.filter(x=>x.date<=sy1&&schEnd(x)>=sy0);
+  const y0=new Date(cy,0,1).getTime(),y1=new Date(cy+2,0,1).getTime(),T=y1-y0;
   const tm=d=>new Date(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8,10)).getTime();
   const pct=d=>Math.max(0,Math.min(100,(tm(d)-y0)/T*100));
   const md=d=>+d.slice(5,7)+'/'+ +d.slice(8,10);
@@ -1804,17 +1815,16 @@ function rGantt(fl){
     const ok=its.find(i=>i.result==='적합');
     const row=getRow(r.site,r.site);addSeg(row,'inst',its[0].dt.slice(0,10),ok?ok.dt.slice(0,10):null);});
   const rows=Object.values(rowsMap).map(r=>{r.segs.sort((a,b)=>a.start<b.start?-1:1);r.s0=r.segs[0]&&r.segs[0].start;r.s1=r.segs.length?r.segs.map(x=>x.eff).sort().pop():'';return r;})
-    .filter(r=>r.segs.some(x=>x.eff>=cy+'-01-01'&&x.start<=cy+'-12-31')).sort((a,b)=>a.s0<b.s0?-1:a.s0>b.s0?1:0);
+    .filter(r=>r.segs.some(x=>x.eff>=sy0&&x.start<=sy1)).sort((a,b)=>a.s0<b.s0?-1:a.s0>b.s0?1:0);
   let h=`<div class="cal-nav"><button class="btn btn-s" onclick="cyp()">◀</button><span class="cal-title">${cy}년</span><button class="btn btn-s" onclick="cyn()">▶</button>
    <button class="btn btn-s" style="margin-left:14px" onclick="setCalMode('month')">월 보기</button><button class="btn btn-s" onclick="setCalMode('year')">🗓 달력형</button><button class="btn btn-s" onclick="showSelDates()">📅 일정</button></div>
-   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><b>${p.ic} ${p.l}</b><em>${p.d}</em></span>`).join("")+schYr(cy).sort((a,b)=>a.date<b.date?-1:1).map(x=>{const c=SCH[schT(x)];return `<span class="gt-ph" style="--c:${c.c}"><b>${c.ic} ${esc(schName(x))}</b><em>${schT(x)==='period'?md(x.date)+'~'+md(schEnd(x)):md(x.date)}</em></span>`}).join("")+(selDates.some(x=>schT(x)==='sel')?`<span class="gt-ph" style="--c:#5b6f99"><b>⏳ 설치확인기간</b><em>200kW 미만 ${INST_S}일 · 이상 ${INST_B}일</em></span>`:'')+`</div></div>
+   <div class="gt-note"><div class="gt-leg">`+Object.values(PH).map(p=>`<span class="gt-ph" style="--c:${p.c}"><b>${p.ic} ${p.l}</b><em>${p.d}</em></span>`).join("")+schG().sort((a,b)=>a.date<b.date?-1:1).map(x=>{const c=SCH[schT(x)];return `<span class="gt-ph" style="--c:${c.c}"><b>${c.ic} ${esc(schName(x))}</b><em>${schT(x)==='period'?md(x.date)+'~'+md(schEnd(x)):md(x.date)}</em></span>`}).join("")+(selDates.some(x=>schT(x)==='sel')?`<span class="gt-ph" style="--c:#5b6f99"><b>⏳ 설치확인기간</b><em>200kW 미만 ${INST_S}일 · 이상 ${INST_B}일</em></span>`:'')+`</div></div>
    <div class="gt-scroll" id="gt-scroll"><div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
-  for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
-  const sy0=cy+'-01-01',sy1=cy+'-12-31',cl=d=>d<sy0?sy0:d>sy1?sy1:d;
-  const sdn={};const sdi=x=>{const k=x.date;sdn[k]=(sdn[k]||0)+1;return sdn[k]-1};
-  schYr(cy).forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}</div>`;}else h+=`<div class="gt-sdf" style="left:${pct(x.date)}%;margin-left:${sdi(x)*17}px;color:${c.c}" title="${esc(schName(x)+' '+x.date)}">${c.ic}</div>`;});
+  for(let m=0;m<24;m++){const yy=cy+(m>=12?1:0),mm=m%12+1;h+=`<div class="gt-mh" style="left:${pct(yy+'-'+String(mm).padStart(2,'0')+'-01')}%;width:${100/24}%">${mm===1?`<b class="gt-yl">${yy}</b>`:''}${mm}월</div>`;}
+    const sdn={};const sdi=x=>{const k=x.date;sdn[k]=(sdn[k]||0)+1;return sdn[k]-1};
+  schG().forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}<small>${md(x.date)}~${md(schEnd(x))}</small></div>`;}else h+=`<div class="gt-sdf" style="left:${pct(x.date)}%;margin-left:${sdi(x)*40}px;color:${c.c}" title="${esc(schName(x)+' '+x.date)}">${c.ic}<small>${md(x.date)}</small></div>`;});
   h+=`</div></div><div class="gt-body">`;
-  const sdn2={};const sdl=schYr(cy).map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;return `<i class="gt-sdl" style="left:${pct(x.date)}%;margin-left:${(j-1)*4}px;border-color:${c.c}"></i>`}).join('');
+  const sdn2={};const sdl=schG().map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;return `<i class="gt-sdl" style="left:${pct(x.date)}%;margin-left:${(j-1)*4}px;border-color:${c.c}"></i>`}).join('');
   rows.forEach(r=>{
     const mk=r.ev.filter(e=>e.result==='보완요청'||e.result==='반려').map(e=>`<b class="gt-mk" style="left:${pct(e.date)}%;background:${e.result==='반려'?'#d6453a':'#f39c12'}" title="${esc(e.date+' '+shortType(e.type)+' '+e.result)}" onclick="event.stopPropagation();showEdit(${e.id})"></b>`).join('');
     const mg={};r.segs.forEach(g=>{const k=g.ph+'|'+g.start+'|'+(g.end||'');if(mg[k])mg[k].n++;else mg[k]={...g,n:1};});
@@ -1867,7 +1877,7 @@ window.fixYearH=function(){
     return;
   }
   const top=w.getBoundingClientRect().top;
-  w.style.height=Math.max(420,window.innerHeight-top-14)+'px';
+  w.style.height=Math.max(420,window.innerHeight-top-32)+'px';
   setTimeout(()=>{if(window.layoutGantt)layoutGantt();},0);
   const rows=w.querySelectorAll('.gt-row');if(rows.length){const hh=w.querySelector('.gt-head').offsetHeight,rh=Math.max(20,Math.min(34,Math.floor((w.clientHeight-hh-4)/rows.length)));rows.forEach(r=>r.style.height=rh+'px');w.querySelectorAll('.gt-body').forEach(b=>b.style.overflowY=(rh*rows.length>w.clientHeight-hh)?'auto':'visible');
    }
@@ -2328,6 +2338,12 @@ window.addChg=()=>{
 };
 
 window.addEventListener('resize',()=>{{const hd=document.querySelector('.header');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');}if(cv==='guide')fixGuideH();if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}});
+window.addEventListener('keydown',e=>{
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&cv==='calendar'&&!document.querySelector('.ov')){
+    const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;
+    const sc=document.getElementById('gt-scroll');if(sc){const a=sc.querySelector('.gt-head .gt-area'),mw=a?a.offsetWidth/24:80;e.preventDefault();sc.scrollBy({left:(e.key==='ArrowRight'?1:-1)*mw*(e.shiftKey?3:1),behavior:'smooth'});}
+  }
+});
 window.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||document.querySelector('.ov'))return;
   if(selectedRows.size>0){selectedRows.clear();render();return;}
