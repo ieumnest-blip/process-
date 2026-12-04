@@ -1838,8 +1838,8 @@ function rGantt(fl){
       const txt=`${PH[g.ph].ic} ${PH[g.ph].s} ${md(g.start)}→${g.done?md(g.end):'진행중'} · ${dd}일${g.n>1?' ×'+g.n:''}`;
       return `<div class="gt-bar${g.done?'':' ing'}" style="left:${l}%;width:${w}%;background:${c};--c:${c}" title="${PH[g.ph].l} ${g.start} → ${g.end||'진행중'}${g.n>1?' ('+g.n+'건)':''}" ${r.site?`onclick="showSiteEvents('${r.site.replace(/'/g,"\\'")}')"`:''}>${g.ph==='app'?mk:''}<span class="gt-bt">${txt}</span></div>`;}).join('');
     let ib='';const io=instOf(r.site||r.name);
-    if(io&&io.end>=sy0&&io.sel.date<=sy1){const l=pct(cl(io.sel.date)),w=Math.max(.4,pct(cl(io.end))-l),cc=io.big?'#c0392b':'#5b6f99',tt=`설치확인기간 ${io.sel.date} ~ ${io.end} (${io.days}일 · 200kW ${io.big?'이상':'미만'})`;
-      ib=`<i class="gt-ib" style="left:${l}%;width:${w}%;--c:${cc}" title="${esc(tt)}"></i>`+(io.end<=sy1?`<i class="gt-ie" style="left:${pct(io.end)}%;background:${cc}" title="${esc(tt)}"></i>`:'');}
+    if(io&&io.end>=sy0&&io.sel.date<=sy1){const l=pct(cl(io.sel.date)),w=Math.max(.4,pct(cl(io.end))-l),cc='#5b6f99',tt=`설치확인기간 ${io.sel.date} ~ ${io.end} (${io.days}일 · 200kW ${io.big?'이상':'미만'})`;
+      ib=`<i class="gt-ib" style="left:${l}%;width:${w}%;--c:${cc}${io.big?';height:8px':''}" title="${esc(tt)}"></i>`+(io.end<=sy1?`<i class="gt-ie" style="left:${pct(io.end)}%;background:${cc}" title="${esc(tt)}"></i>`:'');}
     h+=`<div class="gt-row"><div class="gt-name" title="${esc(r.name)}">${esc(r.name)}</div><div class="gt-area">${sdl}${ib}${bars}</div></div>`;
   });
   return h+`</div></div></div>`;
@@ -1934,7 +1934,7 @@ function rMon(y,m,fl){
     const hn=hol[day];
     h+=`<div class="cal-c"><div class="cal-n" style="color:${hn?'#d6453a':nc}">${day}${hn?`<span class="holiday">${hn}</span>`:''}</div>`;
     schOn(ds).forEach(x=>{const c=SCH[schT(x)],t=schT(x);let tx=c.ic+' '+esc(schName(x));if(t==='period'){const e=schEnd(x);tx=c.ic+' '+esc(schName(x))+(x.date===e?'':ds===x.date?' 시작':ds===e?' 마감':' 중');}h+='<div class="cal-ev cal-sel" style="background:'+c.bg+' !important;color:'+c.fg+' !important">'+tx+'<\/div>';});
-    instDl(ds).forEach(g=>{const nn=g.names.length<=2?g.names.join('·'):g.names.length+'곳';h+='<div class="cal-ev cal-sel" title="'+esc(g.names.join(', '))+'" style="background:'+(g.o.big?'#fde0dc':'#e1e7f3')+' !important;color:'+(g.o.big?'#a32a1f':'#34466e')+' !important;white-space:normal">⏳ 설치확인 마감<br>'+(g.o.big?'200kW 이상':'200kW 미만')+' '+esc(nn)+'<\/div>';});
+    instDl(ds).forEach(g=>{const nn=g.names.length<=2?g.names.join('·'):g.names.length+'곳';h+='<div class="cal-ev cal-sel" title="'+esc(g.names.join(', '))+'" style="background:'+(g.o.big?'#cdd6ea':'#e1e7f3')+' !important;color:'+'#34466e'+' !important;white-space:normal">⏳ 설치확인 마감<br>'+(g.o.big?'200kW 이상':'200kW 미만')+' '+esc(nn)+'<\/div>';});
     evts.slice(0,4).forEach(ev=>{
       const bg=ev.result==='적합'?'#e2f4e8':ev.result==='보완요청'?'#fff1dc':ev.result==='반려'?'#fdeaea':'#E4F0F6';
       const tx=ev.result==='적합'?'#1f8a52':ev.result==='보완요청'?'#d9730a':ev.result==='반려'?'#d6453a':'#2E6E92';
