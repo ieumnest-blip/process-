@@ -348,6 +348,7 @@ mark.hl.hasmemo{border-bottom:2px dotted #c28a2a}
     <select id="vdoc" aria-label="문서 선택"></select>
     <button class="ib" type="button" id="vzo" aria-label="축소">−</button>
     <button class="ib" type="button" id="vzi" aria-label="확대">+</button>
+    <button class="ib" type="button" id="vdel" hidden style="color:#c2362b">삭제</button>
     <button class="ib" type="button" id="vclose">닫기</button>
   </div>
   <div class="vtrack" id="vtrack"></div>
@@ -668,7 +669,7 @@ tracks.photo.addEventListener("click",e=>{
   const b=e.target.closest("[data-ph]");if(!b)return;
   const card=b.closest(".card");
   const btns=[...card.querySelectorAll("[data-ph]")].filter(x=>!x.hidden);
-  const mk=()=>btns.map(x=>{const p=PH.find(q=>q.id===x.dataset.ph);return {src:photoSrc(p.id),label:p.ex?"예시 · "+p.cap:`${p.site}${p.cap?" · "+p.cap:""}`}});
+  const mk=()=>btns.map(x=>{const p=PH.find(q=>q.id===x.dataset.ph);return {id:p.id,src:photoSrc(p.id),label:p.ex?"예시 · "+p.cap:`${p.site}${p.cap?" · "+p.cap:""}`}});
   const need=btns.map(x=>x.dataset.ph).filter(i=>i.startsWith("x_")&&!EXTRA[i]);
   if(need.length)ensureExtras(need).then(()=>openGallery(mk(),btns.indexOf(b),null));else openGallery(mk(),btns.indexOf(b),null);
 });
@@ -721,7 +722,8 @@ async function phLogout(){try{await window.__GP.logout()}catch(e){}}
 async function phDelete(id){
   const p=PH.find(q=>q.id===id);if(!p||!p.extra||!GPU)return;
   if(!confirm((p.site||"")+" 사진을 영구 삭제할까요?\n(삭제하면 복구할 수 없습니다)"))return;
-  try{await window.__GP.remove(p.key);await loadExtra()}catch(e){GPN="삭제 실패: "+(e&&e.code?e.code:e);drawPhAuth()}
+  try{await window.__GP.remove(p.key);await loadExtra();return true}catch(e){GPN="삭제 실패: "+(e&&e.code?e.code:e);drawPhAuth();alert(GPN);return false}
+  return false;
 }
 const phdlg=document.getElementById("phdlg"),phcat=document.getElementById("phcat"),phsite=document.getElementById("phsite"),phcap=document.getElementById("phcap"),phfile=document.getElementById("phfile"),phmsg=document.getElementById("phmsg"),phgo=document.getElementById("phgo");
 function openPhDlg(cat){
@@ -996,7 +998,7 @@ let vitems=[];
 function openGallery(items,index,doc){
   if(viewer.hidden)lastFocus=document.activeElement;
   vitems=items;vcur=doc;
-  vdoc.hidden=!doc;if(doc)vdoc.value=doc;viewer.classList.toggle("modal",!doc);
+  vdoc.hidden=!doc;if(doc)vdoc.value=doc;document.getElementById('vdel').hidden=!!doc||!items.some(x=>x.id);viewer.classList.toggle("modal",!doc);
   vtrack.innerHTML=items.map((it,i)=>`<div class="vs"><img alt="${it.label}" data-i="${i}"></div>`).join("");
   zi=0;applyZoom();viewer.hidden=false;if(innerWidth<760)try{parent.postMessage({gviewer:1},"*")}catch(e){}
   requestAnimationFrame(()=>{vgo(index,false);document.getElementById("vclose").focus()});
@@ -1033,6 +1035,17 @@ function applyZoom(){
 }
 document.getElementById("vzi").addEventListener("click",()=>{const i=vIndex();zi=Math.min(zi+1,ZOOMS.length-1);applyZoom();vgo(i,false)});
 document.getElementById("vzo").addEventListener("click",()=>{const i=vIndex();zi=Math.max(zi-1,0);applyZoom();vgo(i,false)});
+document.getElementById("vdel").addEventListener("click",async()=>{
+  const i=Math.min(vIndex(),vitems.length-1),it=vitems[i];if(!it||!it.id)return;
+  const p=PH.find(q=>q.id===it.id);if(!p)return;
+  if(p.extra){if(!GPU){alert("올린 사진은 관리자 로그인 후에만 삭제할 수 있습니다.");return}
+    if(!(await phDelete(it.id)))return}
+  else{if(!confirm((p.site||"")+" 사진을 목록에서 삭제할까요?\n(상단 '숨긴 사진 복원'으로 되돌릴 수 있습니다)"))return;
+    HID.add(it.id);store.set("bpv-hidph",[...HID]);applySite()}
+  const rest=vitems.filter(x=>x.id!==it.id);
+  if(!rest.length){closeViewer();return}
+  openGallery(rest,Math.min(i,rest.length-1),null);
+});
 document.getElementById("vclose").addEventListener("click",closeViewer);
 viewer.addEventListener("click",e=>{if(e.target===viewer&&viewer.classList.contains("modal"))closeViewer()});
 vprev.addEventListener("click",()=>vgo(vIndex()-1));
