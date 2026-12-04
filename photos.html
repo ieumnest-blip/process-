@@ -17,7 +17,7 @@ body{padding:8px 10px 40px}
 .pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .ci.drop{outline:2px dashed #3b6fd8;background:#eef4ff}.cth button{cursor:grab;touch-action:manipulation;-webkit-user-drag:none}.cth img{-webkit-user-drag:none;pointer-events:none}
 .ghost{position:fixed;z-index:99999;width:76px;height:56px;border-radius:8px;object-fit:cover;pointer-events:none;box-shadow:0 6px 18px rgba(20,30,70,.4);transform:translate(-50%,-50%);opacity:.92}
-.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
+.lk{border:0;background:none;color:#3b6fd8;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
 .ci.add{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #b9c5e0;background:#fff;color:#4a63a8;font-weight:700;font-size:14px;cursor:pointer}
 .cx{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px;padding:0 3px;margin-left:auto}.cx:hover{color:#d6453a}
 #pm{position:fixed;inset:0;z-index:100000;background:rgba(10,15,35,.55);display:none;align-items:center;justify-content:center}#pm.on{display:flex}
@@ -81,8 +81,8 @@ body{padding:8px 10px 40px}
 <div class="sites" id="sites"></div>
 <div id="main"><div class="empty">불러오는 중…</div></div>
 <div id="gv"><div id="gvTop"><button id="gvBack">‹ 목록</button><div id="gvT"></div></div><div id="gvG"></div></div>
-<div id="pm"><div class="box"><h3>분류 카드에 넣기</h3><div id="pml"></div><button class="it" id="pmx" style="justify-content:center;font-weight:700">닫기</button></div></div>
-<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="확대 원래 크기">1×</button><button class="zb" id="rL" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↺</button><button class="zb" id="rR" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↻</button><button class="zb" id="pinB" aria-label="분류 카드에 넣기" title="분류 카드에 넣기">📌 분류</button><button id="lbX" aria-label="닫기">✕</button></div>
+<div id="pm"><div class="box"><h3 id="pmh">분류 카드에 넣기</h3><div id="pml"></div><button class="it" id="pmx" style="justify-content:center;font-weight:700">닫기</button></div></div>
+<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="확대 원래 크기">1×</button><button class="zb" id="rL" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↺</button><button class="zb" id="rR" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↻</button><button class="zb" id="pinB" aria-label="분류 카드에 넣기" title="분류 카드에 넣기">📌 분류</button><button class="zb" id="delB" aria-label="사진 삭제" title="사진 삭제" style="color:#ff9a92">🗑 삭제</button><button id="lbX" aria-label="닫기">✕</button></div>
 <div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
 <div id="lbCnt"></div></div>
 <script>
@@ -101,16 +101,21 @@ function rotAll(){document.querySelectorAll('img[data-rf]').forEach(im=>{const f
 function rotSet(f,dg){const k=rkey(f),o={r:dg,u:Date.now()};ROT[k]=o;try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}if(window.__PR)window.__PR.set(k,o).catch(()=>{});rotAll();}
 function rotMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k];if(!v||typeof v.r!=='number')return;const o=ROT[k];if(!o||(v.u||0)>(o.u||0)){ROT[k]=v;ch=true}});if(ch){try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}rotAll();if($('lb').classList.contains('on')&&list[li])show();}}
 function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>{rotMerge(m);ckMerge(m);cpMerge(m)});
-  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));}
+  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));Object.keys(DEL).forEach(k=>push('dl|'+k,DEL[k]));}
+const DLV='bpv-del';let DEL={};try{DEL=JSON.parse(localStorage.getItem(DLV)||'{}')||{}}catch(e){DEL={}}
+const dkey=(sn,f)=>sn+'|'+f.replace(/\./g,'_');
+const isDel=(sn,f)=>!!(DEL[dkey(sn,f)]&&DEL[dkey(sn,f)].x);
+function applyDel(){if(!M)return;M.sites.forEach(s=>s.groups.forEach(g=>{if(!g.all)g.all=g.photos.slice();g.photos=g.all.filter(f=>!isDel(s.name,f))}))}
+function delSet(sn,f,x){const k=dkey(sn,f),o={x,u:Date.now()};DEL[k]=o;sv(DLV,DEL);push('dl|'+k,o);applyDel()}
 const CPV='bpv-cpov',CUV='bpv-cuov';let CPO={},CUO={};try{CPO=JSON.parse(localStorage.getItem(CPV)||'{}')||{}}catch(e){CPO={}}try{CUO=JSON.parse(localStorage.getItem(CUV)||'{}')||{}}catch(e){CUO={}}
 const sv=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const push=(k,v)=>{if(window.__PR)window.__PR.set(k,v).catch(()=>{})};
 function allItems(){return ITEMS.concat(Object.keys(CUO).filter(k=>!CUO[k].d).sort((a,b)=>(CUO[a].c||0)-(CUO[b].c||0)).map(k=>[k,CUO[k].n,'추가','직접 만든 분류 카드']))}
-function effP(sn,id){const o=CPO[sn+'|'+id];if(o)return o.p;const c=CK[sn]&&CK[sn][id];return c?c.p:[]}
+function effP(sn,id){const o=CPO[sn+'|'+id];const l=o?o.p:((CK[sn]&&CK[sn][id])?CK[sn][id].p:[]);return l.filter(f=>!isDel(sn,f))}
 function cpSet(sn,id,pl){const k=sn+'|'+id,o={p:pl,u:Date.now()};CPO[k]=o;sv(CPV,CPO);push('cp|'+k,o)}
 function cpMove(f,from,to){const sn=M.sites[cur].name;cpSet(sn,from,effP(sn,from).filter(x=>x!==f));cpSet(sn,to,effP(sn,to).filter(x=>x!==f).concat(f))}
 function cuSet(id,o){CUO[id]=o;sv(CUV,CUO);push('cu|'+id,o)}
-function cpMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const t=k.slice(0,3),v=m[k];if(!v)return;if(t==='cp|'){const kk=k.slice(3),o=CPO[kk];if(Array.isArray(v.p)&&(!o||(v.u||0)>(o.u||0))){CPO[kk]=v;ch=true}}else if(t==='cu|'){const kk=k.slice(3),o=CUO[kk];if(v.n&&(!o||(v.u||0)>(o.u||0))){CUO[kk]=v;ch=true}}});if(ch){sv(CPV,CPO);sv(CUV,CUO);if(M)drawSite()}}
+function cpMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const t=k.slice(0,3),v=m[k];if(!v)return;if(t==='cp|'){const kk=k.slice(3),o=CPO[kk];if(Array.isArray(v.p)&&(!o||(v.u||0)>(o.u||0))){CPO[kk]=v;ch=true}}else if(t==='dl|'){const kk=k.slice(3),o=DEL[kk];if(typeof v.x!=='undefined'&&(!o||(v.u||0)>(o.u||0))){DEL[kk]=v;ch=true}}else if(t==='cu|'){const kk=k.slice(3),o=CUO[kk];if(v.n&&(!o||(v.u||0)>(o.u||0))){CUO[kk]=v;ch=true}}});if(ch){sv(CPV,CPO);sv(CUV,CUO);sv(DLV,DEL);if(M){applyDel();drawSites();drawSite()}}}
 const CKV='bpv-ckov';let CKO={};try{CKO=JSON.parse(localStorage.getItem(CKV)||'{}')||{}}catch(e){CKO={}}
 function ckSave(){try{localStorage.setItem(CKV,JSON.stringify(CKO))}catch(e){}}
 function ckCycle(id){const s=M.sites[cur],k=s.name+'|'+id,c=CK[s.name]||{},cur0=CKO[k]?CKO[k].s:(c[id]?c[id].s:'none');
@@ -164,12 +169,14 @@ function drawSite(){
     const pv=g.photos.slice(0,4),more=g.photos.length-4;
     return `<button class="card gc" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
-  const nums=s.groups.filter(g=>g.kind==='num'),days=s.groups.filter(g=>g.kind!=='num');
-  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'');
+  const gg=s.groups.filter(g=>g.photos.length),nums=gg.filter(g=>g.kind==='num'),days=gg.filter(g=>g.kind!=='num');
+  const dn=s.groups.reduce((a,g)=>a+g.all.length-g.photos.length,0);
+  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원하기</button></p>`:'');
   rotAll();
 }
 function gtitle(g){return g.kind==='num'?g.id.slice(1)+'. '+g.title:dlab(g.id)+(g.title?' · '+g.title:'');}
-function openGV(gid){
+let curGV=null;
+function openGV(gid){curGV=gid;
   const s=M.sites[cur],g=s.groups.find(x=>x.id===gid);if(!g)return;
   $('gvT').innerHTML=esc(gtitle(g))+`<small>${esc(s.name)} · ${g.photos.length}장</small>`;
   $('gvG').innerHTML=g.photos.map((p,i)=>`<button class="th" data-gv="${gid}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${base(s)}t/${enc(p)}" alt=""></button>`).join('');
@@ -196,16 +203,27 @@ document.addEventListener('touchmove',e=>{if(dg&&dg.on)e.preventDefault()},{pass
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.cth'))e.preventDefault()});
 document.addEventListener('click',e=>{if(noClick&&e.target.closest('.cth')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(dg&&dg.on)e.preventDefault()});
+/* delete / restore */
+$('delB').onclick=()=>{const it=list[li];if(!it)return;if(!confirm('이 사진을 삭제할까요?\n(목록에서 지워지며, 현장 아래쪽 "복원하기"로 되돌릴 수 있습니다)'))return;
+  const sn=M.sites[cur].name;delSet(sn,it.f,1);list.splice(li,1);
+  const gid=document.querySelector('#gv.on')?curGV:null;
+  drawSites();drawSite();
+  if(gid){const g=M.sites[cur].groups.find(x=>x.id===gid);if(g&&g.photos.length)openGV(gid);else closeGV()}
+  if(!list.length){closeLB();return}
+  li=Math.min(li,list.length-1);show();};
+function rsDraw(){const s=M.sites[cur],a=[];s.groups.forEach(g=>g.all.forEach(f=>{if(isDel(s.name,f)&&!a.includes(f))a.push(f)}));
+  $('pmh').textContent='삭제한 사진 (눌러서 복원)';$('pml').innerHTML=a.length?'<div style="display:flex;flex-wrap:wrap;gap:6px">'+a.map(f=>`<button data-rs="${esc(f)}" style="border:0;padding:0;width:72px;height:54px;border-radius:8px;overflow:hidden;cursor:pointer"><img data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" style="width:100%;height:100%;object-fit:cover"></button>`).join('')+'</div>':'<p>삭제한 사진이 없습니다</p>';rotAll()}
 /* pin to card (lightbox) */
 function pmDraw(){const f=list[li].f,sn=M.sites[cur].name;$('pml').innerHTML=allItems().map(it=>{const on=effP(sn,it[0]).includes(f);return `<button class="it${on?' on':''}" data-pm="${it[0]}"><span class="ck">${on?'✓':''}</span>${esc(it[1])}</button>`}).join('')}
-$('pinB').onclick=()=>{pmDraw();$('pm').classList.add('on')};
+$('pinB').onclick=()=>{$('pmh').textContent='분류 카드에 넣기';pmDraw();$('pm').classList.add('on')};
 $('pmx').onclick=()=>{$('pm').classList.remove('on');drawSite()};
-$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
+$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const rs=e.target.closest('[data-rs]');if(rs){delSet(M.sites[cur].name,rs.dataset.rs,0);drawSites();rsDraw();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
 document.addEventListener('click',e=>{
   const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
   if(e.target.closest('[data-cadd]')){const n=(prompt('새 분류 카드 이름 (예: 모듈 볼트)')||'').trim();if(n){cuSet('u'+Date.now().toString(36),{n,c:Date.now(),u:Date.now()});drawSite();}return;}
   const cd=e.target.closest('[data-cdel]');if(cd){e.stopPropagation();const id=cd.dataset.cdel;if(confirm('"'+CUO[id].n+'" 카드를 삭제할까요?\n(카드만 사라지고 사진은 그대로 남습니다)')){cuSet(id,Object.assign({},CUO[id],{d:1,u:Date.now()}));drawSite();}return;}
   const cr=e.target.closest('[data-cren]');if(cr){e.stopPropagation();const id=cr.dataset.cren,n=(prompt('카드 이름',CUO[id].n)||'').trim();if(n){cuSet(id,Object.assign({},CUO[id],{n,u:Date.now()}));drawSite();}return;}
+  if(e.target.closest('[data-restore]')){rsDraw();$('pm').classList.add('on');return}
   const st=e.target.closest('[data-st]');if(st){e.stopPropagation();ckCycle(st.dataset.st);return;}
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
@@ -236,7 +254,7 @@ function pEnd(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
   if(P.size===0&&z===1&&moved<200&&moved>=40&&e.pointerType!=='mouse'){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);}
   if(P.size<2)pd=0;}
 $('lbStage').addEventListener('pointerup',pEnd);$('lbStage').addEventListener('pointercancel',pEnd);
-Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
+Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};applyDel();drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
 })();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
