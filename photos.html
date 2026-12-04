@@ -32,15 +32,16 @@ body{padding:8px 10px 40px}
 #lbCap{flex:1;min-width:0;font-size:14px;line-height:1.3;opacity:.95}
 #lbCap b{display:block;font-size:16px}
 #lbX{border:0;background:rgba(255,255,255,.15);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
-#lbStage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
-#lbImg{max-width:100%;max-height:100%;object-fit:contain}
+#lbStage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:none;overflow:hidden}
+#lbImg{max-width:100%;max-height:100%;object-fit:contain;transform-origin:center center;-webkit-user-drag:none;user-select:none;will-change:transform}
+.zb{border:0;background:rgba(255,255,255,.15);color:#fff;height:38px;min-width:38px;border-radius:19px;font-size:18px;cursor:pointer;padding:0 10px}
 .ar{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.18);color:#fff;width:44px;height:64px;font-size:26px;cursor:pointer;border-radius:10px}
 #lbP{left:6px}#lbN{right:6px}
 #lbCnt{color:#cfd8ee;text-align:center;padding:6px;font-size:14px}
 </style></head><body>
 <div class="sites" id="sites"></div>
 <div id="main"><div class="empty">불러오는 중…</div></div>
-<div id="lb"><div id="lbTop"><div id="lbCap"></div><button id="lbX" aria-label="닫기">✕</button></div>
+<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="원래 크기">⟲</button><button id="lbX" aria-label="닫기">✕</button></div>
 <div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
 <div id="lbCnt"></div></div>
 <script>
@@ -70,7 +71,7 @@ function open(gid,i){
 }
 let lbG=null,lbS=null;
 function show(){
-  $('lbImg').src=list[li].src;
+  zReset();$('lbImg').src=list[li].src;
   const t=lbG.kind==='num'?lbG.id.slice(1)+'. '+lbG.title:dlab(lbG.id)+(lbG.title?' · '+lbG.title:'');
   $('lbCap').innerHTML='<b>'+esc(lbS.name)+'</b>'+esc(t);
   $('lbCnt').textContent=(li+1)+' / '+list.length;
@@ -83,11 +84,27 @@ document.addEventListener('click',e=>{
   const th=e.target.closest('.th');if(th){open(th.dataset.g,+th.dataset.i);return;}
 });
 $('lbX').onclick=close;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
-$('lb').addEventListener('click',e=>{if(e.target.id==='lbStage')close();});
+$('lb').addEventListener('click',e=>{if(e.target.id==='lbStage'&&moved<10&&z===1)close();});
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);});
-let sx=null;
-$('lbStage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-$('lbStage').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1);},{passive:true});
+let z=1,tx=0,ty=0,moved=0;
+function zApply(){$('lbImg').style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;$('lbImg').style.cursor=z>1?'grab':'';}
+function zReset(){z=1;tx=ty=0;zApply();}
+function zAt(nz,cx,cy){nz=Math.max(1,Math.min(8,nz));if(nz===z)return;const k=nz/z;tx=cx-(cx-tx)*k;ty=cy-(cy-ty)*k;z=nz;if(z===1){tx=ty=0}zApply();}
+function stC(){const r=$('lbStage').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2];}
+$('lbStage').addEventListener('wheel',e=>{e.preventDefault();const c=stC(),f=Math.exp(-e.deltaY*(e.ctrlKey?0.004:0.0015));zAt(z*f,e.clientX-c[0],e.clientY-c[1]);},{passive:false});
+$('zIn').onclick=()=>zAt(z*1.5,0,0);$('zOut').onclick=()=>zAt(z/1.5,0,0);$('zRs').onclick=zReset;
+$('lbStage').addEventListener('dblclick',e=>{const c=stC();if(z>1)zReset();else zAt(2.5,e.clientX-c[0],e.clientY-c[1]);});
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='+'||e.key==='=')zAt(z*1.5,0,0);else if(e.key==='-')zAt(z/1.5,0,0);else if(e.key==='0')zReset();});
+const P=new Map();let pd=0,sx=0,sy=0,t0=0;
+$('lbStage').addEventListener('pointerdown',e=>{if(e.target.closest('.ar'))return;P.set(e.pointerId,[e.clientX,e.clientY]);try{$('lbStage').setPointerCapture(e.pointerId)}catch(x){}moved=0;sx=e.clientX;sy=e.clientY;t0=Date.now();if(P.size===2){const a=[...P.values()];pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);}});
+$('lbStage').addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const o=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  if(P.size===2){const a=[...P.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pd>0){const c=stC();zAt(z*d/pd,(a[0][0]+a[1][0])/2-c[0],(a[0][1]+a[1][1])/2-c[1]);}pd=d;moved=99;}
+  else if(P.size===1&&z>1){tx+=e.clientX-o[0];ty+=e.clientY-o[1];zApply();moved+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1]);}
+  else moved+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1]);});
+function pEnd(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(P.size===0&&z===1&&moved<200&&moved>=40&&e.pointerType!=='mouse'){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);}
+  if(P.size<2)pd=0;}
+$('lbStage').addEventListener('pointerup',pEnd);$('lbStage').addEventListener('pointercancel',pEnd);
 fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()).then(m=>{M=m;drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
 })();
 </script></body></html>
