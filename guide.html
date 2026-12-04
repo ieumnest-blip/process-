@@ -289,7 +289,7 @@ body{overflow:visible}
 }
 .catl button{word-break:keep-all}
 .ttlrow{display:flex;align-items:center;gap:6px;margin:2px 0 6px}.ttlrow h2{margin:0;min-width:0;flex:1 1 auto}.ttlrow .chip,.ttlrow .phic,.ttlrow .phauth{flex:none}.ttlrow .reqtag{font-size:9.2px;padding:1.6px 6.4px}.ttlrow .phauth{margin-left:0}
-.phic.plock{border:0;background:none;width:auto;min-width:28px;height:28px;font-size:21px;line-height:1;padding:0 2px;color:inherit}.phic.plock:hover{background:none;transform:scale(1.1)}
+.phic.plock{border:0;background:none;width:auto;min-width:28px;height:28px;font-size:21px;line-height:1;padding:0 2px;color:inherit}.phic.plock:hover{background:none;transform:scale(1.05)}.phic.plock small{font-size:10.5px;font-weight:700;margin-left:2px;color:#6b7893;vertical-align:middle}.phic.plock[data-phlogout]{background:#e6f6ec;border-radius:14px;padding:0 7px 0 4px}.phic.plock[data-phlogout] small{color:#1f8a52}
 .phic.phhome{border:0;background:none;color:#8a93a6;width:26px;height:26px}.phic.phhome:hover{background:none;color:var(--ink)}
 
 mark.hl{color:#1c2a4a;border-radius:3px;padding:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone;cursor:pointer}
@@ -688,8 +688,8 @@ function drawPhAuth(){
   tracks.photo.querySelectorAll("#phgpn,[data-phgpn]").forEach(mg=>{mg.textContent=GPN;mg.hidden=!GPN});
   if(!window.__GP){els.forEach(el=>{el.innerHTML=""});return}
   const lock='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 1.5a5 5 0 0 0-5 5V9H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-1V6.5a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0V9H9V6.5zM12 13.5a1.8 1.8 0 0 1 1 3.3V18.5h-2v-1.7a1.8 1.8 0 0 1 1-3.3z"/></svg>',unl='<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 1.5a5 5 0 0 0-5 5V9H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2H9V6.5a3 3 0 0 1 6 0V8h2V6.5a5 5 0 0 0-5-5zm0 12a1.8 1.8 0 0 1 1 3.3V18.5h-2v-1.7a1.8 1.8 0 0 1 1-3.3z"/></svg>';
-  const H=GPU?`<button type="button" class="phic add" data-phaddtop title="사진 추가" aria-label="사진 추가">＋</button><button type="button" class="phic plock" data-phlogout title="로그아웃 (${GPU})" aria-label="로그아웃">🔓</button>`
-    :`<button type="button" class="phic plock" data-phlogin title="로그인 (사진 추가·삭제)" aria-label="로그인">🔒</button>`;
+  const H=GPU?`<button type="button" class="phic add" data-phaddtop title="사진 추가" aria-label="사진 추가">＋</button><button type="button" class="phic plock" data-phlogout title="로그아웃 (${GPU})" aria-label="로그아웃">🔓<small>로그아웃</small></button>`
+    :`<button type="button" class="phic plock" data-phlogin title="로그인 (사진 추가·삭제)" aria-label="로그인">🔒<small>로그인</small></button>`;
   els.forEach(el=>{el.innerHTML=H});
 }
 async function ensureExtras(ids){
