@@ -532,6 +532,7 @@ html{overflow-x:hidden;max-width:100%}body{overflow-x:clip;max-width:100%}
 .gt-sdbh{position:absolute;top:2px;height:22px;border-radius:6px;color:#fff;font-size:13px;line-height:22px;text-align:center;opacity:.9;z-index:3;overflow:hidden}
 .gt-sdb{position:absolute;top:0;bottom:0;opacity:.14;pointer-events:none;z-index:0}
 .gt-sdbh{top:auto !important;bottom:0;height:5px !important;font-size:0 !important;border-radius:3px 3px 0 0 !important}
+.yr-c.sch-sel.sch-notice{background:linear-gradient(135deg,#ffe9a8 50%,#d6e8ff 50%) !important}
 </style>
 </head>
 <body>
@@ -1778,9 +1779,10 @@ function rGantt(fl){
    <div class="gt-scroll" id="gt-scroll"><div class="gt-wrap" id="yr-wrap"><div class="gt-head"><div class="gt-name"></div><div class="gt-area">`;
   for(let m=0;m<12;m++)h+=`<div class="gt-mh" style="left:${pct(cy+'-'+String(m+1).padStart(2,'0')+'-01')}%;width:${100/12}%">${m+1}월</div>`;
   const sy0=cy+'-01-01',sy1=cy+'-12-31',cl=d=>d<sy0?sy0:d>sy1?sy1:d;
-  schYr(cy).forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}</div>`;}else h+=`<div class="gt-sdf" style="left:${pct(x.date)}%;color:${c.c}" title="${esc(schName(x)+' '+x.date)}">${c.ic}</div>`;});
+  const sdn={};const sdi=x=>{const k=x.date;sdn[k]=(sdn[k]||0)+1;return sdn[k]-1};
+  schYr(cy).forEach(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);h+=`<div class="gt-sdbh" style="left:${l}%;width:${w}%;background:${c.c}" title="${esc(schName(x)+' '+x.date+'~'+schEnd(x))}">${c.ic}</div>`;}else h+=`<div class="gt-sdf" style="left:${pct(x.date)}%;margin-left:${sdi(x)*17}px;color:${c.c}" title="${esc(schName(x)+' '+x.date)}">${c.ic}</div>`;});
   h+=`</div></div><div class="gt-body">`;
-  const sdl=schYr(cy).map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}return `<i class="gt-sdl" style="left:${pct(x.date)}%;border-color:${c.c}"></i>`}).join('');
+  const sdn2={};const sdl=schYr(cy).map(x=>{const c=SCH[schT(x)];if(schT(x)==='period'){const l=pct(cl(x.date)),w=Math.max(.4,pct(cl(schEnd(x)))-l);return `<i class="gt-sdb" style="left:${l}%;width:${w}%;background:${c.c}"></i>`;}const j=sdn2[x.date]=(sdn2[x.date]||0)+1;return `<i class="gt-sdl" style="left:${pct(x.date)}%;margin-left:${(j-1)*4}px;border-color:${c.c}"></i>`}).join('');
   rows.forEach(r=>{
     const mk=r.ev.filter(e=>e.result==='보완요청'||e.result==='반려').map(e=>`<b class="gt-mk" style="left:${pct(e.date)}%;background:${e.result==='반려'?'#d6453a':'#f39c12'}" title="${esc(e.date+' '+shortType(e.type)+' '+e.result)}" onclick="event.stopPropagation();showEdit(${e.id})"></b>`).join('');
     const mg={};r.segs.forEach(g=>{const k=g.ph+'|'+g.start+'|'+(g.end||'');if(mg[k])mg[k].n++;else mg[k]={...g,n:1};});
