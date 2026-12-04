@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현장사진</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f3f7ff;color:#1c2a4a;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+body{padding:8px 10px 40px}
+.sites{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.sb{border:1.5px solid #c9d6ee;background:#fff;color:#5c6b86;border-radius:18px;padding:5px 14px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sb.on{background:#22336b;color:#fff;border-color:#22336b}
+.sb small{font-weight:500;opacity:.8;margin-left:4px}
+.nav{position:sticky;top:0;z-index:5;background:#f3f7ff;padding:4px 0 6px;display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #dfeafc}
+.nav::-webkit-scrollbar{display:none}
+.nb{flex:0 0 auto;border:1px solid #c9d6ee;background:#fff;border-radius:8px;padding:3px 10px;font:inherit;font-size:14px;font-weight:700;color:#22336b;cursor:pointer;white-space:nowrap}
+.nb.num{background:#fff6dc;border-color:#f0d58a;color:#7a5a00}
+.nb i{font-style:normal;font-weight:500;color:#7a88a8;margin-left:3px}
+.grp{margin-top:12px;scroll-margin-top:44px}
+.gh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 5px;padding:0 2px}
+.gd{font-size:18px;font-weight:800;color:#22336b;white-space:nowrap}
+.gn{background:#f2c200;color:#4d3b00;border-radius:7px;padding:0 8px;font-size:16px;font-weight:800}
+.gt{font-size:15px;color:#3b4a6b;font-weight:600}
+.gc{font-size:13px;color:#7a88a8;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px}
+.th{position:relative;aspect-ratio:4/3;background:#dfe6f3;border-radius:8px;overflow:hidden;cursor:pointer;border:0;padding:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th:active{opacity:.8}
+.empty{padding:40px 10px;text-align:center;color:#7a88a8}
+@media(max-width:700px){body{padding:4px 4px 30px}.grid{grid-template-columns:repeat(3,1fr);gap:3px}.th{border-radius:5px}.gd{font-size:16px}.gt{font-size:14px}}
+#lb{position:fixed;inset:0;background:#080c18;z-index:50;display:none;flex-direction:column;user-select:none}
+#lb.on{display:flex}
+#lbTop{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
+#lbCap{flex:1;min-width:0;font-size:14px;line-height:1.3;opacity:.95}
+#lbCap b{display:block;font-size:16px}
+#lbX{border:0;background:rgba(255,255,255,.15);color:#fff;width:38px;height:38px;border-radius:50%;font-size:20px;cursor:pointer}
+#lbStage{flex:1;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;touch-action:pan-y}
+#lbImg{max-width:100%;max-height:100%;object-fit:contain}
+.ar{position:absolute;top:50%;transform:translateY(-50%);border:0;background:rgba(255,255,255,.18);color:#fff;width:44px;height:64px;font-size:26px;cursor:pointer;border-radius:10px}
+#lbP{left:6px}#lbN{right:6px}
+#lbCnt{color:#cfd8ee;text-align:center;padding:6px;font-size:14px}
+</style></head><body>
+<div class="sites" id="sites"></div>
+<div class="nav" id="nav"></div>
+<div id="main"><div class="empty">불러오는 중…</div></div>
+<div id="lb"><div id="lbTop"><div id="lbCap"></div><button id="lbX" aria-label="닫기">✕</button></div>
+<div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
+<div id="lbCnt"></div></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const WD=['일','월','화','수','목','금','토'];
+let M=null,cur=0,list=[],li=0;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const enc=p=>p.split('/').map(encodeURIComponent).join('/');
+const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
+const cnt=s=>s.groups.reduce((a,g)=>a+g.photos.length,0);
+function drawSites(){
+  $('sites').innerHTML=M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');
+}
+function drawSite(){
+  const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';$('nav').innerHTML='';return;}
+  $('nav').innerHTML=s.groups.map(g=>`<button class="nb${g.kind==='num'?' num':''}" data-g="${g.id}">${g.kind==='num'?g.id.slice(1)+'.':dlab(g.id)}<i>${g.photos.length}</i></button>`).join('');
+  $('main').innerHTML=s.groups.map(g=>{
+    const base='photos/'+enc(s.name)+'/';
+    const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span><span class="gt">${esc(g.title)}</span>`:`<span class="gd">${dlab(g.id)}</span><span class="gt">${esc(g.title)}</span>`;
+    return `<section class="grp" id="g_${g.id}"><div class="gh">${head}<span class="gc">${g.photos.length}장</span></div><div class="grid">`+
+     g.photos.map((p,i)=>`<button class="th" data-g="${g.id}" data-i="${i}"><img loading="lazy" decoding="async" src="${base}t/${enc(p)}" alt=""></button>`).join('')+`</div></section>`;}).join('');
+}
+function open(gid,i){
+  const s=M.sites[cur],g=s.groups.find(x=>x.id===gid);if(!g)return;
+  list=g.photos.map(p=>({src:'photos/'+enc(s.name)+'/'+enc(p)}));li=i;lbG=g;lbS=s;show();$('lb').classList.add('on');
+  try{parent.postMessage({gviewer:true},'*')}catch(e){}
+}
+let lbG=null,lbS=null;
+function show(){
+  $('lbImg').src=list[li].src;
+  const t=lbG.kind==='num'?lbG.id.slice(1)+'. '+lbG.title:dlab(lbG.id)+(lbG.title?' · '+lbG.title:'');
+  $('lbCap').innerHTML='<b>'+esc(lbS.name)+'</b>'+esc(t);
+  $('lbCnt').textContent=(li+1)+' / '+list.length;
+  [li-1,li+1].forEach(k=>{if(list[k]){const im=new Image();im.src=list[k].src;}});
+}
+function step(d){const n=li+d;if(n<0||n>=list.length)return;li=n;show();}
+function close(){$('lb').classList.remove('on');$('lbImg').src='';try{parent.postMessage({gviewer:false},'*')}catch(e){}}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
+  const nb=e.target.closest('.nb');if(nb){const el=$('g_'+nb.dataset.g);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});return;}
+  const th=e.target.closest('.th');if(th){open(th.dataset.g,+th.dataset.i);return;}
+});
+$('lbX').onclick=close;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
+$('lb').addEventListener('click',e=>{if(e.target.id==='lbStage')close();});
+document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;if(e.key==='Escape')close();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);});
+let sx=null;
+$('lbStage').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+$('lbStage').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>50)step(dx<0?1:-1);},{passive:true});
+fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()).then(m=>{M=m;drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
+})();
+</script></body></html>
