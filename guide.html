@@ -288,6 +288,8 @@ body{overflow:visible}
 .catl button{padding:7px 8px;letter-spacing:-.03em}
 }
 .catl button{word-break:keep-all}
+.khead .reqtag{margin-left:auto;font-size:9.2px;padding:1.6px 6.4px}
+.khead .reqtag+.phhome{margin-left:0}
 .khead .phhome{margin-left:auto}
 .ttlrow{display:flex;align-items:center;gap:8px;margin:2px 0 6px}.ttlrow h2{margin:0;min-width:0}.ttlrow .chip:last-child{margin-left:auto;flex:none}.ttlrow .chip:first-child{flex:none}
 .phic.phhome{border:0;background:none;color:#8a93a6;width:26px;height:26px}.phic.phhome:hover{background:none;color:var(--ink)}
@@ -569,8 +571,8 @@ function phSummary(){
 }
 function phCard(c){
   const ex=exByCat(c.id),ph=phByCat(c.id);
-  return {title:"사진 · "+c.name,html:`<div class="khead"><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button></div>
-  <div class="ttlrow"><span class="chip ${c.req[1]}">${c.req[0]}</span><h2>${c.name}</h2><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span></div>
+  return {title:"사진 · "+c.name,html:`<div class="khead"><span class="chip reqtag ${c.req[1]}">${c.req[0]}</span><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button></div>
+  <div class="ttlrow"><h2>${c.name}</h2><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span></div>
   ${sec("찍어야 할 것",c.g)}
   ${ex.length?`<div class="sec"><h3>예시</h3><div class="exrow">${ex.map(p=>`<button type="button" data-ph="${p.id}"><img data-src="${p.id}" alt="${p.cap}"><span>${p.cap}</span></button>`).join("")}</div></div>`:""}
   <div class="sec"><h3>제출했던 사진<button type="button" class="btn phadd" data-phadd="${c.id}" hidden>＋ 사진 추가</button></h3><div class="pgrid">${ph.map(p=>p.extra?`<button type="button" data-ph="${p.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`:`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`).join("")}</div></div>
