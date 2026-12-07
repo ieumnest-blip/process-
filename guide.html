@@ -1046,6 +1046,12 @@ document.getElementById("vdel").addEventListener("click",async()=>{
 });
 document.getElementById("vclose").addEventListener("click",closeViewer);
 viewer.addEventListener("click",e=>{if(e.target===viewer&&viewer.classList.contains("modal"))closeViewer()});
+/* 뒤로가기/Backspace: 크게 보기를 닫고(사이트를 나가지 않음) */
+(function(){let on=false,skip=0,pop=false;
+  new MutationObserver(()=>{const o=!viewer.hidden;if(o&&!on){on=true;try{history.pushState({gvw:1},"")}catch(e){}}else if(!o&&on){on=false;if(!pop){skip++;try{history.back()}catch(e){}}}}).observe(viewer,{attributes:true,attributeFilter:["hidden"]});
+  addEventListener("popstate",()=>{if(skip>0){skip--;return}if(on&&!viewer.hidden){pop=true;try{closeViewer()}finally{setTimeout(()=>{pop=false},0)}}});
+  document.addEventListener("keydown",e=>{if(e.key!=="Backspace")return;const t=e.target,g=t&&t.tagName;if(g==="INPUT"||g==="TEXTAREA"||g==="SELECT"||(t&&t.isContentEditable))return;e.preventDefault();if(on)history.back()});
+})();
 vprev.addEventListener("click",()=>vgo(vIndex()-1));
 vnext.addEventListener("click",()=>vgo(vIndex()+1));
 vdoc.addEventListener("change",()=>openViewer(vdoc.value,D.pages[vdoc.value].list[0]));

@@ -2397,6 +2397,16 @@ render();
 // fb-ready(모듈 스크립트 준비 완료) 이후 클라우드 동기화 시작 — 이미 준비됐다면 즉시 실행
 if(window.fbGetOnce)initCloudSync();
 else window.addEventListener('fb-ready',initCloudSync,{once:true});
+
+/* 뒤로가기/Backspace: 이전 탭으로 이동(사이트를 바로 나가지 않음) */
+(function(){let hc=cv==='date'?'duration':cv,hp=false,hn=0;const rd=render;try{history.replaceState({cv:hc},'')}catch(e){}
+  render=function(){const c=cv==='date'?'duration':cv;
+    if(hc===null){try{history.replaceState({cv:c},'')}catch(e){}}
+    else if(!hp&&c!==hc){try{history.pushState({cv:c},'');hn++}catch(e){}}
+    hc=c;return rd.apply(this,arguments)};
+  addEventListener('popstate',e=>{if(e.state&&e.state.cv){hp=true;hn=Math.max(0,hn-1);try{cv=e.state.cv;render()}finally{hp=false}}});
+  document.addEventListener('keydown',e=>{if(e.key!=='Backspace')return;const t=e.target,g=t&&t.tagName;if(g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||(t&&t.isContentEditable))return;e.preventDefault();if(hn>0)history.back()});
+})();
 </script>
 </body>
 </html>

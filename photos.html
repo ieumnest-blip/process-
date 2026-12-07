@@ -179,7 +179,7 @@ function drawSite(){
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
   const gg=s.groups.filter(g=>g.photos.length),nums=gg.filter(g=>g.kind==='num'),days=gg.filter(g=>g.kind!=='num');
   const dn=s.groups.reduce((a,g)=>a+g.all.length-g.photos.length,0);
-  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원하기</button></p>`:'');
+  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원 · 완전삭제</button></p>`:'');
   rotAll();
 }
 function gtitle(g){return g.kind==='num'?g.id.slice(1)+'. '+g.title:dlab(g.id)+(g.title?' · '+g.title:'');}
@@ -295,6 +295,19 @@ function pEnd(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
   if(P.size<2)pd=0;}
 $('lbStage').addEventListener('pointerup',pEnd);$('lbStage').addEventListener('pointercancel',pEnd);
 Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};applyDel();drawSites();drawSite();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
+
+/* back-navigation: layers (목록/크게보기/메뉴) close with browser Back or Backspace instead of leaving the site */
+(function(){const ids=['pm','lb','gv'],st=[];let skip=0,pop=false;
+  const obs=new MutationObserver(ms=>{ms.forEach(m=>{const el=m.target,id=el.id,on=el.classList.contains('on'),i=st.indexOf(id);
+    if(on&&i<0){st.push(id);try{history.pushState({bpvL:id},'')}catch(e){}}
+    else if(!on&&i>=0){st.splice(i,1);if(!pop){skip++;try{history.back()}catch(e){}}}})});
+  ids.forEach(id=>obs.observe($(id),{attributes:true,attributeFilter:['class']}));
+  window.addEventListener('popstate',()=>{if(skip>0){skip--;return}
+    const top=st[st.length-1];if(!top)return;pop=true;
+    try{if(top==='pm'){$('pm').classList.remove('on');drawSite()}else if(top==='lb')closeLB();else if(top==='gv')closeGV()}finally{setTimeout(()=>{pop=false},0)}});
+  document.addEventListener('keydown',e=>{if(e.key!=='Backspace')return;const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;
+    e.preventDefault();if(st.length)history.back();});
+})();
 })();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
