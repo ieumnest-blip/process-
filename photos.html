@@ -179,7 +179,7 @@ function drawSite(){
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
   const gg=s.groups.filter(g=>g.photos.length),nums=gg.filter(g=>g.kind==='num'),days=gg.filter(g=>g.kind!=='num');
   const dn=s.groups.reduce((a,g)=>a+g.all.length-g.photos.length,0);
-  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원 · 완전삭제</button></p>`:'');
+  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>삭제한 사진 보기</button></p>`:'');
   rotAll();
 }
 function gtitle(g){return g.kind==='num'?g.id.slice(1)+'. '+g.title:dlab(g.id)+(g.title?' · '+g.title:'');}
