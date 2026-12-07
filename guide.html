@@ -568,7 +568,7 @@ const EXTRA={};let GPU=null,GPN="";
 function phSummary(){
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
-  <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
+  <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phhidview style="padding:3px 9px">숨긴 사진 보기</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
 }
 function phCard(c){
@@ -1100,6 +1100,24 @@ document.getElementById("vdel").addEventListener("click",async()=>{
   document.addEventListener("touchmove",e=>{if(dg&&dg.on)e.preventDefault()},{passive:false});
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".pgrid"))e.preventDefault()});
   document.addEventListener("click",e=>{if(noClick&&e.target.closest&&e.target.closest(".pgrid")){e.stopPropagation();e.preventDefault()}},true);
+})();
+
+/* 숨긴 사진 미리보기 · 복원 */
+(function(){
+  const dlg=document.createElement("div");dlg.hidden=true;dlg.style.cssText="position:fixed;inset:0;z-index:65;background:rgba(10,15,35,.55);display:flex;align-items:center;justify-content:center";
+  dlg.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;width:min(720px,94vw);max-height:90vh;display:flex;flex-direction:column"><div style="display:flex;align-items:center;gap:8px;margin-bottom:8px"><h3 id="hpt" style="margin:0;font-size:16px;flex:1"></h3><button type="button" id="hpx" style="border:1px solid #e1e7f3;background:#fbfcff;border-radius:10px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer">닫기</button></div><p style="margin:0 0 8px;font-size:12.5px;color:#7a88a8">사진을 누르면 크게 보입니다. 남길 사진은 <b>복원</b>을 눌러 주세요. 확인이 끝나면 닫고 \'Claude에게 완전삭제 요청\'을 누르세요.</p><div id="hpg" style="overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px"></div></div>';
+  document.body.appendChild(dlg);
+  let big=null;
+  const hidden=()=>PH.filter(p=>!p.ex&&!p.extra&&HID.has(p.id));
+  const cn=id=>(D.pcats.find(c=>c.id===id)||{}).name||"";
+  function draw(){const L=hidden();document.getElementById("hpt").textContent="숨긴 사진 "+L.length+"장";
+    if(!L.length){dlg.hidden=true;big=null;return}
+    document.getElementById("hpg").innerHTML=L.map(p=>`<div style="border:1px solid #e1e7f3;border-radius:12px;padding:6px;background:#fbfcff;${big===p.id?"grid-column:1/-1":""}"><img data-hp="${p.id}" src="${photoSrc(p.id)}" alt="" style="width:100%;${big===p.id?"max-height:60vh;object-fit:contain":"height:110px;object-fit:cover"};border-radius:8px;display:block;cursor:zoom-in;background:#eef1f6"><div style="font-size:12px;color:#556;margin:4px 2px">${p.site||""} · ${cn(p.cat0||p.cat)}</div><button type="button" data-hr="${p.id}" style="width:100%;border:0;border-radius:8px;background:#e6f6ec;color:#1f8a52;font:inherit;font-weight:700;padding:6px;cursor:pointer">복원</button></div>`).join("")}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-phhidview]")){big=null;draw();if(hidden().length)dlg.hidden=false}});
+  dlg.addEventListener("click",e=>{
+    if(e.target===dlg||e.target.id==="hpx"){dlg.hidden=true;big=null;return}
+    const r=e.target.closest("[data-hr]");if(r){HID.delete(r.dataset.hr);store.set("bpv-hidph",[...HID]);if(big===r.dataset.hr)big=null;applySite();draw();return}
+    const im=e.target.closest("[data-hp]");if(im){big=big===im.dataset.hp?null:im.dataset.hp;draw()}});
 })();
 document.getElementById("vclose").addEventListener("click",closeViewer);
 viewer.addEventListener("click",e=>{if(e.target===viewer&&viewer.classList.contains("modal"))closeViewer()});
