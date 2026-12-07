@@ -219,44 +219,16 @@ $('delB').onclick=()=>{const it=list[li];if(!it)return;if(!confirm('이 사진�
   if(gid){const g=M.sites[cur].groups.find(x=>x.id===gid);if(g&&g.photos.length)openGV(gid);else closeGV()}
   if(!list.length){closeLB();return}
   li=Math.min(li,list.length-1);show();};
-const GHK='bpv-ghtok',GHR='https://api.github.com/repos/ieumnest-blip/process-';
 function rsDraw(){const s=M.sites[cur],a=[];s.groups.forEach(g=>g.all.forEach(f=>{if(isDel(s.name,f)&&!a.includes(f))a.push(f)}));
   $('pmh').textContent='삭제한 사진';
-  const b='border:0;border-radius:7px;font:inherit;font-size:11.5px;font-weight:700;padding:5px 0;cursor:pointer;flex:1;white-space:nowrap';
-  $('pml').innerHTML=a.length?'<div style="display:flex;flex-wrap:wrap;gap:8px">'+a.map(f=>`<div style="width:104px"><img data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" style="width:104px;height:74px;object-fit:cover;border-radius:8px;display:block"><div style="display:flex;gap:3px;margin-top:3px"><button data-rs="${esc(f)}" style="${b};background:#e9f7ee;color:#1f8a52">복원</button><button data-rx="${esc(f)}" style="${b};background:#fdeeed;color:#d6453a">완전삭제</button></div></div>`).join('')+'</div><button class="it" data-rxall style="margin-top:12px;justify-content:center;color:#d6453a;font-weight:700">'+a.length+'장 전체 완전삭제</button>':'<p>삭제한 사진이 없습니다</p>';
-  $('pml').innerHTML+=`<p style="font-size:12px;color:#7a88a8;margin:10px 0 4px">완전삭제는 저장소에서 파일을 지우므로 되돌릴 수 없습니다. ${localStorage.getItem(GHK)?'GitHub 토큰이 이 기기에 저장되어 있습니다.':'처음 한 번 GitHub 토큰이 필요합니다.'}</p>${'<button class="it" data-rxcopy style="justify-content:center;font-size:13px">삭제 목록 복사 (Claude에게 완전삭제 요청용)</button>'}<button class="it" data-ghtok style="justify-content:center;font-size:13px">GitHub 토큰 ${localStorage.getItem(GHK)?'변경':'입력'}</button>`;
+  const b='border:0;border-radius:7px;font:inherit;font-size:12px;font-weight:700;padding:5px 0;cursor:pointer;flex:1;white-space:nowrap';
+  $('pml').innerHTML=a.length?'<div style="display:flex;flex-wrap:wrap;gap:8px">'+a.map(f=>`<div style="width:104px"><img data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" style="width:104px;height:74px;object-fit:cover;border-radius:8px;display:block"><div style="display:flex;gap:3px;margin-top:3px"><button data-rs="${esc(f)}" style="${b};background:#e9f7ee;color:#1f8a52">복원</button></div></div>`).join('')+'</div><button class="it" data-rxcopy style="margin-top:12px;justify-content:center;color:#d6453a;font-weight:700">Claude에게 완전삭제 요청 ('+a.length+'장 목록 복사)</button><p style="font-size:12px;color:#7a88a8;margin:8px 0 0">남기고 싶은 사진은 먼저 <b>복원</b>을 눌러 주세요. 버튼을 누르면 이 목록이 복사됩니다. 복사한 내용을 Claude 채팅에 붙여넣으면 저장소에서 파일을 완전히 지워 줍니다.</p>':'<p>삭제한 사진이 없습니다</p>';
   rotAll()}
-async function ghPurge(files){
-  const tok=localStorage.getItem(GHK);if(!tok){alert('먼저 아래 "GitHub 토큰 입력"으로 토큰을 저장해 주세요.');return false}
-  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'};
-  const j=async(u,o)=>{const r=await fetch(GHR+u,Object.assign({headers:H},o||{}));if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(e){}throw new Error(r.status+' '+t)}return r.json()};
-  const br=(await j('')).default_branch,head=(await j('/git/ref/heads/'+br)).object.sha,cm=await j('/git/commits/'+head);
-  const mf=await j('/contents/photos/manifest.json?ref='+br);
-  const man=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(mf.content.replace(/\n/g,'')),c=>c.charCodeAt(0))));
-  const tr=await j('/git/trees/'+cm.tree.sha+'?recursive=1'),have=new Set(tr.tree.map(x=>x.path));
-  const ent=[];
-  files.forEach(({site,f})=>{const st=man.sites.find(x=>x.name===site);if(st)st.groups.forEach(g=>{g.photos=g.photos.filter(x=>x!==f)});
-    ['photos/'+site+'/'+f,'photos/'+site+'/t/'+f].forEach(pa=>{if(have.has(pa))ent.push({path:pa,mode:'100644',type:'blob',sha:null})})});
-  const bl=await j('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify(man),encoding:'utf-8'})});
-  ent.push({path:'photos/manifest.json',mode:'100644',type:'blob',sha:bl.sha});
-  const nt=await j('/git/trees',{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree:ent})});
-  const nc=await j('/git/commits',{method:'POST',body:JSON.stringify({message:'현장사진 완전삭제 '+files.length+'장',tree:nt.sha,parents:[head]})});
-  await j('/git/refs/heads/'+br,{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
-  return true}
-async function purge(list){const sn=M.sites[cur].name;if(!list.length)return;
-  if(!confirm(list.length+'장을 완전삭제할까요?\n저장소에서 파일이 지워지며 되돌릴 수 없습니다.'))return;
-  $('pml').innerHTML='<p>완전삭제 중… 잠시만 기다려 주세요.</p>';
-  try{await ghPurge(list.map(f=>({site:sn,f})))}catch(e){alert('완전삭제 실패: '+(e&&e.message?e.message:e));rsDraw();return}
-  M.sites[cur].groups.forEach(g=>{g.all=g.all.filter(x=>!list.includes(x));});applyDel();drawSites();drawSite();rsDraw();
-  alert('완전삭제했습니다. 사이트에 완전히 반영되기까지 1~2분 걸릴 수 있습니다.')}
 /* pin to card (lightbox) */
 function pmDraw(){const f=list[li].f,sn=M.sites[cur].name;$('pml').innerHTML=allItems().map(it=>{const on=effP(sn,it[0]).includes(f);return `<button class="it${on?' on':''}" data-pm="${it[0]}"><span class="ck">${on?'✓':''}</span>${esc(it[1])}</button>`}).join('')}
 $('pinB').onclick=()=>{$('pmh').textContent='분류 카드에 넣기';pmDraw();$('pm').classList.add('on')};
 $('pmx').onclick=()=>{$('pm').classList.remove('on');drawSite()};
-$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const cp=e.target.closest('[data-rxcopy]');if(cp){const sn=M.sites[cur].name,a=[];M.sites[cur].groups.forEach(g=>g.all.forEach(f=>{if(isDel(sn,f)&&!a.includes(f))a.push(f)}));const t='현장사진 완전삭제 요청\n현장: '+sn+'\n'+a.map(f=>f).join('\n');const ok=()=>{cp.textContent='복사됨 ✓ 채팅에 붙여넣어 주세요'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>prompt('아래 내용을 복사해 주세요',t))}else prompt('아래 내용을 복사해 주세요',t);return}
-  const tk=e.target.closest('[data-ghtok]');if(tk){const t=(prompt('GitHub 토큰을 붙여넣어 주세요 (이 기기에만 저장됩니다)\n비우고 확인하면 저장된 토큰이 지워집니다.')||null);if(t!==null){if(t.trim())localStorage.setItem(GHK,t.trim());else localStorage.removeItem(GHK);rsDraw()}return}
-  const rx=e.target.closest('[data-rx]');if(rx){purge([rx.dataset.rx]);return}
-  const rxa=e.target.closest('[data-rxall]');if(rxa){const sn=M.sites[cur].name,a=[];M.sites[cur].groups.forEach(g=>g.all.forEach(f=>{if(isDel(sn,f)&&!a.includes(f))a.push(f)}));purge(a);return}
+$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const cp=e.target.closest('[data-rxcopy]');if(cp){const sn=M.sites[cur].name,a=[];M.sites[cur].groups.forEach(g=>g.all.forEach(f=>{if(isDel(sn,f)&&!a.includes(f))a.push(f)}));const t='현장사진 완전삭제 요청\n현장: '+sn+'\n'+a.map(f=>f).join('\n');const ok=()=>{cp.textContent='복사됨 ✓ Claude 채팅에 붙여넣어 주세요'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>prompt('아래 내용을 복사해 주세요',t))}else prompt('아래 내용을 복사해 주세요',t);return}
   const rs=e.target.closest('[data-rs]');if(rs){delSet(M.sites[cur].name,rs.dataset.rs,0);drawSites();rsDraw();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
 document.addEventListener('click',e=>{
   const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
