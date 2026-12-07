@@ -346,6 +346,7 @@ mark.hl.hasmemo{border-bottom:2px dotted #c28a2a}
     <select id="vdoc" aria-label="문서 선택"></select>
     <button class="ib" type="button" id="vzo" aria-label="축소">−</button>
     <button class="ib" type="button" id="vzi" aria-label="확대">+</button>
+    <button class="ib" type="button" id="vmv" hidden>분류 이동</button>
     <button class="ib" type="button" id="vdel" hidden style="color:#c2362b">삭제</button>
     <button class="ib" type="button" id="vclose">닫기</button>
   </div>
@@ -558,6 +559,8 @@ function srcCard(id){
 /* ---------- TAB 6: 사진대지 ---------- */
 const PH=D.photos||[];
 const HID=new Set(store.get("bpv-hidph",[]));
+const MVK="bpv-phmv";let MV=store.get(MVK,{});
+const mvApply=()=>PH.forEach(p=>{if(p.cat0===undefined)p.cat0=p.cat;const o=MV[p.id];p.cat=(o&&o.c&&D.pcats.some(c=>c.id===o.c))?o.c:p.cat0});mvApply();
 const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex);
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
@@ -675,7 +678,7 @@ tracks.photo.addEventListener("click",e=>{
 /* ---- 사진 추가/삭제 (Firebase Storage, 소유자 Google 로그인 전용) ---- */
 const GP_OWNER="ieumnest@gmail.com";
 function refreshPhotos(){
-  calcSites();
+  mvApply();calcSites();
   const cards=[...tracks.photo.children];
   [phSummary(),...D.pcats.map(phCard)].forEach((c,i)=>{if(cards[i])cards[i].querySelector(".body").innerHTML=c.html});
   const ss=tracks.photo.querySelector("#sitesel");if(ss){if(siteF&&!SITES.includes(siteF))siteF="";ss.value=siteF}
@@ -996,7 +999,7 @@ let vitems=[];
 function openGallery(items,index,doc){
   if(viewer.hidden)lastFocus=document.activeElement;
   vitems=items;vcur=doc;
-  vdoc.hidden=!doc;if(doc)vdoc.value=doc;document.getElementById('vdel').hidden=!!doc||!items.some(x=>x.id);viewer.classList.toggle("modal",!doc);
+  vdoc.hidden=!doc;if(doc)vdoc.value=doc;document.getElementById('vdel').hidden=!!doc||!items.some(x=>x.id);document.getElementById('vmv').hidden=!!doc||!items.some(x=>x.id);viewer.classList.toggle("modal",!doc);
   vtrack.innerHTML=items.map((it,i)=>`<div class="vs"><img alt="${it.label}" data-i="${i}"></div>`).join("");
   zi=0;applyZoom();viewer.hidden=false;if(innerWidth<760)try{parent.postMessage({gviewer:1},"*")}catch(e){}
   requestAnimationFrame(()=>{vgo(index,false);document.getElementById("vclose").focus()});
@@ -1044,6 +1047,33 @@ document.getElementById("vdel").addEventListener("click",async()=>{
   if(!rest.length){closeViewer();return}
   openGallery(rest,Math.min(i,rest.length-1),null);
 });
+
+/* 사진 분류 이동 */
+(function(){
+  const dlg=document.createElement("div");dlg.id="mvdlg";dlg.hidden=true;dlg.style.cssText="position:fixed;inset:0;z-index:60;background:rgba(10,15,35,.55);display:flex;align-items:center;justify-content:center";
+  dlg.innerHTML='<div style="background:#fff;border-radius:16px;padding:14px;width:min(380px,92vw);max-height:84vh;overflow:auto"><h3 style="margin:0 0 4px;font-size:16px">어느 분류로 옮길까요?</h3><p id="mvcur" style="margin:0 0 8px;font-size:12.5px;color:#7a88a8"></p><div id="mvl"></div><button type="button" id="mvx" style="width:100%;margin-top:6px;border:1px solid #e1e7f3;background:#fbfcff;border-radius:10px;padding:9px;font:inherit;font-weight:700;cursor:pointer">취소</button></div>';
+  document.body.appendChild(dlg);
+  let cur=null;
+  const bs="display:block;width:100%;text-align:left;border:1px solid #e1e7f3;background:#fbfcff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font:inherit;font-size:14px;cursor:pointer";
+  function close(){dlg.hidden=true;cur=null}
+  document.getElementById("vmv").addEventListener("click",()=>{
+    const i=Math.min(vIndex(),vitems.length-1),it=vitems[i];if(!it||!it.id)return;const p=PH.find(q=>q.id===it.id);
+    if(!p||p.ex){alert("예시 사진은 옮길 수 없습니다.");return}
+    cur={it,i,p};document.getElementById("mvcur").textContent="현재 분류: "+((D.pcats.find(c=>c.id===p.cat)||{}).name||"");
+    document.getElementById("mvl").innerHTML=D.pcats.map(c=>`<button type="button" data-mv="${c.id}" style="${bs}${c.id===p.cat?";background:#e9f7ee;border-color:#3aa86b":""}">${c.id===p.cat?"✓ ":""}${c.name}</button>`).join("");
+    dlg.hidden=false});
+  dlg.addEventListener("click",e=>{
+    if(e.target===dlg||e.target.id==="mvx"){close();return}
+    const b=e.target.closest("[data-mv]");if(!b||!cur)return;const {it,i,p}=cur,to=b.dataset.mv;close();if(to===p.cat)return;
+    const o={c:to,u:Date.now()};MV[p.id]=o;store.set(MVK,MV);if(window.__GP&&window.__GP.mvSet)window.__GP.mvSet(p.id,o).catch(()=>{});
+    refreshPhotos();
+    const rest=vitems.filter(x=>x.id!==it.id);if(!rest.length){closeViewer();return}
+    openGallery(rest,Math.min(i,rest.length-1),null)});
+  function start(){if(!window.__GP||!window.__GP.mvWatch||start.on)return;start.on=true;
+    window.__GP.mvWatch(m=>{let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k],o=MV[k];if(v&&v.c&&(!o||(v.u||0)>(o.u||0))){MV[k]=v;ch=true}});if(ch){store.set(MVK,MV);refreshPhotos()}});
+    Object.keys(MV).forEach(k=>window.__GP.mvSet(k,MV[k]).catch(()=>{}))}
+  if(window.__GP)start();else window.addEventListener("gp-ready",start);
+})();
 document.getElementById("vclose").addEventListener("click",closeViewer);
 viewer.addEventListener("click",e=>{if(e.target===viewer&&viewer.classList.contains("modal"))closeViewer()});
 /* 뒤로가기/Backspace: 크게 보기를 닫고(사이트를 나가지 않음) */
@@ -1131,9 +1161,11 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import {getFirestore,collection,getDocs,getDoc,doc,writeBatch,setDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
-const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhotoData",HLDOC=doc(db,"buildingSupportTracker","guideHighlights");
+const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhotoData",HLDOC=doc(db,"buildingSupportTracker","guideHighlights"),MVDOC=doc(db,"buildingSupportTracker","guidePhotoMove");
 const toURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 window.__GP={
+  mvWatch(cb){return onSnapshot(MVDOC,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},
+  mvSet(id,v){return setDoc(MVDOC,{m:{[id]:v}},{merge:true})},
   hlWatch(cb){return onSnapshot(HLDOC,s=>cb(s.exists()?s.data():null),()=>{})},
   hlSync(merge){return runTransaction(db,async tx=>{const s=await tx.get(HLDOC),cur=s.exists()?s.data():{};const out=merge({items:cur.items||[],del:cur.del||{}});tx.set(HLDOC,{items:out.items,del:out.del,ts:Date.now()});return out})},
   onAuth(cb){onAuthStateChanged(auth,cb)},
