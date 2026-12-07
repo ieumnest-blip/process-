@@ -289,6 +289,7 @@ body{overflow:visible}
 }
 .catl button{word-break:keep-all}
 .ttlrow{display:flex;align-items:center;gap:6px;margin:2px 0 6px}.ttlrow h2{margin:0;min-width:0;flex:1 1 auto}.ttlrow .chip,.ttlrow .phic,.ttlrow .phauth{flex:none}.ttlrow .reqtag{font-size:9.2px;padding:1.6px 6.4px}.ttlrow .phauth{margin-left:0}
+.phsh{grid-column:1/-1;display:flex;align-items:baseline;gap:6px;font-weight:800;font-size:13.5px;color:#22336b;margin-top:8px;padding-bottom:3px;border-bottom:1.5px solid #dbe3f3}.phsh em{font-style:normal;font-size:11.5px;font-weight:700;color:#7a88a8}.phsh[hidden]{display:none}
 .phic.plock{border:0;background:none;width:auto;min-width:20px;height:22px;font-size:15px;line-height:1;padding:0 1px;color:inherit}.phic.plock:hover{background:none;transform:scale(1.05)}.phic.plock small{font-size:10.5px;font-weight:700;margin-left:2px;color:#6b7893;vertical-align:middle}.lkg{display:inline-block;filter:hue-rotate(80deg) saturate(1.15)}.phic.plock[data-phlogout] small{color:#1f8a52}
 .phic.phhome{border:0;background:none;color:#8a93a6;width:26px;height:26px}.phic.phhome:hover{background:none;color:var(--ink)}
 
@@ -572,11 +573,11 @@ function phSummary(){
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
 }
 function phCard(c){
-  const ex=exByCat(c.id),ph=phByCat(c.id);
+  const ex=exByCat(c.id),ph=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
   return {title:"사진 · "+c.name,html:`<div class="ttlrow"><h2>${c.name}</h2><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span><span class="chip reqtag ${c.req[1]}">${c.req[0]}</span><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button><span class="phauth" data-phauth></span></div><div class="phgpn" data-phgpn hidden></div>
   ${sec("찍어야 할 것",c.g)}
   ${ex.length?`<div class="sec"><h3>예시</h3><div class="exrow">${ex.map(p=>`<button type="button" data-ph="${p.id}"><img data-src="${p.id}" alt="${p.cap}"><span>${p.cap}</span></button>`).join("")}</div></div>`:""}
-  <div class="sec"><h3>제출했던 사진<button type="button" class="btn phadd" data-phadd="${c.id}" hidden>＋ 사진 추가</button></h3><div class="pgrid">${ph.map(p=>p.extra?`<button type="button" data-ph="${p.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`:`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`).join("")}</div></div>
+  <div class="sec"><h3>제출했던 사진<button type="button" class="btn phadd" data-phadd="${c.id}" hidden>＋ 사진 추가</button></h3><div class="pgrid">${ph.map((p,i)=>(i===0||ph[i-1].site!==p.site?`<div class="phsh" data-sh="${p.site}"><span>${p.site}</span><em></em></div>`:"")+(p.extra?`<button type="button" data-ph="${p.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`:`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`)).join("")}</div></div>
   <div class="src">${HINT}</div>`};
 }
 
@@ -646,6 +647,7 @@ function loadPhotoNear(){
 let siteF="";
 function applySite(){
   tracks.photo.querySelectorAll(".pgrid [data-site]").forEach(b=>{b.hidden=HID.has(b.dataset.ph)||(!!siteF&&b.dataset.site!==siteF)});
+  tracks.photo.querySelectorAll(".phsh").forEach(h=>{const s=h.dataset.sh;let n=0;for(let e=h.nextElementSibling;e&&!e.classList.contains("phsh");e=e.nextElementSibling)if(!e.hidden)n++;h.hidden=!n;const em=h.querySelector("em");if(em)em.textContent=n+"장"});
   const hn=PH.filter(p=>!p.ex&&HID.has(p.id)).length;
   const rs=tracks.photo.querySelector("#phrestore");if(rs){rs.hidden=!hn;const hb=rs.querySelector("[data-phhid]");if(hb)hb.textContent=hn}
   const tt=tracks.photo.querySelector("[data-ptot]");if(tt)tt.textContent=PH.filter(p=>!p.ex&&!HID.has(p.id)).length;
