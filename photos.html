@@ -21,7 +21,7 @@ body{padding:8px 10px 40px}
 .ci.add{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #b9c5e0;background:#fff;color:#4a63a8;font-weight:700;font-size:14px;cursor:pointer}
 .cx{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px;padding:0 3px;margin-left:auto}.cx:hover{color:#d6453a}
 #pm{position:fixed;inset:0;z-index:100000;background:rgba(10,15,35,.55);display:none;align-items:center;justify-content:center}#pm.on{display:flex}
-#pm .box{background:#fff;border-radius:16px;padding:14px;width:min(360px,92vw);max-height:82vh;overflow:auto}
+#pm .box{background:#fff;border-radius:16px;padding:14px;width:min(420px,94vw);max-height:82vh;overflow:auto}
 #pm h3{margin:0 0 8px;font-size:16px;color:#22336b}#pm button.it{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #e1e7f3;background:#fbfcff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font-size:14px;cursor:pointer;font-family:inherit}
 #pm button.it.on{background:#e9f7ee;border-color:#3aa86b}#pm .ck{width:20px;color:#1f8a52;font-weight:800}
 .si{width:27px;height:27px;border-radius:50%;border:2px solid;font-weight:800;font-size:15px;cursor:pointer;background:#fff;line-height:1;padding:0;flex:none;display:inline-flex;align-items:center;justify-content:center;font-family:inherit}
@@ -219,13 +219,44 @@ $('delB').onclick=()=>{const it=list[li];if(!it)return;if(!confirm('이 사진�
   if(gid){const g=M.sites[cur].groups.find(x=>x.id===gid);if(g&&g.photos.length)openGV(gid);else closeGV()}
   if(!list.length){closeLB();return}
   li=Math.min(li,list.length-1);show();};
+const GHK='bpv-ghtok',GHR='https://api.github.com/repos/ieumnest-blip/process-';
 function rsDraw(){const s=M.sites[cur],a=[];s.groups.forEach(g=>g.all.forEach(f=>{if(isDel(s.name,f)&&!a.includes(f))a.push(f)}));
-  $('pmh').textContent='삭제한 사진 (눌러서 복원)';$('pml').innerHTML=a.length?'<div style="display:flex;flex-wrap:wrap;gap:6px">'+a.map(f=>`<button data-rs="${esc(f)}" style="border:0;padding:0;width:72px;height:54px;border-radius:8px;overflow:hidden;cursor:pointer"><img data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" style="width:100%;height:100%;object-fit:cover"></button>`).join('')+'</div>':'<p>삭제한 사진이 없습니다</p>';rotAll()}
+  $('pmh').textContent='삭제한 사진';
+  const b='border:0;border-radius:7px;font:inherit;font-size:11.5px;font-weight:700;padding:5px 0;cursor:pointer;flex:1;white-space:nowrap';
+  $('pml').innerHTML=a.length?'<div style="display:flex;flex-wrap:wrap;gap:8px">'+a.map(f=>`<div style="width:104px"><img data-rf="${esc(f)}" src="${base(s)}t/${enc(f)}" style="width:104px;height:74px;object-fit:cover;border-radius:8px;display:block"><div style="display:flex;gap:3px;margin-top:3px"><button data-rs="${esc(f)}" style="${b};background:#e9f7ee;color:#1f8a52">복원</button><button data-rx="${esc(f)}" style="${b};background:#fdeeed;color:#d6453a">완전삭제</button></div></div>`).join('')+'</div><button class="it" data-rxall style="margin-top:12px;justify-content:center;color:#d6453a;font-weight:700">'+a.length+'장 전체 완전삭제</button>':'<p>삭제한 사진이 없습니다</p>';
+  $('pml').innerHTML+=`<p style="font-size:12px;color:#7a88a8;margin:10px 0 4px">완전삭제는 저장소에서 파일을 지우므로 되돌릴 수 없습니다. ${localStorage.getItem(GHK)?'GitHub 토큰이 이 기기에 저장되어 있습니다.':'처음 한 번 GitHub 토큰이 필요합니다.'}</p><button class="it" data-ghtok style="justify-content:center;font-size:13px">GitHub 토큰 ${localStorage.getItem(GHK)?'변경':'입력'}</button>`;
+  rotAll()}
+async function ghPurge(files){
+  const tok=localStorage.getItem(GHK);if(!tok){alert('먼저 아래 "GitHub 토큰 입력"으로 토큰을 저장해 주세요.');return false}
+  const H={Authorization:'Bearer '+tok,Accept:'application/vnd.github+json','Content-Type':'application/json'};
+  const j=async(u,o)=>{const r=await fetch(GHR+u,Object.assign({headers:H},o||{}));if(!r.ok){let t='';try{t=(await r.text()).slice(0,140)}catch(e){}throw new Error(r.status+' '+t)}return r.json()};
+  const br=(await j('')).default_branch,head=(await j('/git/ref/heads/'+br)).object.sha,cm=await j('/git/commits/'+head);
+  const mf=await j('/contents/photos/manifest.json?ref='+br);
+  const man=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(mf.content.replace(/\n/g,'')),c=>c.charCodeAt(0))));
+  const tr=await j('/git/trees/'+cm.tree.sha+'?recursive=1'),have=new Set(tr.tree.map(x=>x.path));
+  const ent=[];
+  files.forEach(({site,f})=>{const st=man.sites.find(x=>x.name===site);if(st)st.groups.forEach(g=>{g.photos=g.photos.filter(x=>x!==f)});
+    ['photos/'+site+'/'+f,'photos/'+site+'/t/'+f].forEach(pa=>{if(have.has(pa))ent.push({path:pa,mode:'100644',type:'blob',sha:null})})});
+  const bl=await j('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify(man),encoding:'utf-8'})});
+  ent.push({path:'photos/manifest.json',mode:'100644',type:'blob',sha:bl.sha});
+  const nt=await j('/git/trees',{method:'POST',body:JSON.stringify({base_tree:cm.tree.sha,tree:ent})});
+  const nc=await j('/git/commits',{method:'POST',body:JSON.stringify({message:'현장사진 완전삭제 '+files.length+'장',tree:nt.sha,parents:[head]})});
+  await j('/git/refs/heads/'+br,{method:'PATCH',body:JSON.stringify({sha:nc.sha})});
+  return true}
+async function purge(list){const sn=M.sites[cur].name;if(!list.length)return;
+  if(!confirm(list.length+'장을 완전삭제할까요?\n저장소에서 파일이 지워지며 되돌릴 수 없습니다.'))return;
+  $('pml').innerHTML='<p>완전삭제 중… 잠시만 기다려 주세요.</p>';
+  try{await ghPurge(list.map(f=>({site:sn,f})))}catch(e){alert('완전삭제 실패: '+(e&&e.message?e.message:e));rsDraw();return}
+  M.sites[cur].groups.forEach(g=>{g.all=g.all.filter(x=>!list.includes(x));});applyDel();drawSites();drawSite();rsDraw();
+  alert('완전삭제했습니다. 사이트에 완전히 반영되기까지 1~2분 걸릴 수 있습니다.')}
 /* pin to card (lightbox) */
 function pmDraw(){const f=list[li].f,sn=M.sites[cur].name;$('pml').innerHTML=allItems().map(it=>{const on=effP(sn,it[0]).includes(f);return `<button class="it${on?' on':''}" data-pm="${it[0]}"><span class="ck">${on?'✓':''}</span>${esc(it[1])}</button>`}).join('')}
 $('pinB').onclick=()=>{$('pmh').textContent='분류 카드에 넣기';pmDraw();$('pm').classList.add('on')};
 $('pmx').onclick=()=>{$('pm').classList.remove('on');drawSite()};
-$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const rs=e.target.closest('[data-rs]');if(rs){delSet(M.sites[cur].name,rs.dataset.rs,0);drawSites();rsDraw();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
+$('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const tk=e.target.closest('[data-ghtok]');if(tk){const t=(prompt('GitHub 토큰을 붙여넣어 주세요 (이 기기에만 저장됩니다)\n비우고 확인하면 저장된 토큰이 지워집니다.')||null);if(t!==null){if(t.trim())localStorage.setItem(GHK,t.trim());else localStorage.removeItem(GHK);rsDraw()}return}
+  const rx=e.target.closest('[data-rx]');if(rx){purge([rx.dataset.rx]);return}
+  const rxa=e.target.closest('[data-rxall]');if(rxa){const sn=M.sites[cur].name,a=[];M.sites[cur].groups.forEach(g=>g.all.forEach(f=>{if(isDel(sn,f)&&!a.includes(f))a.push(f)}));purge(a);return}
+  const rs=e.target.closest('[data-rs]');if(rs){delSet(M.sites[cur].name,rs.dataset.rs,0);drawSites();rsDraw();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
 document.addEventListener('click',e=>{
   const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
   if(e.target.closest('[data-cadd]')){const n=(prompt('새 분류 카드 이름 (예: 모듈 볼트)')||'').trim();if(n){cuSet('u'+Date.now().toString(36),{n,c:Date.now(),u:Date.now()});drawSite();}return;}
