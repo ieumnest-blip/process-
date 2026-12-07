@@ -568,7 +568,7 @@ const EXTRA={};let GPU=null,GPN="";
 function phSummary(){
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
-  <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button></div>
+  <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phrestore style="padding:3px 9px">모두 복원</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
   <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
 }
 function phCard(c){
@@ -659,6 +659,11 @@ tracks.photo.addEventListener("change",e=>{if(e.target.id==="sitesel"){siteF=e.t
 tracks.photo.addEventListener("click",e=>{
   const j=e.target.closest("[data-pjump]");if(j){goto(+j.dataset.pjump);return}
   if(e.target.closest("[data-phhome]")){goto(0);return}
+  const pgb=e.target.closest("[data-phpurge]");if(pgb){const L=PH.filter(p=>!p.ex&&!p.extra&&HID.has(p.id));if(!L.length){alert("숨긴 사진이 없습니다");return}
+    const nm=id=>(D.pcats.find(c=>c.id===id)||{}).name||id;
+    const t="설치확인 가이드라인 사진 완전삭제 요청\n"+L.map(p=>p.id+" | "+nm(p.cat0||p.cat)+" | "+(p.site||"")+(p.cap?" | "+p.cap:"")).join("\n");
+    const ok=()=>{pgb.textContent="복사됨 ✓ Claude 채팅에 붙여넣어 주세요"};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,()=>prompt("아래 내용을 복사해 주세요",t));else prompt("아래 내용을 복사해 주세요",t);return}
   if(e.target.closest("[data-phrestore]")){HID.clear();store.set("bpv-hidph",[]);applySite();return}
   const ad=e.target.closest("[data-phadd]");if(ad){openPhDlg(ad.dataset.phadd);return}
   const gi=e.target.closest("[data-phlogin]");if(gi){phLogin();return}
