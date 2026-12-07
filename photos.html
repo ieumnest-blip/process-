@@ -17,7 +17,7 @@ body{padding:8px 10px 40px}
 .pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 9px;white-space:nowrap}
 .ci.drop{outline:2px dashed #3b6fd8;background:#eef4ff}.cth button{cursor:grab;touch-action:manipulation;-webkit-user-drag:none}.cth img{-webkit-user-drag:none;pointer-events:none}
 .ghost{position:fixed;z-index:99999;width:76px;height:56px;border-radius:8px;object-fit:cover;pointer-events:none;box-shadow:0 6px 18px rgba(20,30,70,.4);transform:translate(-50%,-50%);opacity:.92}
-.lk{border:0;background:none;color:#3b6fd8;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
+.lk{border:0;background:none;color:#3b6fd8;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}.lockb{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}.lkg{display:inline-block;filter:hue-rotate(80deg) saturate(1.15)}.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
 .ci.add{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #b9c5e0;background:#fff;color:#4a63a8;font-weight:700;font-size:14px;cursor:pointer}
 .cx{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px;padding:0 3px;margin-left:auto}.cx:hover{color:#d6453a}
 #pm{position:fixed;inset:0;z-index:100000;background:rgba(10,15,35,.55);display:none;align-items:center;justify-content:center}#pm.on{display:flex}
@@ -82,7 +82,7 @@ body{padding:8px 10px 40px}
 <div id="main"><div class="empty">불러오는 중…</div></div>
 <div id="gv"><div id="gvTop"><button id="gvBack">‹ 목록</button><div id="gvT"></div></div><div id="gvG"></div></div>
 <div id="pm"><div class="box"><h3 id="pmh">분류 카드에 넣기</h3><div id="pml"></div><button class="it" id="pmx" style="justify-content:center;font-weight:700">닫기</button></div></div>
-<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="확대 원래 크기">1×</button><button class="zb" id="rL" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↺</button><button class="zb" id="rR" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↻</button><button class="zb" id="pinB" aria-label="분류 카드에 넣기" title="분류 카드에 넣기">📌 분류</button><button class="zb" id="delB" aria-label="사진 삭제" title="사진 삭제" style="color:#ff9a92">🗑 삭제</button><button id="lbX" aria-label="닫기">✕</button></div>
+<div id="lb"><div id="lbTop"><div id="lbCap"></div><button class="zb" id="zOut" aria-label="축소">－</button><button class="zb" id="zIn" aria-label="확대">＋</button><button class="zb" id="zRs" aria-label="확대 원래 크기">1×</button><button class="zb" id="rL" aria-label="왼쪽으로 회전" title="왼쪽으로 회전">↺</button><button class="zb" id="rR" aria-label="오른쪽으로 회전" title="오른쪽으로 회전">↻</button><button class="zb" id="pinB" aria-label="분류 카드에 넣기" title="분류 카드에 넣기">📌 분류</button><button class="zb" id="delB" hidden aria-label="사진 삭제" title="사진 삭제" style="color:#ff9a92">🗑 삭제</button><button id="lbX" aria-label="닫기">✕</button></div>
 <div id="lbStage"><button class="ar" id="lbP" aria-label="이전">‹</button><img id="lbImg" alt=""><button class="ar" id="lbN" aria-label="다음">›</button></div>
 <div id="lbCnt"></div></div>
 <script>
@@ -101,12 +101,20 @@ function rotAll(){document.querySelectorAll('img[data-rf]').forEach(im=>{const f
 function rotSet(f,dg){const k=rkey(f),o={r:dg,u:Date.now()};ROT[k]=o;try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}if(window.__PR)window.__PR.set(k,o).catch(()=>{});rotAll();}
 function rotMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k];if(!v||typeof v.r!=='number')return;const o=ROT[k];if(!o||(v.u||0)>(o.u||0)){ROT[k]=v;ch=true}});if(ch){try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}rotAll();if($('lb').classList.contains('on')&&list[li])show();}}
 function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>{rotMerge(m);ckMerge(m);cpMerge(m)});
-  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));Object.keys(DEL).forEach(k=>push('dl|'+k,DEL[k]));}
+  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));}
 const DLV='bpv-del';let DEL={};try{DEL=JSON.parse(localStorage.getItem(DLV)||'{}')||{}}catch(e){DEL={}}
 const dkey=(sn,f)=>sn+'|'+f.replace(/\./g,'_');
 const isDel=(sn,f)=>!!(DEL[dkey(sn,f)]&&DEL[dkey(sn,f)].x);
 function applyDel(){if(!M)return;M.sites.forEach(s=>s.groups.forEach(g=>{if(!g.all)g.all=g.photos.slice();g.photos=g.all.filter(f=>!isDel(s.name,f))}))}
-function delSet(sn,f,x){const k=dkey(sn,f),o={x,u:Date.now()};DEL[k]=o;sv(DLV,DEL);push('dl|'+k,o);applyDel()}
+let PU=null;const OWNER='ieumnest@gmail.com';
+function delSet(sn,f,x){if(!PU)return;const k=dkey(sn,f),o={x,u:Date.now()};DEL[k]=o;sv(DLV,DEL);applyDel();if(window.__PA)window.__PA.setDel(k,o).catch(e=>alert('삭제 저장 실패: '+(e&&e.code?e.code:e)))}
+function authUI(){const d=$('delB');if(d)d.hidden=!PU;if(M){drawSites();drawSite()}}
+function paStart(){if(!window.__PA||paStart.on)return;paStart.on=true;
+  window.__PA.watchDel(m=>{const o={};Object.keys(m||{}).forEach(k=>o['dl|'+k]=m[k]);cpMerge(o)});
+  window.__PA.onAuth(u=>{const ok=u&&u.email&&u.email.toLowerCase()===OWNER&&u.emailVerified!==false;
+    if(u&&!ok){window.__PA.logout();PU=null;alert('이 계정은 사진을 삭제할 수 없습니다');authUI();return}
+    PU=ok?u.email:null;authUI();if(ok)Object.keys(DEL).forEach(k=>window.__PA.setDel(k,DEL[k]).catch(()=>{}))});}
+if(window.__PA)paStart();else window.addEventListener('pa-ready',paStart);
 const CPV='bpv-cpov',CUV='bpv-cuov';let CPO={},CUO={};try{CPO=JSON.parse(localStorage.getItem(CPV)||'{}')||{}}catch(e){CPO={}}try{CUO=JSON.parse(localStorage.getItem(CUV)||'{}')||{}}catch(e){CUO={}}
 const sv=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const push=(k,v)=>{if(window.__PR)window.__PR.set(k,v).catch(()=>{})};
@@ -149,7 +157,7 @@ const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
 const cnt=s=>s.groups.reduce((a,g)=>a+g.photos.length,0);
 const base=s=>'photos/'+enc(s.name)+'/';
-function drawSites(){$('sites').innerHTML=M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');}
+function drawSites(){$('sites').innerHTML=(window.__PA?`<button type="button" class="lockb" data-plock title="${PU?'로그아웃 ('+PU+')':'로그인 (사진 삭제)'}"><span class="${PU?'lkg':''}">🔒</span></button>`:'')+M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');}
 function chkHTML(s){
   const c=CK[s.name]||{};
   const cs=allItems().map(it=>{const cu=it[2]==='추가',b=c[it[0]]||{s:'none',p:[],n:cu?'':'확인 전'},o=CKO[s.name+'|'+it[0]],pl=effP(s.name,it[0]),v=Object.assign({},b,{p:pl});if(cu&&!o)v.s=pl.length?'ok':'none';if(o)v.s=o.s;return {it,v,mine:!!o||!!CPO[s.name+'|'+it[0]]}});
@@ -171,7 +179,7 @@ function drawSite(){
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${b}t/${enc(p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
   const gg=s.groups.filter(g=>g.photos.length),nums=gg.filter(g=>g.kind==='num'),days=gg.filter(g=>g.kind!=='num');
   const dn=s.groups.reduce((a,g)=>a+g.all.length-g.photos.length,0);
-  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원하기</button></p>`:'');
+  $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>복원하기</button></p>`:'');
   rotAll();
 }
 function gtitle(g){return g.kind==='num'?g.id.slice(1)+'. '+g.title:dlab(g.id)+(g.title?' · '+g.title:'');}
@@ -223,6 +231,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-cadd]')){const n=(prompt('새 분류 카드 이름 (예: 모듈 볼트)')||'').trim();if(n){cuSet('u'+Date.now().toString(36),{n,c:Date.now(),u:Date.now()});drawSite();}return;}
   const cd=e.target.closest('[data-cdel]');if(cd){e.stopPropagation();const id=cd.dataset.cdel;if(confirm('"'+CUO[id].n+'" 카드를 삭제할까요?\n(카드만 사라지고 사진은 그대로 남습니다)')){cuSet(id,Object.assign({},CUO[id],{d:1,u:Date.now()}));drawSite();}return;}
   const cr=e.target.closest('[data-cren]');if(cr){e.stopPropagation();const id=cr.dataset.cren,n=(prompt('카드 이름',CUO[id].n)||'').trim();if(n){cuSet(id,Object.assign({},CUO[id],{n,u:Date.now()}));drawSite();}return;}
+  if(e.target.closest('[data-plock]')){if(PU){window.__PA.logout()}else{window.__PA.login().catch(er=>{if(er&&er.code!=='auth/popup-closed-by-user'&&er.code!=='auth/cancelled-popup-request')alert('로그인 실패: '+(er.code||er))})}return}
   if(e.target.closest('[data-restore]')){rsDraw();$('pm').classList.add('on');return}
   const st=e.target.closest('[data-st]');if(st){e.stopPropagation();ckCycle(st.dataset.st);return;}
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
@@ -258,10 +267,12 @@ Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch
 })();
 </script><script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
 import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
-const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","sitePhotoRot");
+const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","sitePhotoRot"),DREF=doc(db,"guidePhotos","sitePhotoDel"),auth=getAuth(app);
 window.__PR={watch(cb){return onSnapshot(REF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},set(k,v){return setDoc(REF,{m:{[k]:v}},{merge:true})}};
-window.dispatchEvent(new Event("pr-ready"));
+window.__PA={onAuth(cb){onAuthStateChanged(auth,cb)},login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return signInWithPopup(auth,p)},logout(){return signOut(auth)},watchDel(cb){return onSnapshot(DREF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},setDel(k,v){return setDoc(DREF,{m:{[k]:v}},{merge:true})}};
+window.dispatchEvent(new Event("pr-ready"));window.dispatchEvent(new Event("pa-ready"));
 </script>
 </body></html>
