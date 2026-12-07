@@ -562,6 +562,8 @@ const PH=D.photos||[];
 const HID=new Set(store.get("bpv-hidph",[]));
 const MVK="bpv-phmv";let MV=store.get(MVK,{});
 const mvApply=()=>PH.forEach(p=>{if(p.cat0===undefined)p.cat0=p.cat;const o=MV[p.id];p.cat=(o&&o.c&&D.pcats.some(c=>c.id===o.c))?o.c:p.cat0});mvApply();
+const GRPK="bpv-phgrp";let GRP=store.get(GRPK,{});
+const grpOn=(id,list)=>{if(GRP[id]!==undefined)return !!GRP[id];const m={};list.forEach(p=>{m[p.site]=(m[p.site]||0)+1});const k=Object.keys(m).length;return k>0&&list.length/k>=2};
 const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex);
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
@@ -574,10 +576,11 @@ function phSummary(){
 }
 function phCard(c){
   const ex=exByCat(c.id),ph=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
+  const grp=grpOn(c.id,ph);
   return {title:"사진 · "+c.name,html:`<div class="ttlrow"><h2>${c.name}</h2><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span><span class="chip reqtag ${c.req[1]}">${c.req[0]}</span><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button><span class="phauth" data-phauth></span></div><div class="phgpn" data-phgpn hidden></div>
   ${sec("찍어야 할 것",c.g)}
   ${ex.length?`<div class="sec"><h3>예시</h3><div class="exrow">${ex.map(p=>`<button type="button" data-ph="${p.id}"><img data-src="${p.id}" alt="${p.cap}"><span>${p.cap}</span></button>`).join("")}</div></div>`:""}
-  <div class="sec"><h3>제출했던 사진<button type="button" class="btn phadd" data-phadd="${c.id}" hidden>＋ 사진 추가</button></h3><div class="pgrid">${ph.map((p,i)=>(i===0||ph[i-1].site!==p.site?`<div class="phsh" data-sh="${p.site}"><span>${p.site}</span><em></em></div>`:"")+(p.extra?`<button type="button" data-ph="${p.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`:`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`)).join("")}</div></div>
+  <div class="sec"><h3>제출했던 사진<button type="button" class="btn" data-phgrp="${c.id}" style="padding:2px 9px;font-size:12px;margin-left:8px" title="현장별로 묶어 보기 / 한꺼번에 모아 보기">${grp?"모아보기로 보기":"현장별로 묶기"}</button><button type="button" class="btn phadd" data-phadd="${c.id}" hidden>＋ 사진 추가</button></h3><div class="pgrid">${ph.map((p,i)=>(grp&&(i===0||ph[i-1].site!==p.site)?`<div class="phsh" data-sh="${p.site}"><span>${p.site}</span><em></em></div>`:"")+(p.extra?`<button type="button" data-ph="${p.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`:`<button type="button" data-ph="${p.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${p.site}${p.cap?" · "+p.cap:""}</span></button>`)).join("")}</div></div>
   <div class="src">${HINT}</div>`};
 }
 
@@ -1115,7 +1118,8 @@ document.getElementById("vdel").addEventListener("click",async()=>{
   function draw(){const L=hidden();document.getElementById("hpt").textContent="숨긴 사진 "+L.length+"장";
     if(!L.length){dlg.hidden=true;big=null;return}
     document.getElementById("hpg").innerHTML=L.map(p=>`<div style="border:1px solid #e1e7f3;border-radius:12px;padding:6px;background:#fbfcff;${big===p.id?"grid-column:1/-1":""}"><img data-hp="${p.id}" src="${photoSrc(p.id)}" alt="" style="width:100%;${big===p.id?"max-height:60vh;object-fit:contain":"height:110px;object-fit:cover"};border-radius:8px;display:block;cursor:zoom-in;background:#eef1f6"><div style="font-size:12px;color:#556;margin:4px 2px">${p.site||""} · ${cn(p.cat0||p.cat)}</div><button type="button" data-hr="${p.id}" style="width:100%;border:0;border-radius:8px;background:#e6f6ec;color:#1f8a52;font:inherit;font-weight:700;padding:6px;cursor:pointer">복원</button></div>`).join("")}
-  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-phhidview]")){big=null;draw();if(hidden().length)dlg.hidden=false}});
+  document.addEventListener("click",e=>{const gb=e.target.closest&&e.target.closest("[data-phgrp]");if(gb){const id=gb.dataset.phgrp,cur=grpOn(id,phByCat(id));GRP[id]=!cur;store.set(GRPK,GRP);refreshPhotos();return}
+  if(e.target.closest&&e.target.closest("[data-phhidview]")){big=null;draw();if(hidden().length)dlg.hidden=false}});
   dlg.addEventListener("click",e=>{
     if(e.target===dlg||e.target.id==="hpx"){dlg.hidden=true;big=null;return}
     const r=e.target.closest("[data-hr]");if(r){HID.delete(r.dataset.hr);store.set("bpv-hidph",[...HID]);if(big===r.dataset.hr)big=null;applySite();draw();return}
