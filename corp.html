@@ -464,7 +464,7 @@ function drawHL(n){
   (n?[n]:PG.map((_,i)=>i+1)).forEach(p=>{const o=PG[p-1];if(!o)return;const hl=o.el.querySelector('.hl');if(!hl)return;
     hl.innerHTML=list.filter(x=>x[1].p===p).map(x=>{const o2=x[1],t=o2.t;
       if(t==='s')return '<u class="mk" data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<svg viewBox="0 0 24 24" style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%"><path d="'+STAR+'" fill="none" stroke="'+o2.c+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>').join('')+'</u>';
-      if(t==='u'||t==='w')return '<u class="mk" data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<i class="'+t+'" style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%;'+(t==='u'?'border-bottom:2.5px solid '+o2.c:'background-image:url(&quot;data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="5"><path d="M0 4 Q2.5 0 5 2.5 T10 2.5" fill="none" stroke="'+o2.c+'" stroke-width="1.6"/></svg>')+'&quot;)')+'"></i>').join('')+'</u>';
+      if(t==='u'||t==='w')return '<u class="mk" data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<i class="'+t+'" style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%;'+(t==='u'?'border-bottom:3px solid '+o2.c:'background-image:url(&quot;data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="5"><path d="M0 4 Q2.5 0 5 2.5 T10 2.5" fill="none" stroke="'+o2.c+'" stroke-width="1.6"/></svg>')+'&quot;)')+'"></i>').join('')+'</u>';
       return '<u data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<i style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%;background:'+o2.c+'"></i>').join('')+'</u>'}).join('')});
 }
 const STAR='M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.6 5.9 21.1l1.4-6.8L2.2 9.6l6.9-.8z';
@@ -533,7 +533,8 @@ FT.addEventListener('pointerdown',e=>e.preventDefault());
 FT.addEventListener('mousedown',e=>e.preventDefault());
 function applyTool(a,v,c){
   if(c.k==='pdf'){const o=PG[c.n-1],rects=rectsOf(c.r,o.el.getBoundingClientRect());
-    if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pu'||a==='pw'||a==='ps')addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');else if(a==='x')delHLrects(c.n,rects);
+    if(!rects.length&&a!=='x'){toast('선택한 글자 위치를 찾지 못했습니다. 한 줄씩 다시 선택해 주세요');getSelection().removeAllRanges();ftHide();return}
+    if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pu'||a==='pw'||a==='ps'){addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');toast(a==='ps'?'별표를 붙였습니다':'밑줄을 넣었습니다 ('+c.n+'쪽)')}else if(a==='x')delHLrects(c.n,rects);
     getSelection().removeAllRanges();ftHide();return}
   if(c.k==='dd'){
     const pre=document.createRange();pre.selectNodeContents(c.dd);pre.setEnd(c.r.startContainer,c.r.startOffset);
