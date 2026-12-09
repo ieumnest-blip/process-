@@ -419,7 +419,7 @@ function annHtml(text,a){
   const P=[...cut].sort((x,y)=>x-y);let h='';
   for(let i=0;i<P.length-1;i++){
     const s0=P[i],e0=P[i+1];if(e0<=s0)continue;const seg=text.slice(s0,e0);let st='';
-    R.forEach(x=>{if(x.s<=s0&&x.e>=e0){if(x.k==='hl')st+='background:'+x.v+';';else if(x.k==='fg')st+='color:'+x.v+';';else if(x.k==='b')st+='font-weight:800;';else if(x.k==='u')st+='text-decoration:underline;'}});
+    R.forEach(x=>{if(x.s<=s0&&x.e>=e0){if(x.k==='hl')st+='background:'+x.v+';';else if(x.k==='fg')st+='color:'+x.v+';';else if(x.k==='b')st+='font-weight:800;';else if(x.k==='u')st+='text-decoration:underline;'+(/^#/.test(x.v)?'text-decoration-color:'+x.v+';text-decoration-thickness:2px;':'')}});
     h+=st?'<span class="ann" style="'+st+'">'+esc(seg)+'</span>':esc(seg);
   }
   return h;
@@ -427,7 +427,7 @@ function annHtml(text,a){
 /* 메모 HTML 정리 */
 function cleanHtml(html){
   const d=new DOMParser().parseFromString('<div>'+html+'</div>','text/html').body.firstChild;
-  const OK=['SPAN','B','STRONG','U','I','BR','DIV'],PROP=/^(color|background-color|background|font-weight|text-decoration|text-decoration-line|font-style)$/;
+  const OK=['SPAN','B','STRONG','U','I','BR','DIV'],PROP=/^(color|background-color|background|font-weight|text-decoration|text-decoration-line|text-decoration-color|text-decoration-thickness|text-underline-offset|font-style)$/;
   (function w(n){for(const c of [...n.childNodes]){
     if(c.nodeType===3)continue;if(c.nodeType!==1){c.remove();continue}
     if(!OK.includes(c.tagName)){while(c.firstChild)n.insertBefore(c.firstChild,c);c.remove();w(n);return}
@@ -486,7 +486,7 @@ async function mirror(text,pages,color,g){
 }
 /* 떠 있는 도구줄 */
 const FT=$('ft');let CTX=null;
-FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button><button class="sq nl" data-a="u" title="밑줄"><u>U</u></button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
+FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button>'+FGC.map(c=>'<button class="sq nl" data-a="u" data-v="'+c+'" title="밑줄 색"><u style="text-decoration-color:'+c+';text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button>').join('')+'<span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
 function ctxOf(){
   const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0),a=r.commonAncestorContainer,el=a.nodeType===1?a:a.parentElement;if(!el||!el.closest)return null;
   const tl=el.closest('.tl');if(tl)return {k:'pdf',r:r.cloneRange(),n:+tl.parentElement.dataset.n};
@@ -514,7 +514,7 @@ FT.addEventListener('click',e=>{
     const pre=document.createRange();pre.selectNodeContents(c.dd);pre.setEnd(c.r.startContainer,c.r.startOffset);
     const s0=pre.toString().length,txt=c.r.toString(),e0=s0+txt.length,key=DOC.id+'|a|'+c.id;
     let R=((S[key]&&S[key].r)||[]).map(x=>Object.assign({},x));const gs=new Set();
-    const kinds=a==='x'?['hl','fg','b','u']:a==='hl'?['hl']:a==='fg'?['fg']:[];
+    const kinds=a==='x'?['hl','fg','b','u']:a==='hl'?['hl']:a==='fg'?['fg']:a==='u'?['u']:[];
     if(kinds.length){const nr=[];R.forEach(x=>{if(!kinds.includes(x.k)||x.e<=s0||x.s>=e0){nr.push(x);return}
       if(x.g)gs.add(x.g);if(x.s<s0)nr.push(Object.assign({},x,{e:s0}));if(x.e>e0)nr.push(Object.assign({},x,{s:e0}))});R=nr}
     let g=null;if(a==='hl'||a==='fg'||a==='b'||a==='u'){g=Date.now();const n={s:s0,e:e0,k:a,v:v||1};if(a==='hl')n.g=g;R.push(n)}
@@ -526,7 +526,8 @@ FT.addEventListener('click',e=>{
     const mt=c.mt;mt.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(c.r);
     document.execCommand('styleWithCSS',false,true);const txt=c.r.toString();
     if(a==='hl')document.execCommand('hiliteColor',false,v);else if(a==='fg')document.execCommand('foreColor',false,v);
-    else if(a==='b')document.execCommand('bold');else if(a==='u')document.execCommand('underline');
+    else if(a==='b')document.execCommand('bold');else if(a==='u'){if(document.queryCommandState('underline'))document.execCommand('underline');document.execCommand('underline');
+      const rg=sel.rangeCount&&sel.getRangeAt(0);if(rg)mt.querySelectorAll('u,[style*="underline"]').forEach(el=>{if(rg.intersectsNode(el)){el.style.textDecorationColor=v;el.style.textDecorationThickness='2px'}})}
     else if(a==='x'){document.execCommand('removeFormat');document.execCommand('hiliteColor',false,'transparent')}
     memoSave(mt);
     if(a==='hl'){const itEl=mt.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);mirror(txt,pp,v,Date.now())}
