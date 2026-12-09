@@ -90,6 +90,7 @@ button{font:inherit;color:inherit}
 .pg .hl u i{position:absolute;border-radius:2px}
 .pg .pn{pointer-events:none}
 .tl{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial}
+.tl span.ws{pointer-events:none}
 .tl span,.tl br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0}
 .tl ::selection{background:rgba(59,111,216,.35)}
 #ft{position:fixed;z-index:200000;display:none;gap:4px;align-items:center;background:#22336b;border-radius:12px;padding:5px 7px;box-shadow:0 6px 18px rgba(10,20,50,.45);flex-wrap:nowrap}
@@ -129,6 +130,13 @@ button{font:inherit;color:inherit}
 #zs{font-size:12.5px;color:#34446b;margin-top:4px}
 @media(max-width:800px){#fvbody{flex-direction:column}#fvm{width:auto;border-left:0;border-top:1px solid #dfe6f3;height:34vh}}
 #au{text-align:right;margin:0 0 6px}
+#hm{display:inline-flex;gap:4px;align-items:center;background:#f1f4fb;border-radius:999px;padding:3px 6px}
+#hm button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9c6e4;cursor:pointer;padding:0;font-weight:800;font-size:12px;line-height:1;color:#34446b;background:#fff}
+#hm button.on{box-shadow:0 0 0 3px #22336b}
+#hm .hmt{font-size:11.5px;color:#5a6a8d;font-weight:700;margin:0 2px}
+body.hmode #pdfs .tl span{cursor:crosshair}
+#hp{position:fixed;z-index:200000;display:none}#hp.on{display:block}
+#hp button{border:0;border-radius:999px;background:#d6453a;color:#fff;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(10,20,50,.4)}
 .rg{position:absolute;top:8px;bottom:8px;right:-6px;width:12px;cursor:col-resize;z-index:3;touch-action:none}
 .rg::after{content:"";position:absolute;left:5px;top:35%;bottom:35%;width:3px;border-radius:2px;background:#c4d2f2;opacity:0}
 .rc:hover .rg::after,.rg.on::after{opacity:1}
@@ -151,7 +159,7 @@ body.rzing{user-select:none;cursor:col-resize}
 <div id="vw" data-pane="pdf">
  <div id="vt"><button class="bk" id="vb">← 목록</button><h3 id="vtt"></h3>
   <div class="seg"><button data-p="pdf" class="on">공고</button><button data-p="ck">체크리스트</button></div>
-  <button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
+  <span class="hm" id="hm"></span><button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
  <div id="body"><div id="pdfs"><div id="msg"></div></div><div id="spl" title="끌어서 너비 조절 · 더블클릭: 기본 너비"></div>
   <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
    <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button></div></div>
@@ -306,9 +314,19 @@ async function render(n){
 async function buildText(o){
   if(o.tlp)return o.tlp;
   o.tlp=(async()=>{const div=document.createElement('div');div.className='tl';div.style.setProperty('--scale-factor',o.sc);
-    try{const tc=await o.page.getTextContent();o.el.appendChild(div);await pdfjsLib.renderTextLayer({textContentSource:tc,container:div,viewport:o.page.getViewport({scale:o.sc}),textDivs:[]}).promise}catch(e){}
+    try{const tc=await o.page.getTextContent();o.el.appendChild(div);await pdfjsLib.renderTextLayer({textContentSource:tc,container:div,viewport:o.page.getViewport({scale:o.sc}),textDivs:[]}).promise;sortTl(div)}catch(e){}
     o.tl=div;return div})();
   return o.tlp;
+}
+function sortTl(div){
+  const pr=div.getBoundingClientRect(),L=[];
+  div.querySelectorAll('span').forEach(e=>{const r=e.getBoundingClientRect(),t=e.textContent;if(!t.trim())e.classList.add('ws');L.push({e,x:r.left-pr.left,y:r.top-pr.top+r.height/2,h:r.height||10,ws:!t.trim()})});
+  L.sort((a,b)=>a.y-b.y);const rows=[];
+  L.forEach(it=>{const row=rows.length&&rows[rows.length-1];if(row&&Math.abs(it.y-row.y)<row.h*0.55){row.a.push(it)}else rows.push({y:it.y,h:it.h,a:[it]})});
+  div.querySelectorAll('br').forEach(x=>x.remove());
+  const fr=document.createDocumentFragment();
+  rows.forEach(r=>{r.a.sort((a,b)=>a.x-b.x||(a.ws?-1:0)-(b.ws?-1:0)).forEach(it=>fr.appendChild(it.e))});
+  div.appendChild(fr);
 }
 function go(n,instant){
   n=Math.max(1,Math.min(PG.length||1,n));const o=PG[n-1];if(!o)return;
@@ -437,9 +455,11 @@ function rectsOf(range,pr){
     out.push([+x.toFixed(4),+y.toFixed(4),+w.toFixed(4),+h.toFixed(4)])});
   return out;
 }
-function delHLrects(p,rects){
+function annDel(g){const pre=DOC.id+'|a|';let ch=false;Object.keys(S).forEach(k=>{if(!k.startsWith(pre)||!S[k].r)return;const R=S[k].r.filter(x=>String(x.g)!==String(g));if(R.length!==S[k].r.length){setS(k,{r:R});ch=true}});if(ch)drawCk()}
+function delGroup(g,k){if(g){delHLg(g);annDel(g)}else if(k&&S[k]){const p=S[k].p;setS(k,Object.assign({},S[k],{d:1}));drawHL(p)}}
+function delHLrects(p,rects){const gs=new Set();
   Object.keys(S).forEach(k=>{if(!k.startsWith(HK())||S[k].d||S[k].p!==p)return;
-    const hit=S[k].r.some(a=>rects.some(b=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]));if(hit)setS(k,Object.assign({},S[k],{d:1}))});drawHL(p);
+    const hit=S[k].r.some(a=>rects.some(b=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3]));if(hit){if(S[k].g)gs.add(S[k].g);setS(k,Object.assign({},S[k],{d:1}))}});drawHL(p);gs.forEach(annDel);
 }
 /* 공고 본문에서 같은 문구 찾기 */
 async function pageIdx(n){
@@ -466,7 +486,7 @@ async function mirror(text,pages,color,g){
 }
 /* 떠 있는 도구줄 */
 const FT=$('ft');let CTX=null;
-FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button><button class="sq nl" data-a="u" title="밑줄"><u>U</u></button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기">⌫</button>';
+FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button><button class="sq nl" data-a="u" title="밑줄"><u>U</u></button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
 function ctxOf(){
   const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0),a=r.commonAncestorContainer,el=a.nodeType===1?a:a.parentElement;if(!el||!el.closest)return null;
   const tl=el.closest('.tl');if(tl)return {k:'pdf',r:r.cloneRange(),n:+tl.parentElement.dataset.n};
@@ -482,7 +502,7 @@ function ftShow(){
   let x=b.left+b.width/2-w/2,y=b.top-h-8;if(y<4)y=b.bottom+8;
   x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));FT.style.left=x+'px';FT.style.top=y+'px';
 }
-document.addEventListener('selectionchange',()=>{clearTimeout(ftShow.t);ftShow.t=setTimeout(ftShow,180)});
+document.addEventListener('selectionchange',()=>{if(HM)return;clearTimeout(ftShow.t);ftShow.t=setTimeout(ftShow,60)});
 FT.addEventListener('pointerdown',e=>e.preventDefault());
 FT.addEventListener('mousedown',e=>e.preventDefault());
 FT.addEventListener('click',e=>{
@@ -704,6 +724,35 @@ document.addEventListener('pointerdown',e=>{
 document.addEventListener('dblclick',e=>{const g=e.target.closest&&e.target.closest('.rg');if(!g)return;const c=g.closest('.rc');c.style.width='';delete CW[c.dataset.rc];try{localStorage.setItem('bpv-corp-cw',JSON.stringify(CW))}catch(x){}});
 /* Esc: 창 닫기 */
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if((DOC||FV)&&hst){e.preventDefault();history.back()}});
+
+
+/* 형광펜 모드: 색을 고르면 글자를 선택하는 즉시 칠해지고, 지우개 모드는 선택·클릭하는 즉시 지워짐 */
+let HM=null;
+const HMB=$('hm');HMB.innerHTML='<span class="hmt">바로 칠하기</span>'+HLC.map(c=>'<button data-hm="'+c+'" style="background:'+c+'" title="형광펜 모드 — 글자를 고르면 바로 칠해집니다"></button>').join('')+'<button data-hm="x" title="지우개 모드 — 칠한 부분을 누르거나 드래그하면 바로 지워집니다">⌫</button>';
+HMB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.hm;HM=HM===v?null:v;
+  HMB.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.hm===HM));document.body.classList.toggle('hmode',!!HM);hpHide();ftHide();getSelection().removeAllRanges();
+  if(HM)toast(HM==='x'?'지우개 모드: 칠한 부분을 누르거나 드래그하세요':'형광펜 모드: 글자를 드래그하면 바로 칠해집니다')});
+function rangeRects(range){const out=[];PG.forEach((o,i)=>{if(!o.tl||!range.intersectsNode(o.tl))return;const tr=document.createRange();tr.selectNodeContents(o.tl);const r2=range.cloneRange();
+  if(r2.compareBoundaryPoints(Range.START_TO_START,tr)<0)r2.setStart(tr.startContainer,tr.startOffset);if(r2.compareBoundaryPoints(Range.END_TO_END,tr)>0)r2.setEnd(tr.endContainer,tr.endOffset);
+  const rc=rectsOf(r2,o.el.getBoundingClientRect());if(rc.length)out.push([i+1,rc])});return out}
+function hmApply(){const sl=getSelection();if(!HM||!sl||sl.isCollapsed||!sl.rangeCount)return false;const rr=rangeRects(sl.getRangeAt(0));if(!rr.length)return false;
+  const g=Date.now();rr.forEach(a=>{if(HM==='x')delHLrects(a[0],a[1]);else addHL(a[0],a[1],HM,g)});sl.removeAllRanges();ftHide();return true}
+/* ===== 형광펜을 눌러서 지우기 ===== */
+const HP=document.createElement('div');HP.id='hp';HP.innerHTML='<button>🗑 이 형광펜 지우기</button>';document.body.appendChild(HP);
+let hpK=null,hpd=null;
+const hpHide=()=>{HP.classList.remove('on');hpK=null};
+box().addEventListener('pointerdown',e=>{hpd=[e.clientX,e.clientY];hpHide()});
+box().addEventListener('scroll',hpHide);
+box().addEventListener('pointerup',e=>{
+  const mvd=!hpd||Math.hypot(e.clientX-hpd[0],e.clientY-hpd[1])>4,cx=e.clientX,cy=e.clientY,tg=e.target;
+  setTimeout(()=>{const sl=getSelection();if(sl&&!sl.isCollapsed){hmApply();return}if(mvd)return;const pg=tg.closest&&tg.closest('.pg');if(!pg)return;
+    const n=+pg.dataset.n,r=pg.getBoundingClientRect(),x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;
+    const hit=allHL().find(h=>h[1].p===n&&h[1].r.some(q=>x>=q[0]-.003&&x<=q[0]+q[2]+.003&&y>=q[1]-.003&&y<=q[1]+q[3]+.003));if(!hit)return;
+    if(HM==='x'){delGroup(hit[1].g,hit[0]);return}if(HM)return;
+    hpK=hit;HP.classList.add('on');HP.style.left=Math.max(4,Math.min(innerWidth-HP.offsetWidth-4,cx-HP.offsetWidth/2))+'px';HP.style.top=Math.max(4,Math.min(innerHeight-HP.offsetHeight-4,cy+14))+'px'},0)});
+HP.addEventListener('pointerdown',e=>e.stopPropagation());
+HP.addEventListener('click',()=>{if(hpK){delGroup(hpK[1].g,hpK[0]);toast('형광펜을 지웠습니다')}hpHide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hpHide()},true);
 /* ===== 뒤로가기 ===== */
 let hst=false,skip=0;
 function hpush(){if(!hst){history.pushState({corp:1},'');hst=true}}
