@@ -1485,7 +1485,7 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261209g" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261209h" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||isFr(cv));
@@ -2354,6 +2354,7 @@ window.addEventListener('keydown',e=>{
   }
 });
 window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const ovs=document.querySelectorAll('.ov');if(ovs.length){ovs[ovs.length-1].remove();return}}
   if(e.key!=='Escape'||document.querySelector('.ov'))return;
   if(selectedRows.size>0){selectedRows.clear();render();return;}
   if(selStage){clearStage();}
@@ -2409,5 +2410,6 @@ else window.addEventListener('fb-ready',initCloudSync,{once:true});
   document.addEventListener('keydown',e=>{if(e.key!=='Backspace')return;const t=e.target,g=t&&t.tagName;if(g==='INPUT'||g==='TEXTAREA'||g==='SELECT'||(t&&t.isContentEditable))return;e.preventDefault();if(hn>0)history.back()});
 })();
 </script>
+<script src="colresize.js?v=1"></script>
 </body>
 </html>
