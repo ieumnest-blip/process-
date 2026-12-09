@@ -100,6 +100,7 @@ button{font:inherit;color:inherit}
 #ft.pdfm .nl{display:none}
 #tst{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#22336b;color:#fff;border-radius:999px;padding:7px 16px;font-size:13px;z-index:200001;display:none;max-width:90vw;text-align:center}
 .ann{border-radius:2px}
+#au{text-align:right;margin:0 0 6px}.vault .vup{margin-left:6px}.vault .held b{color:#22336b}
 #msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#22336b;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;display:none;z-index:5}
 @media(max-width:800px){
  .seg{display:flex}
@@ -213,7 +214,7 @@ if(window.__CR)crStart();else window.addEventListener('cr-ready',crStart);
 let MAN=[];
 async function home(){
   try{MAN=await (await fetch('corp/manifest.json?v='+Date.now())).json()}catch(e){$('home').innerHTML='<div class="empty">목록을 불러오지 못했습니다</div>';return}
-  let h='<div class="note">📁 한국에너지공단 재생에너지센터 <b>참여기업</b> 자료를 공고 회차별로 정리했습니다. 이 사이트는 공개 주소라서 <b>공고·양식·Q&amp;A 같은 공개 문서만</b> 올렸고, 신청서류·증빙(자격증, 4대보험, 보험증권, 실적자료 등)은 폴더·건수만 보여 줍니다(원본은 올리지 않음). PDF 공고는 <b>열기</b>를 누르면 왼쪽에 공고, 오른쪽에 체크리스트가 나옵니다.</div>';
+  let h='<div class="note">📁 한국에너지공단 재생에너지센터 <b>참여기업</b> 자료를 공고 회차별로 정리했습니다. 이 사이트는 공개 주소라서 <b>공고·양식·Q&amp;A 같은 공개 문서만</b> 올렸습니다. 신청서류·증빙(자격증, 4대보험, 보험증권, 실적자료 등)은 <b>🔒 서류함</b>(소유자 Google 로그인 후에만 열림)에 따로 보관합니다. PDF 공고는 <b>열기</b>를 누르면 왼쪽에 공고, 오른쪽에 체크리스트가 나옵니다.</div>';
   h+='<div class="hero"><div><b>2027년 재생에너지 보급사업 참여기업 모집 사전공고(안)</b><small>2026.12.09 공고 · 체크리스트 '+Object.values(CK)[0].secs.reduce((a,s)=>a+s.items.length,0)+'개 항목 · 항목을 누르면 해당 쪽으로 이동</small></div><button class="go" data-open="r2027pre|0">체크리스트로 열기 ▶</button></div><div class="rounds">';
   MAN.forEach((r,ri)=>{
     h+='<div class="rc'+(r.id==='r2027pre'?' star':'')+'"><div class="rh"><h2>'+(r.id==='r2027pre'?'★ ':'')+esc(r.title)+'</h2><small>'+esc(r.sub)+'</small></div><ul class="fl">';
@@ -223,19 +224,19 @@ async function home(){
     });
     if(!r.pub.length)h+='<li><span class="fn" style="color:#8a97b3">공개 문서 없음</span></li>';
     h+='</ul>';
-    const hn=r.held.reduce((a,x)=>a+x.n,0);
-    if(hn)h+='<details class="held"><summary>🔒 신청서류·증빙 '+hn+'건 (비공개 보관)</summary><ul>'+r.held.map(x=>'<li>'+esc(x.g)+' <span class="sub">'+x.n+'건</span></li>').join('')+'</ul></details>';
+    h+='<div class="vault" data-v="'+r.id+'"></div>';
     h+='</div>';
   });
-  $('home').innerHTML=h+'</div>';
+  $('home').innerHTML='<div id="au"></div>'+h+'</div>';
+  drawAu();renderVaults();
 }
 /* ===== PDF 뷰어 ===== */
 pdfjsLib.GlobalWorkerOptions.workerSrc='corp/lib/pdf.worker.min.js';
 let pdf=null,PG=[],ZM=1,io=null,curP=1,tok=0;
 const box=()=>$('pdfs');
-async function openDoc(rid,fi){
-  const r=MAN.find(x=>x.id===rid),f=r&&r.pub[fi];if(!f)return;
-  DOC={id:rid+'-'+f.path.split('/').pop().replace(/\.[^.]+$/,''),title:f.name.replace(/\.[^.]+$/,''),path:f.path};
+async function openDoc(rid,fi,direct){
+  if(direct)DOC=direct;else{const r=MAN.find(x=>x.id===rid),f=r&&r.pub[fi];if(!f)return;
+  DOC={id:rid+'-'+f.path.split('/').pop().replace(/\.[^.]+$/,''),title:f.name.replace(/\.[^.]+$/,''),path:f.path};}
   $('vtt').textContent=DOC.title;$('vw').classList.add('on');setPane('pdf');setCkW(CKW);
   try{parent.postMessage({gviewer:true},'*')}catch(e){}
   hpush();drawCk();
@@ -477,6 +478,58 @@ SP.addEventListener('pointermove',e=>{if(!sdrag)return;setCkW($('body').getBound
 function sEnd(){if(!sdrag)return;sdrag=false;$('vw').classList.remove('drag');try{localStorage.setItem('bpv-corp-w',String(Math.round(CKW)))}catch(e){}if(DOC&&pdf)layout(curP)}
 SP.addEventListener('pointerup',sEnd);SP.addEventListener('pointercancel',sEnd);
 SP.addEventListener('dblclick',()=>{setCkW(430);try{localStorage.removeItem('bpv-corp-w')}catch(e){}if(DOC&&pdf)layout(curP)});
+/* ===== 🔒 서류함 (Firebase Storage, 소유자 로그인) ===== */
+const OWNER='ieumnest@gmail.com';let PU=null,VL={},VB={};
+function drawAu(){const e=$('au');if(!e)return;e.innerHTML=PU?'<button class="ob dl" data-au="out">🔓 '+esc(PU)+' · 로그아웃</button>':'<button class="ob" data-au="in">🔒 서류함 로그인</button>'}
+function vhash(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return (h>>>0).toString(36)}
+async function loadVault(rid){
+  if(!PU||!window.__CS)return;VB[rid]='loading';renderVault(rid);
+  try{VL[rid]=await window.__CS.list(rid);VB[rid]=''}catch(e){VB[rid]='err:'+(e&&e.code||e&&e.message||'오류')}
+  renderVault(rid);
+}
+function renderVault(rid){
+  const el=document.querySelector('.vault[data-v="'+rid+'"]');if(!el)return;const r=MAN.find(x=>x.id===rid);
+  const hn=r.held.reduce((a,x)=>a+x.n,0);
+  if(!PU){el.innerHTML=hn?'<details class="held"><summary>🔒 서류함 · 원본 '+hn+'건 (로그인 후 열림)</summary><ul>'+r.held.map(x=>'<li>'+esc(x.g)+' <span class="sub">'+x.n+'건</span></li>').join('')+'</ul></details>':'';return}
+  const L=VL[rid]||[],st=VB[rid]||'';
+  let h='<div class="held"><b>🔓 서류함</b> '+(st==='loading'?'<span class="sub">불러오는 중…</span>':st.startsWith('err:')?'<span class="sub" style="color:#d6453a">연결 실패 ('+esc(st.slice(4))+') — Storage 설정 확인</span>':'<span class="sub">'+L.length+'개</span>')
+   +' <span class="vup"><label class="ob dl">파일 올리기<input type="file" multiple hidden data-up="'+rid+'"></label> <label class="ob dl">폴더 올리기<input type="file" webkitdirectory multiple hidden data-up="'+rid+'" data-dir="1"></label></span>';
+  if(VB[rid+'#u'])h+='<div class="sub">'+esc(VB[rid+'#u'])+'</div>';
+  h+='<ul class="fl">'+L.map((f,i)=>'<li><span class="ext '+f.ext+'">'+esc(f.ext)+'</span><span class="fn" title="'+esc(f.name)+'">'+esc(f.name)+'</span><span class="fs">'+sz(f.size)+'</span>'+(f.ext==='pdf'?'<button class="ob" data-vo="'+rid+'|'+i+'">열기</button>':'')+'<button class="ob dl" data-vd="'+rid+'|'+i+'">받기</button><button class="xd" data-vx="'+rid+'|'+i+'" title="삭제">✕</button></li>').join('')+'</ul>';
+  if(hn&&!L.length)h+='<div class="sub">참고: 원래 zip에는 '+hn+'건이 있습니다 — 위 버튼으로 올려 주세요.</div>';
+  el.innerHTML=h+'</div>';
+}
+function renderVaults(){MAN.forEach(r=>{renderVault(r.id);if(PU&&VL[r.id]===undefined)loadVault(r.id)})}
+function authInit(){if(!window.__CS||authInit.on)return;authInit.on=true;window.__CS.onAuth(u=>{const ok=u&&u.email&&u.email.toLowerCase()===OWNER&&u.emailVerified!==false;
+  if(u&&!ok){window.__CS.logout();PU=null;toast('이 계정은 서류함을 열 수 없습니다');drawAu();renderVaults();return}
+  PU=ok?u.email:null;if(!PU){VL={}}drawAu();renderVaults()})}
+if(window.__CS)authInit();else window.addEventListener('cs-ready',authInit);
+async function vOpen(rid,i,dl){
+  const f=(VL[rid]||[])[i];if(!f)return;toast('불러오는 중…');
+  try{const blob=await window.__CS.get(rid,f.name);
+    if(dl||f.ext!=='pdf'){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove();toast('')}
+    else{const url=URL.createObjectURL(blob);openDoc(rid,0,{id:'v-'+rid+'-'+vhash(f.name),title:f.name.replace(/\.[^.]+$/,''),path:url})}}
+  catch(e){toast('열지 못했습니다 ('+(e&&e.code||e&&e.message)+')')}
+}
+async function vUp(rid,files,dir){
+  const list=[...files];if(!list.length)return;let ok=0;
+  for(const f of list){
+    const rel=dir&&f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join(' ▸ ')||f.name:f.name;
+    if(/(^|\/)(Desktop\.ini|~\$)/i.test(rel)||/^~\$/.test(f.name))continue;
+    VB[rid+'#u']='올리는 중 '+(ok+1)+' / '+list.length+' · '+rel;renderVault(rid);
+    try{await window.__CS.put(rid,rel,f);ok++}catch(e){VB[rid+'#u']='실패: '+(e&&e.code||e&&e.message)+' ('+rel+')';renderVault(rid);return}
+  }
+  VB[rid+'#u']='올리기 완료 '+ok+'개';await loadVault(rid);setTimeout(()=>{VB[rid+'#u']='';renderVault(rid)},3000);
+}
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-au],[data-vo],[data-vd],[data-vx]');if(!t)return;
+  if(t.dataset.au==='in'){if(!window.__CS){toast('로그인 모듈을 불러오지 못했습니다');return}try{await window.__CS.login()}catch(x){toast('로그인 실패: '+(x&&x.code||x))}return}
+  if(t.dataset.au==='out'){window.__CS.logout();return}
+  if(t.dataset.vo){const[r,i]=t.dataset.vo.split('|');vOpen(r,+i,false);return}
+  if(t.dataset.vd){const[r,i]=t.dataset.vd.split('|');vOpen(r,+i,true);return}
+  if(t.dataset.vx){const[r,i]=t.dataset.vx.split('|'),f=(VL[r]||[])[+i];if(f&&confirm('서류함에서 완전히 삭제할까요?\n'+f.name)){try{await window.__CS.del(r,f.name);loadVault(r)}catch(x){toast('삭제 실패: '+(x&&x.code||x))}}return}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.up){vUp(t.dataset.up,t.files,!!t.dataset.dir);t.value=''}});
 /* ===== 뒤로가기 ===== */
 let hst=false,skip=0;
 function hpush(){if(!hst){history.pushState({corp:1},'');hst=true}}
@@ -489,9 +542,16 @@ window.__corp={openDoc,go,get doc(){return DOC}};
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
+import {getStorage,ref,listAll,getMetadata,uploadBytes,getBlob,deleteObject} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
 const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","corpCheck");
 window.__CR={watch(cb){return onSnapshot(REF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},set(k,v){return setDoc(REF,{m:{[k]:v}},{merge:true})}};
 window.dispatchEvent(new Event("cr-ready"));
+const auth=getAuth(app),stg=getStorage(app),RT=n=>ref(stg,"corp-private/"+n);
+window.__CS={onAuth(cb){onAuthStateChanged(auth,cb)},login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return signInWithPopup(auth,p)},logout(){return signOut(auth)},
+ async list(rid){const r=await listAll(RT(rid));return (await Promise.all(r.items.map(async i=>{const m=await getMetadata(i);return {name:i.name,size:m.size,ext:(i.name.split(".").pop()||"").toLowerCase()}}))).sort((a,b)=>a.name.localeCompare(b.name,"ko"))},
+ put(rid,name,file){return uploadBytes(ref(stg,"corp-private/"+rid+"/"+name),file)},get(rid,name){return getBlob(ref(stg,"corp-private/"+rid+"/"+name))},del(rid,name){return deleteObject(ref(stg,"corp-private/"+rid+"/"+name))}};
+window.dispatchEvent(new Event("cs-ready"));
 </script>
 </body></html>
