@@ -263,10 +263,13 @@ const CK={
 /* ===== 상태 ===== */
 const SK='bpv-corp';let S={};try{S=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
-const push=(k,v)=>{if(window.__CR)window.__CR.set(k,v).catch(()=>{})};
+/* Firestore는 배열 안의 배열을 저장하지 못해서, 형광펜 좌표는 {x,y,w,h} 객체로 바꿔 보내고 받을 때 되돌린다 */
+const enc=v=>{if(v&&Array.isArray(v.r)&&v.r.length&&Array.isArray(v.r[0])){const o=Object.assign({},v);o.r=v.r.map(q=>({x:q[0],y:q[1],w:q[2],h:q[3]}));o._q=1;return o}return v};
+const dec=o=>{if(o&&o._q&&Array.isArray(o.r)){const n=Object.assign({},o);n.r=o.r.map(q=>[q.x,q.y,q.w,q.h]);delete n._q;return n}return o};
+const push=(k,v)=>{try{if(window.__CR){const x=window.__CR.set(k,enc(v));if(x&&x.catch)x.catch(()=>{})}}catch(e){}};
 let DOC=null,FLT='all',OPEN={};
 function setS(k,v){v.u=Date.now();S[k]=v;save();push(k,v)}
-function mergeIn(m){let ch=false;Object.keys(m||{}).forEach(k=>{const o=m[k];if(!o||typeof o!=='object')return;if(!S[k]||(o.u||0)>(S[k].u||0)){S[k]=o;ch=true}});if(ch){save();if(DOC){drawCk();drawHL()}}}
+function mergeIn(m){let ch=false;Object.keys(m||{}).forEach(k=>{const o=dec(m[k]);if(!o||typeof o!=='object')return;if(!S[k]||(o.u||0)>(S[k].u||0)){S[k]=o;ch=true}});if(ch){save();if(DOC){drawCk();drawHL()}}}
 function crStart(){if(!window.__CR||crStart.on)return;crStart.on=true;window.__CR.watch(mergeIn);Object.keys(S).forEach(k=>push(k,S[k]))}
 if(window.__CR)crStart();else window.addEventListener('cr-ready',crStart);
 /* ===== 목록 화면 ===== */
