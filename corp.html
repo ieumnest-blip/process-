@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참여기업</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#f3f7ff;color:#1c2a4a;font-family:'Noto Sans KR','Malgun Gothic',system-ui,sans-serif}
+body{padding:8px 10px 40px}
+button{font:inherit;color:inherit}
+.note{font-size:13px;color:#52617f;background:#fff;border:1px solid #dfe6f3;border-radius:10px;padding:8px 12px;margin:2px 0 10px;line-height:1.5}
+.hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(135deg,#22336b,#3b6fd8);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.hero b{font-size:18px}.hero small{display:block;opacity:.85;font-size:13px;margin-top:2px}
+.hero .go{margin-left:auto;border:0;background:#f2c200;color:#3d2f00;font-weight:800;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:15px}
+.rounds{column-width:360px;column-gap:10px}
+.rc{break-inside:avoid;margin-bottom:10px;background:#fff;border:1px solid #dfe6f3;border-radius:14px;padding:12px 12px 10px;box-shadow:0 1px 3px rgba(30,50,100,.06)}
+.rc.star{border-color:#f2c200;box-shadow:0 0 0 2px #fff3b8}
+.rh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rh h2{margin:0;font-size:16.5px;color:#22336b}.rh small{color:#7a88a8;font-size:12.5px}
+.fl{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.fl li{display:flex;align-items:center;gap:8px;border:1px solid #e6ebf5;border-radius:9px;padding:6px 8px;background:#fbfcff;min-width:0}
+.ext{flex:none;font-size:10.5px;font-weight:800;border-radius:6px;padding:2px 6px;background:#e6efff;color:#2a5fc0;text-transform:uppercase}
+.ext.pdf{background:#fde9e7;color:#c23a2f}.ext.hwp{background:#e3f3ff;color:#1769a8}.ext.xlsx{background:#e2f4e8;color:#1f8a52}.ext.png{background:#f1e9fb;color:#7a45b8}.ext.pptx{background:#fff1dc;color:#b86a00}
+.fn{flex:1;min-width:0;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs{flex:none;font-size:11.5px;color:#8a97b3}
+.ob{flex:none;border:0;border-radius:999px;background:#22336b;color:#fff;font-weight:700;font-size:12.5px;padding:4px 11px;cursor:pointer;text-decoration:none}
+.ob.dl{background:#e6ebf5;color:#34446b}
+.held{margin-top:8px;font-size:12.5px;color:#6b7893}
+.held summary{cursor:pointer;font-weight:700}
+.held ul{margin:5px 0 0;padding-left:18px}.held li{margin:2px 0}
+.sub{font-size:11.5px;color:#8a97b3}
+/* viewer */
+#vw{position:fixed;inset:0;background:#eef2fa;z-index:50;display:none;flex-direction:column}
+#vw.on{display:flex}
+#vt{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-bottom:1px solid #dfe6f3;flex-wrap:wrap}
+#vt .bk{border:1.5px solid #c9d6ee;background:#fff;border-radius:999px;padding:5px 12px;font-weight:700;cursor:pointer;color:#22336b}
+#vt h3{margin:0;font-size:15px;color:#22336b;flex:1;min-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zb{border:1.5px solid #c9d6ee;background:#fff;border-radius:8px;width:32px;height:30px;font-weight:800;cursor:pointer;color:#22336b}
+#pgi{font-size:13px;color:#52617f;min-width:60px;text-align:center}
+.seg{display:none;gap:0}
+.seg button{border:1.5px solid #c9d6ee;background:#fff;padding:5px 12px;font-weight:700;color:#5c6b86;cursor:pointer}
+.seg button:first-child{border-radius:999px 0 0 999px}.seg button:last-child{border-radius:0 999px 999px 0;border-left:0}
+.seg button.on{background:#22336b;color:#fff;border-color:#22336b}
+#body{flex:1;display:flex;min-height:0}
+#pdfs{flex:1.35;min-width:0;overflow:auto;background:#cfd6e6;padding:8px;position:relative}
+.pg{background:#fff;margin:0 auto 10px;box-shadow:0 2px 8px rgba(20,30,60,.25);position:relative}
+.pg canvas{display:block;width:100%;height:100%}
+.pg .pn{position:absolute;right:6px;bottom:4px;font-size:11px;color:#8a97b3;background:rgba(255,255,255,.85);border-radius:6px;padding:0 5px}
+.pg.flash{outline:4px solid #f2c200;transition:outline-color .3s}
+#ck{width:430px;max-width:46%;background:#fff;border-left:1px solid #dfe6f3;display:flex;flex-direction:column;min-width:0}
+#ckh{padding:10px 12px 8px;border-bottom:1px solid #e6ebf5}
+#ckh h4{margin:0 0 6px;font-size:15px;color:#22336b;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar{height:8px;background:#e6ebf5;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#3aa86b;width:0;transition:width .25s}
+.flt{display:flex;gap:5px;margin-top:7px;flex-wrap:wrap}
+.flt button{border:1.5px solid #c9d6ee;background:#fff;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;color:#5c6b86;cursor:pointer}
+.flt button.on{background:#22336b;color:#fff;border-color:#22336b}
+#ckl{flex:1;overflow:auto;padding:6px 10px 30px}
+.sc{margin:10px 0 4px;font-size:13.5px;font-weight:800;color:#22336b;display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.sc small{font-weight:600;color:#7a88a8}
+.sc .ar{font-size:11px;color:#7a88a8;width:10px}
+.it{border:1px solid #e6ebf5;border-radius:10px;padding:7px 8px;margin:5px 0;background:#fbfcff}
+.it.done{background:#f1faf4;border-color:#cfe9d8}
+.it.here{box-shadow:0 0 0 2px #f2c200;background:#fffbe6}
+.ih{display:flex;align-items:flex-start;gap:8px}
+.cb{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #b9c5e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;line-height:1;padding:0;margin-top:1px}
+.it.done .cb{background:#3aa86b;border-color:#3aa86b}
+.tt{flex:1;min-width:0;cursor:pointer}
+.tt b{font-size:14px;line-height:1.35}
+.it.done .tt b{color:#5b7a66;text-decoration:line-through;text-decoration-color:#9fc5ad}
+.chip{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 7px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.c-req{background:#fdeaea;color:#d6453a}.c-pt{background:#e6efff;color:#2a5fc0}.c-adj{background:#fff1dc;color:#b86a00}.c-sys{background:#eceff5;color:#6b7893}.c-doc{background:#e2f4e8;color:#1f8a52}
+.dd{font-size:12.5px;color:#52617f;line-height:1.5;margin:4px 0 0 30px;white-space:pre-line}
+.pl{display:flex;gap:4px;flex-wrap:wrap;margin:5px 0 0 30px}
+.pl button{border:1px solid #c9d6ee;background:#fff;color:#2a5fc0;border-radius:999px;font-size:11.5px;font-weight:700;padding:1px 9px;cursor:pointer}
+.pl button:hover{background:#e6efff}
+.mm{border:0;background:none;cursor:pointer;font-size:14px;opacity:.55;padding:0 2px}.mm.has{opacity:1}
+.mt{width:calc(100% - 30px);margin:5px 0 0 30px;border:1px solid #c9d6ee;border-radius:8px;padding:6px 8px;font:inherit;font-size:13px;min-height:54px;resize:vertical}
+.xd{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px}.xd:hover{color:#d6453a}
+.addb{margin:10px 0 0;border:1.5px dashed #b9c5e0;border-radius:10px;padding:8px;background:#fff}
+.addb input{width:100%;border:1px solid #c9d6ee;border-radius:8px;padding:6px 8px;font:inherit;font-size:13.5px}
+.addb .r{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12.5px;color:#52617f}
+.addb .r input{width:64px}
+.addb .r button{margin-left:auto;border:0;background:#22336b;color:#fff;border-radius:999px;padding:5px 14px;font-weight:700;cursor:pointer}
+.empty{padding:30px 10px;text-align:center;color:#7a88a8;font-size:14px}
+#msg{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#22336b;color:#fff;border-radius:999px;padding:5px 14px;font-size:13px;display:none;z-index:5}
+@media(max-width:800px){
+ .seg{display:flex}
+ #body{position:relative}
+ #pdfs,#ck{position:absolute;inset:0;max-width:none;width:auto;border:0}
+ #vw[data-pane=pdf] #ck{display:none}#vw[data-pane=ck] #pdfs{display:none}
+ #vt h3{display:none}
+}
+</style></head><body>
+<div id="home"></div>
+<div id="vw" data-pane="pdf">
+ <div id="vt"><button class="bk" id="vb">← 목록</button><h3 id="vtt"></h3>
+  <div class="seg"><button data-p="pdf" class="on">공고</button><button data-p="ck">체크리스트</button></div>
+  <button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
+ <div id="body"><div id="pdfs"><div id="msg"></div></div>
+  <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
+   <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button></div></div>
+  <div id="ckl"></div></div></div>
+</div>
+<script src="corp/lib/pdf.min.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sz=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+/* ===== 2027년 사전공고(안) 체크리스트 (쪽 번호 = PDF 쪽) ===== */
+const CK={
+'r2027pre-f001':{
+ secs:[
+ {t:'① 신청 전 필수서류 (1차 평가 · 미충족 시 탈락)',items:[
+  {id:'lic',t:'전기공사업 등록증(면허) 1부',c:['필수'],d:'「전기공사업법」 제4조에 따른 전기공사업 등록 기업. 모집공고일 기준 미취득이면 평가 제외.\n’27 사업기간 내내 유지해야 하며, 면허를 상실하거나 양도하면 자동 협약해지.',pp:[['면허 기준',2],['제출서류',6]]},
+  {id:'pledge',t:'참여기업 신청 확약서 1부',c:['필수'],d:'붙임1 양식. 작성일은 모집공고일 ~ 모집마감일 사이.\n대표자 서명 또는 법인인감(직인) 날인. 미제출 시 평가 제외.',pp:[['제출서류',6],['양식',18],['날인',3]]},
+  {id:'ins',t:'생산물배상책임보험 가입 증권(청약서) 1부',c:['필수'],d:'보험기간이 ’27 사업기간을 포함해야 하고 매년 가입.\n증권 필수 기재 ①~⑥ 모두: 상품명(생산물배상책임보험·손해사고기준) / 목적물(신청 사업 및 재생에너지설비 포함) / 완성작업위험 / 대위권 포기 특약 / 보상한도 대인대물 일괄 1억원 / 보험기간 1년.\n기존 보험이 ’27 사업기간 전체를 못 덮으면 기존 증권 제출 인정 → ’27 상반기(잠정) 갱신 증권 재제출, 미제출 시 선정 취소.\n보험 계약 진행 중이면 청약서(직인 날인) 제출 가능, 선정 후 증권 별도 제출 필수.',pp:[['제출서류',6]]},
+  {id:'acc',t:'사업장 산업재해율 조회결과 1부',c:['필수'],d:'산업안전포털 → 사업신청조회 → 문서발급조회 → 사업장 산업재해율 조회결과 발급. 모집공고일 이후 발급본.\n최근 3년 이내 중대재해 발생 공표 기업은 1차 평가 부적합.',pp:[['제출서류',6],['중대재해',7],['1차 평가',2]]},
+  {id:'priv',t:'개인정보 수집·이용 동의, 청렴서약서',c:['시스템'],d:'시스템 입력으로 대체 — 별도 제출 불필요.',pp:[['제출서류',6]]},
+  {id:'late',t:'1차 평가 서류는 기한 내 미제출 시 평가대상 제외',d:'당해연도 참여기업 선정 불가.',pp:[['유의사항',4]]}
+ ]},
+ {t:'② 접수 · 유의사항',items:[
+  {id:'where',t:'접수처',d:'한국에너지공단 홈페이지 → 전자민원 → 재생에너지 → ③참여기업/AS전담업체 신청(주택·건물·가정형(베란다)지원).',pp:[['접수처',3]]},
+  {id:'when',t:'접수기간 날짜 확정 확인',d:'사전공고(안)에는 날짜가 ’26.00.00으로 비어 있음. 매일 09:00 ~ 18:00. 본공고에서 날짜·마감일 확인.',pp:[['접수기간',3]]},
+  {id:'pre',t:'사전 점수확인 → 70점 이상이면 신청 가능',d:'공단 홈페이지에서 점수 확인 후 신청.',pp:[['사전 점수확인',3],['합산 70점',1]]},
+  {id:'nomod',t:'신청서 등록·제출 후 수정·추가 제출 불가',d:'공단의 별도 요청이 없는 한 추가 자료 제출·서류 교체 불가. 평가기간 중에도 동일. 입력·기록 오류의 불이익은 해당 기업 책임.',pp:[['유의사항',3]]},
+  {id:'name',t:'신청업체명 = 사업자등록증 업체명, 신청서는 사업자등록번호로 작성',d:'불일치 시 선정배제(책임은 업체).',pp:[['인력 안내사항 13',10]]},
+  {id:'keep',t:'선정 후 협약체결일까지 기술인력 등 자격사항 변경 금지',pp:[['유의사항',3]]},
+  {id:'fake',t:'허위·부정 서류는 평가 제외 + 참여제한·민형사 책임',pp:[['유의사항',3],['제한 기준',22]]},
+  {id:'five',t:'최근 5년 부정행위(허위증빙 등) 이력은 3차 적격심사에서 종합 심사',pp:[['유의사항',4]]},
+  {id:'quit',t:'’26 사업 포기 실적은 차년도 평가에 반영 · 안전교육 이수여부도 반영 예정',pp:[['유의사항',4]]},
+  {id:'edu',t:'선정 후 시공기준 교육 이수 필수 · 현장점검·자료요구 가능',pp:[['유의사항',4]]},
+  {id:'acd',t:'안전사고 귀책 시 잔여 사업기간 사업수행 제한 가능',pp:[['유의사항',4]]}
+ ]},
+ {t:'③ 2차 평가 — 15개 항목, 합산 70점 이상',items:[
+  {id:'t1',t:'① 기술인력 보유',pt:'29점',d:'보유현황 12 + 근무경력 12 + 신규 고용인력·신재생자격증 5.\n해당 에너지원 (산업)기사 2명 이상을 못 채우면 신청 불가. 모집공고일 현재 90일 이상 계속 근무한 인력만 인정(고용보험 자격취득일 기준).\n근무경력은 해당 신청기업에서 근무한 기간만 인정, 면허취득일부터 산정. 상시 근무, 변경 시 변경 후 90일 이내 센터 신고.',pp:[['점수 총괄',2],['자격 기준',8],['보유현황·경력 표',9],['안내사항 1~14',10]]},
+  {id:'t1a',t:'  └ 보유현황 점수 (태양광)',pt:'12점',d:'산업기사(중급기술자)↑ 7인↑ 12 / 6인 10 / 5인 8 / 4인 6 / 3인 5 / 2인 4 / 1인↓ 0\n기능사(초급기술자)↑ 7인↑ 7 / 6인 6 / 5인 5 / 4인 4 / 3인 3 / 2인 2 / 1인↓ 0',pp:[['표',9]]},
+  {id:'t1b',t:'  └ 근무경력 점수 (태양광, 개월 합)',pt:'12점',d:'산업기사↑: 800개월↑ 12 / 600~800 10 / 400~600 8 / 200~400 6 / 200 미만 4\n기능사: 700개월↑ 5 / 500~700 4 / 200~500 3 / 200 미만 2\n(1인당 30일 미만 잔여일수는 합산 안 함)',pp:[['표',9],['계산 예시',10]]},
+  {id:'t1c',t:'  └ 신규 고용인력·신재생자격증',pt:'5점',d:'신규고용 1인당 1점(만 34세 이하 청년 2점), 기술인력과 중복 불가. ’26.1.1 이후 모집공고일 전일까지 채용한 인력, 관련 자격증 보유.\n신재생에너지발전설비기사·기능사 자격 보유 태양광기업: 1인당 1점(최대 2점).',pp:[['표·주',9],['중복 불가',10]]},
+  {id:'t1d',t:'  └ 기술인력 증빙 서류 (인원별)',c:['서류'],d:'국가기술자격증(또는 경력수첩·경력카드) 사본 1부 + 고용일자 확인 증빙 1부.\n「4대 사회보험 가입자 가입내역 확인서」에서 고용보험 자격취득일이 안 보이면 「고용보험 자격이력내역서」 추가. 단순 조회 화면 출력물 불인정.\n경력수첩은 등급(중급·초급)이 보여야 함. 만 60세 이상은 연금보험 불필요.',pp:[['제출서류',7],['증빙 8번',10]]},
+  {id:'t2',t:'② 시공실적',pt:'30점',d:'설치용량 20 + 설치개소 10. 실적인정기간 2024.1.1 ~ 2026.11.30 (준공일 기준). ’27 신청 시 제출한 면허로 시공한 실적만 인정.\n사업발전차액지원·공공기관 자체·민간자체사업 인정(물품납품 불인정). 공동도급은 비율만큼, 하도급은 불인정.',pp:[['점수 총괄',2],['배점표',11],['안내사항',11]]},
+  {id:'t2a',t:'  └ 설치용량 점수 (태양광, kW)',pt:'20점',d:'3,000↑ 20 / 2,000~3,000 18 / 1,000~2,000 16 / 500~1,000 14 / 500 미만 12',pp:[['표',11]]},
+  {id:'t2b',t:'  └ 설치개소 점수 (태양광)',pt:'10점',d:'300↑ 10 / 100~300 8 / 50~100 6 / 50 미만 4',pp:[['표',11]]},
+  {id:'t2c',t:'  └ 시공실적 증빙',c:['서류'],d:'시공실적증명서(건당) — 발주자 또는 신재생에너지협회 발급분만 인정. 모집공고일 ~ 마감일까지 발행한 서류만 인정.\n발주자 발급 시: 확인서에 사업분야·시공용량·시공개소·시공금액·도급종류·발주처 확인 담당자 전화번호 표기 + 계약서 사본·세금계산서·거래명세표·현장사진 중 2종 이상 추가(협회 발급은 면제). 불분명하면 불인정(센터 현장확인).\n공단 보급지원사업(주택·건물·지역·융복합·설치의무화) 실적은 센터 발급 설치확인서 제출 가능(개소가 많으면 엑셀 리스트 첨부).',pp:[['제출서류',7],['안내사항 4·5',11],['증빙 8번',12]]},
+  {id:'t2d',t:'  └ 3kW/개소 미만 태양광 환산',d:'3kW당 1개소로 인정, 설치용량은 30%만 인정.\n예) 0.3kW 12개소 → 1개소(0.3×12/3), 1kW(0.3×12×0.3).',pp:[['안내사항 8',12]]},
+  {id:'t3',t:'③ 기업신용도',pt:'20점',d:'AAA~A- 20 / BBB+~BBB- 17 / BB+~BB- 15 / B+~B- 10 / CCC+ 이하·미제출 0.\n「공공기관제출용 신용평가등급확인서」만 인정, 유효기간 만료일이 신청서 접수마감일 이후여야 함.\n발급 가능: NICE평가정보, 서울평가정보(SCI), 나이스디앤비, 한국평가데이터, 이크레더블, 코리아크레딧뷰로.',pp:[['표·안내',12],['제출서류',7]]},
+  {id:'t4',t:'④ 중소기업 육성 노력',pt:'9점',d:'중소기업 5 / 중견기업 3 / 기술혁신중소기업·녹색전문기업·벤처기업·ISO(9001·14001·45001) 중 1 → 4. 해당 에너지원 인증 품목 확인.\n확인서 미제출 시 가점 없음, 서류제출 기간(모집마감일) 전 유효기간 만료 시 0점.\n서류: 중소·중견기업 확인증, ISO 등 기술인증 증빙 각 1부.',pp:[['기준',13],['제출서류',7]]},
+  {id:'t5',t:'⑤ 제조기업 여부',pt:'3점',d:'공고일 기준 재생에너지설비 제조기업(모듈·인버터·접속함 등, 「신재생에너지법」 제13조 인증). 중소기업 외 2점 / 중소기업(확인서 제출) 3점. 수입·판매 기업 제외.\n서류: KS인증서, 공장등록증명서.',pp:[['기준',13],['제출서류',7]]},
+  {id:'t6',t:'⑥ 재생에너지 산업기여도',pt:'3점',d:'수상실적 + 전시회 참가 합산 최대 3점 (에너지원별 적용, 기간 ’24.1.1 ~ ’26.11.30).\n수상: 2회↑ 2점 / 1회 1점 (지자체·공공기관장·법률상 협회 이상 주관, 한국에너지공단 이사장 표창 포함).\n전시회: 공단 주최·주관 2회↑ 3점 / 1회 2점, 일반 전시회 1회↑ 1점. 단순 관람 제외.\n대한민국 에너지대전은 참가 확인서 또는 별첨 참가기업 엑셀에서 자사 필터 후 제출.',pp:[['기준',13],['제출서류',7],['확인서 양식',21]]},
+  {id:'t7',t:'⑦ 하자보증기간',pt:'5점',d:'4년 3점 / 5년 5점 (’27 사업 수행 시 보증할 기간을 미리 정하는 것).\n하자보증기간 발급 확인서(양식)를 작성해 법인인감(혹은 직인) 날인 후 제출.',pp:[['기준',14],['제출서류',7]]},
+  {id:'t8',t:'⑧ A/S 전담기업',pt:'1점',d:'’26년 센터 지정 A/S전담기관. 전담기관 약정 미이행·배정 거부 3회 이상이면 가점 제외. 자체 시공 설비 A/S 실적은 불인정.\n서류: 2026년 A/S전담업체 지정서 1부.',pp:[['기준',14],['제출서류',7]]}
+ ]},
+ {t:'④ 가감점 — 선정배제 ~ +12점',items:[
+  {id:'t9',t:'⑨ 사업기간 준수율',pt:'-16 ~ +3',c:['가감'],d:'준수율 = 설치완료기간 내 설치완료 사업 수 ÷ 전체 승인사업 수 × 100%.\n100% +3 / 90%↑ 0 / 80%↑ -6 / 70%↑ -8 / 60%↑ -10 / 60% 미만 -16.\n’26 주택·건물지원(시범사업 포함) 사업승인 기준. 공고일까지 설치확인 신청을 제출한 사업만 설치완료로 인정, 완료기한이 공고일 이후인 사업은 제외. 전체 승인사업 10건 미만이면 가점(3점) 제외, 신규업체는 90%↑ 100% 미만이면 가점 0.',pp:[['기준',14],['총괄',2]]},
+  {id:'t10',t:'⑩ A/S 수행실적',pt:'-9 ~ +3',c:['가감'],d:'• ’26 A/S 미이행 감점(20일 이내 미처리 건): 1~5건 -1 / 6~10 -2 / 11~20 -3 / 21건↑ -4\n• 전담업체 출동 20건↑ +2 / 10건↑ +1 (’25~’26 전담업체만)\n• 적기 이행률 100% +1 (근무일 기준 태양광 5일·비태양광 7일)\n• REMS 장기고장 미조치(태양광): 1~5건 미만 -1 / 5~10 -2 / 10~30 -3 / 30~50 -4 / 50건↑ -5\n접수일 기준 ’26.1.1 ~ ’26.11.30 고장접수지원센터 건만 인정.',pp:[['기준',15],['총괄',2]]},
+  {id:'t11',t:'⑪ 의무사후관리 수행',pt:'선정배제 ~ 0',c:['가감'],d:'100% 0 / 99%↑ -3 / 98%↑ -6 / 97%↑ -9 / 96%↑ -12 / 95%↑ -15 / 95% 미만 참여기업 선정배제.\n’26 의무사후관리 결과를 등록마감일(’26.5.31)까지 홈페이지에 등록·제출한 건 기준. 불가피한 사유는 이의신청 가능.',pp:[['기준',16],['총괄',2]]},
+  {id:'t12',t:'⑫ 보급사업 감점이력',pt:'선정배제 ~ -4',c:['가감'],d:'모집공고일 현재 사업 참여제한 기간 중이면 선정배제. 최근 2년간 사업참여제한 처분 이력 -8 / 전년도 경고 -6 / 주의 -4.\n※ 공고 2쪽 배점란은 ‘선정배제 ~ -4’로, 16쪽 표는 -8까지로 적혀 있어 두 표기가 서로 다름 — 본공고에서 확인.',pp:[['기준',16],['총괄',2],['제한 기준',22],['처분 기준',23]]},
+  {id:'t13',t:'⑬ 사건사고 유발',pt:'선정배제 ~ -5',c:['가감'],d:'소비자원 등을 통한 경미한 피해접수 1회 -5 / 2회↑ -10 / 법인대표·임직원이 수사 후 검사에게 송치된 경우 -15. ’26.1.1 ~ ’26.11.30 접수건.\n진상규명위원회 조사 결과 피해가 중대하면 -10점 또는 선정제외 가능. 소비자원·태양광 피해상담센터(1670-4260) 접수 건에 적용.\n※ 2쪽 배점란(선정배제 ~ -5)과 16쪽 표(-5 ~ -15)가 서로 다르니 본공고에서 확인.',pp:[['기준',16],['총괄',2]]},
+  {id:'t14',t:'⑭ 중소기업 제조설비 사용',pt:'0 ~ +1',c:['가감'],d:'주택지원사업으로 시공한 설비 중 최소 1개소 이상 중소기업 제조제품(모듈·인버터, 조달청 등록제품) 사용 시 +1. 태양광만 적용.\n실적 인정: ’24.1.1 ~ ’26.11.30 사업승인 기준. 서류: 해당 설비의 주택지원사업 설치확인서(센터 발급) + 세금계산서.',pp:[['기준',17],['제출서류',7]]},
+  {id:'t15',t:'⑮ ’26 공단 가정형(베란다) 태양광 사업수행실적',pt:'0 ~ +5',c:['가감'],d:'300개소↑ 5 / 200~300 3 / 100~200 1 (태양광). 시공실적 증빙은 시공실적 안내사항을 따름. 기준은 차년도 공고에서 변동 가능.',pp:[['기준',17],['제출서류',7]]}
+ ]},
+ {t:'⑤ 2차 평가 제출서류 (별첨1)',items:[
+  {id:'d1',t:'기술인력 자격증(또는 경력수첩) + 4대보험 가입내역 확인서 — 인원별',c:['서류'],pp:[['제출서류',7],['인력 8번',10]]},
+  {id:'d2',t:'시공실적증명서 (건당) + 발주자 발급 시 추가 증빙 2종 이상',c:['서류'],pp:[['제출서류',7],['안내',11]]},
+  {id:'d3',t:'신용평가등급확인서 1부',c:['서류'],pp:[['제출서류',7],['기준',12]]},
+  {id:'d4',t:'중소·중견기업 확인증 1부',c:['서류'],pp:[['제출서류',7],['기준',13]]},
+  {id:'d5',t:'ISO 등 기술인증 증빙 1부',c:['서류'],pp:[['제출서류',7],['기준',13]]},
+  {id:'d6',t:'KS인증서 · 공장등록증명서 각 1부',c:['서류'],pp:[['제출서류',7],['기준',13]]},
+  {id:'d7',t:'수상실적(표창 등) · 전시회 참가 확인서 1부',c:['서류'],pp:[['제출서류',7],['양식',21]]},
+  {id:'d8',t:'하자보증기간 발급 확인서 1부',c:['서류'],pp:[['제출서류',7],['기준',14]]},
+  {id:'d9',t:'A/S 전담업체 지정서 1부',c:['서류'],pp:[['제출서류',7],['기준',14]]},
+  {id:'d10',t:'주택지원사업 설치확인서 · 세금계산서 각 1부 (제조설비 사용)',c:['서류'],pp:[['제출서류',7],['기준',17]]},
+  {id:'d11',t:'가정형(베란다) 태양광 시공실적증명서 1부 (건당)',c:['서류'],pp:[['제출서류',7],['기준',17]]},
+  {id:'d12',t:'기타 추가 증빙 — 해당 항목 첨부 파일에 함께 등록',d:'신청 시스템에서 필요한 등록서류와 비교.',pp:[['제출서류',7]]}
+ ]},
+ {t:'⑥ 3차 적격심사 · 결격사유',items:[
+  {id:'r3',t:'3차 적격심사',d:'1·2차를 통과한 기업을 대상으로 센터 지침 「신·재생에너지 설비 지원 등에 관한 지침」 제8조 및 공고에 따라 적부심사.',pp:[['절차',1],['3차 적격심사',3]]},
+  {id:'dq',t:'결격사유(참여기업 선정 제외 사유) 확인',d:'평가시기 참여제한 중 / 전년도 보급사업 부실·조잡·부당시공·부정행위 / 서류 위조·변조·허위 제출 / 보급사업 관련 형사사건 벌금 500만원 이상 1심 유죄 / 하도급 제한규정 위반 등 / 사후관리 부실로 소비자민원 야기·성실의무 불이행.\n신청 당시 해당했음이 선정 후 확인되면 선정 취소 가능.',pp:[['결격사유',20],['확약서 2~5',18]]},
+  {id:'rep',t:'확약서 내용 확인 — 형사사건 기소·유죄 시 안 날부터 7일 이내 센터 신고, 대표자·임원 변경 시 지체 없이 알림',pp:[['확약서',18],['확약서 6~7',19]]}
+ ]}
+ ]}
+};
+/* ===== 상태 ===== */
+const SK='bpv-corp';let S={};try{S=JSON.parse(localStorage.getItem(SK)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const push=(k,v)=>{if(window.__CR)window.__CR.set(k,v).catch(()=>{})};
+let DOC=null,FLT='all',OPEN={};
+function setS(k,v){v.u=Date.now();S[k]=v;save();push(k,v)}
+function mergeIn(m){let ch=false;Object.keys(m||{}).forEach(k=>{const o=m[k];if(!o||typeof o!=='object')return;if(!S[k]||(o.u||0)>(S[k].u||0)){S[k]=o;ch=true}});if(ch){save();if(DOC)drawCk()}}
+function crStart(){if(!window.__CR||crStart.on)return;crStart.on=true;window.__CR.watch(mergeIn);Object.keys(S).forEach(k=>push(k,S[k]))}
+if(window.__CR)crStart();else window.addEventListener('cr-ready',crStart);
+/* ===== 목록 화면 ===== */
+let MAN=[];
+async function home(){
+  try{MAN=await (await fetch('corp/manifest.json?v='+Date.now())).json()}catch(e){$('home').innerHTML='<div class="empty">목록을 불러오지 못했습니다</div>';return}
+  let h='<div class="note">📁 한국에너지공단 재생에너지센터 <b>참여기업</b> 자료를 공고 회차별로 정리했습니다. 이 사이트는 공개 주소라서 <b>공고·양식·Q&amp;A 같은 공개 문서만</b> 올렸고, 신청서류·증빙(자격증, 4대보험, 보험증권, 실적자료 등)은 폴더·건수만 보여 줍니다(원본은 올리지 않음). PDF 공고는 <b>열기</b>를 누르면 왼쪽에 공고, 오른쪽에 체크리스트가 나옵니다.</div>';
+  h+='<div class="hero"><div><b>2027년 재생에너지 보급사업 참여기업 모집 사전공고(안)</b><small>2026.12.09 공고 · 체크리스트 '+Object.values(CK)[0].secs.reduce((a,s)=>a+s.items.length,0)+'개 항목 · 항목을 누르면 해당 쪽으로 이동</small></div><button class="go" data-open="r2027pre|0">체크리스트로 열기 ▶</button></div><div class="rounds">';
+  MAN.forEach((r,ri)=>{
+    h+='<div class="rc'+(r.id==='r2027pre'?' star':'')+'"><div class="rh"><h2>'+(r.id==='r2027pre'?'★ ':'')+esc(r.title)+'</h2><small>'+esc(r.sub)+'</small></div><ul class="fl">';
+    r.pub.forEach((f,fi)=>{
+      const pdf=f.ext==='pdf';
+      h+='<li><span class="ext '+f.ext+'">'+f.ext+'</span><span class="fn" title="'+esc(f.name)+'">'+esc(f.name.replace(/\.[^.]+$/,''))+'</span><span class="fs">'+sz(f.size)+'</span>'+(pdf?'<button class="ob" data-open="'+r.id+'|'+fi+'">열기</button>':'')+'<a class="ob dl" href="'+f.path.split('/').map(encodeURIComponent).join('/')+'" download="'+esc(f.name)+'" target="_blank" rel="noopener">받기</a></li>';
+    });
+    if(!r.pub.length)h+='<li><span class="fn" style="color:#8a97b3">공개 문서 없음</span></li>';
+    h+='</ul>';
+    const hn=r.held.reduce((a,x)=>a+x.n,0);
+    if(hn)h+='<details class="held"><summary>🔒 신청서류·증빙 '+hn+'건 (비공개 보관)</summary><ul>'+r.held.map(x=>'<li>'+esc(x.g)+' <span class="sub">'+x.n+'건</span></li>').join('')+'</ul></details>';
+    h+='</div>';
+  });
+  $('home').innerHTML=h+'</div>';
+}
+/* ===== PDF 뷰어 ===== */
+pdfjsLib.GlobalWorkerOptions.workerSrc='corp/lib/pdf.worker.min.js';
+let pdf=null,PG=[],ZM=1,io=null,curP=1,tok=0;
+const box=()=>$('pdfs');
+async function openDoc(rid,fi){
+  const r=MAN.find(x=>x.id===rid),f=r&&r.pub[fi];if(!f)return;
+  DOC={id:rid+'-'+f.path.split('/').pop().replace(/\.[^.]+$/,''),title:f.name.replace(/\.[^.]+$/,''),path:f.path};
+  $('vtt').textContent=DOC.title;$('vw').classList.add('on');setPane('pdf');
+  try{parent.postMessage({gviewer:true},'*')}catch(e){}
+  hpush();drawCk();
+  const t=++tok;box().querySelectorAll('.pg').forEach(x=>x.remove());msg('공고를 불러오는 중…',true);
+  try{pdf=await pdfjsLib.getDocument({url:DOC.path}).promise}catch(e){msg('PDF를 열지 못했습니다',true);return}
+  if(t!==tok)return;
+  await layout();msg('');
+}
+async function layout(keep){
+  if(!pdf)return;const t=tok,cur=keep||curP,b=box();
+  b.querySelectorAll('.pg').forEach(x=>x.remove());PG=[];if(io)io.disconnect();
+  io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)render(+e.target.dataset.n)}),{root:b,rootMargin:'700px 0px'});
+  const w=Math.max(260,b.clientWidth-16);
+  for(let n=1;n<=pdf.numPages;n++){
+    const page=await pdf.getPage(n);if(t!==tok)return;
+    const vp=page.getViewport({scale:1}),sc=w/vp.width*ZM,v=page.getViewport({scale:sc});
+    const el=document.createElement('div');el.className='pg';el.dataset.n=n;el.style.width=v.width+'px';el.style.height=v.height+'px';
+    el.innerHTML='<span class="pn">'+n+'</span>';b.appendChild(el);PG.push({el,page,sc,done:false});io.observe(el);
+  }
+  updPg();if(cur>1)go(cur,true);
+}
+async function render(n){
+  const o=PG[n-1];if(!o||o.done)return;o.done=true;
+  const dpr=Math.min(2,window.devicePixelRatio||1),v=o.page.getViewport({scale:o.sc*dpr});
+  const c=document.createElement('canvas');c.width=Math.floor(v.width);c.height=Math.floor(v.height);
+  try{await o.page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;o.el.insertBefore(c,o.el.firstChild)}catch(e){o.done=false}
+}
+function go(n,instant){
+  n=Math.max(1,Math.min(PG.length||1,n));const o=PG[n-1];if(!o)return;
+  if(window.innerWidth<=800)setPane('pdf');
+  const b=box();const top=o.el.offsetTop-6;
+  const doit=()=>{b.scrollTo({top,behavior:instant?'auto':'smooth'});o.el.classList.add('flash');setTimeout(()=>o.el.classList.remove('flash'),1400)};
+  if(window.innerWidth<=800)setTimeout(doit,30);else doit();
+}
+function updPg(){
+  const b=box();if(!PG.length)return;let p=1;const y=b.scrollTop+b.clientHeight*0.3;
+  for(let i=0;i<PG.length;i++){if(PG[i].el.offsetTop<=y)p=i+1;else break}
+  curP=p;$('pgi').textContent=p+' / '+PG.length;hereMark();
+}
+function msg(t,keep){const m=$('msg');m.textContent=t;m.style.display=t?'block':'none'}
+function setPane(p){$('vw').dataset.pane=p;document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+function closeDoc(){
+  $('vw').classList.remove('on');DOC=null;pdf=null;tok++;PG=[];if(io)io.disconnect();box().querySelectorAll('.pg').forEach(x=>x.remove());
+  try{parent.postMessage({gviewer:false},'*')}catch(e){}
+}
+/* ===== 체크리스트 ===== */
+function itemsOf(){
+  const d=CK[DOC.id];const secs=d?JSON.parse(JSON.stringify(d.secs)):[];
+  const mine=[];Object.keys(S).forEach(k=>{const m=k.match(/^(.+)\|x\|(.+)$/);if(m&&m[1]===DOC.id&&!S[k].d)mine.push({id:'x'+m[2],xid:m[2],t:S[k].t,pp:S[k].p?[['p.'+S[k].p,S[k].p]]:[],u:S[k].u,mine:true})});
+  mine.sort((a,b)=>a.u-b.u);
+  if(mine.length||!secs.length)secs.push({t:'내가 추가한 항목',items:mine,my:true});
+  return secs;
+}
+const isDone=id=>!!(S[DOC.id+'|c|'+id]&&S[DOC.id+'|c|'+id].v);
+function drawCk(){
+  if(!DOC)return;const secs=itemsOf();let tot=0,dn=0,h='';
+  secs.forEach(s=>s.items.forEach(i=>{tot++;if(isDone(i.id))dn++}));
+  $('ckt').textContent=(CK[DOC.id]?'체크리스트':'내 체크리스트')+' · '+dn+' / '+tot;
+  $('bar').style.width=(tot?dn*100/tot:0)+'%';
+  secs.forEach((s,si)=>{
+    const key=DOC.id+'|'+si,items=s.items.filter(i=>FLT==='all'||(FLT==='done')===isDone(i.id));
+    const sd=s.items.filter(i=>isDone(i.id)).length,open=OPEN[key]!==false;
+    h+='<div class="sc" data-sec="'+key+'"><span class="ar">'+(open?'▼':'▶')+'</span>'+esc(s.t)+' <small>'+sd+'/'+s.items.length+'</small></div>';
+    if(!open)return;
+    items.forEach(i=>{
+      const dn2=isDone(i.id),mm=S[DOC.id+'|m|'+i.id],has=mm&&mm.t,mo=OPEN['m|'+i.id];
+      h+='<div class="it'+(dn2?' done':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b>'+esc(i.t)+'</b>'
+        +(i.pt?'<span class="chip '+((i.c||[]).includes('가감')?'c-adj':'c-pt')+'">'+esc(i.pt)+'</span>':'')
+        +(i.c||[]).filter(c=>c!=='가감').map(c=>'<span class="chip '+({필수:'c-req',시스템:'c-sys',서류:'c-doc'}[c]||'c-pt')+'">'+esc(c)+'</span>').join('')+'</div>'
+        +'<button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
+        +(i.d?'<div class="dd">'+esc(i.d)+'</div>':'')
+        +((i.pp&&i.pp.length)?'<div class="pl">'+i.pp.map(x=>'<button data-go="'+x[1]+'">'+esc(x[0])+' · '+x[1]+'쪽</button>').join('')+'</div>':'')
+        +(mo||has?'<textarea class="mt" data-mt="'+i.id+'" placeholder="메모 (자동 저장)">'+esc(mm&&mm.t||'')+'</textarea>':'')
+        +'</div>';
+    });
+    if(!items.length)h+='<div class="empty" style="padding:8px">없음</div>';
+  });
+  h+='<div class="addb"><input id="axt" placeholder="내 항목 추가 (예: 보험증권 갱신 확인)"><div class="r">쪽 <input id="axp" type="number" min="1" value="'+curP+'"><span>(지금 보는 쪽)</span><button id="axb">추가</button></div></div>';
+  const keepTop=$('ckl').scrollTop;$('ckl').innerHTML=h;$('ckl').scrollTop=keepTop;hereMark();
+}
+function hereMark(){document.querySelectorAll('#ckl .it').forEach(e=>{const pp=(e.dataset.pp||'').split(',').filter(Boolean).map(Number);e.classList.toggle('here',pp.includes(curP))});const a=$('axp');if(a&&document.activeElement!==a)a.value=curP}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,.tt,.sc,[data-open]');if(!t)return;
+  if(t.dataset.open){const [r,i]=t.dataset.open.split('|');openDoc(r,+i);return}
+  if(t.dataset.cb){const k=DOC.id+'|c|'+t.dataset.cb;setS(k,{v:isDone(t.dataset.cb)?0:1});drawCk();return}
+  if(t.dataset.mm){OPEN['m|'+t.dataset.mm]=!OPEN['m|'+t.dataset.mm];drawCk();const x=document.querySelector('[data-mt="'+t.dataset.mm+'"]');if(x)x.focus();return}
+  if(t.dataset.xd){setS(DOC.id+'|x|'+t.dataset.xd,Object.assign({},S[DOC.id+'|x|'+t.dataset.xd],{d:1}));drawCk();return}
+  if(t.dataset.sec){OPEN[t.dataset.sec]=OPEN[t.dataset.sec]===false;drawCk();return}
+  if(t.dataset.go){const n=+t.dataset.go;if(n)go(n);return}
+  if(t.id==='axb'){const v=$('axt').value.trim();if(!v)return;const p=+$('axp').value||0;setS(DOC.id+'|x|'+Date.now(),{t:v,p:p||0});drawCk();return}
+  if(t.dataset.f){FLT=t.dataset.f;document.querySelectorAll('.flt button').forEach(b=>b.classList.toggle('on',b===t));drawCk();return}
+  if(t.dataset.p){setPane(t.dataset.p);return}
+});
+document.addEventListener('input',e=>{const x=e.target.dataset&&e.target.dataset.mt;if(x){clearTimeout(drawCk.t);drawCk.t=setTimeout(()=>setS(DOC.id+'|m|'+x,{t:e.target.value}),500)}});
+document.addEventListener('keydown',e=>{if(e.target.id==='axt'&&e.key==='Enter')$('axb').click()});
+$('vb').onclick=()=>{if(hst)history.back();else closeDoc()};
+$('zi').onclick=()=>{ZM=Math.min(3,ZM+0.25);layout(curP)};$('zo').onclick=()=>{ZM=Math.max(0.5,ZM-0.25);layout(curP)};
+box().addEventListener('scroll',()=>{cancelAnimationFrame(updPg.r);updPg.r=requestAnimationFrame(updPg)});
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(DOC&&pdf)layout(curP)},250)});
+/* ===== 뒤로가기 ===== */
+let hst=false,skip=0;
+function hpush(){if(!hst){history.pushState({corp:1},'');hst=true}}
+window.addEventListener('popstate',()=>{if(skip>0){skip--;return}if(hst){hst=false;closeDoc()}});
+document.addEventListener('keydown',e=>{if(e.key!=='Backspace')return;const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;e.preventDefault();if(DOC&&hst)history.back()});
+home();
+window.__corp={openDoc,go,get doc(){return DOC}};
+})();
+</script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
+const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","corpCheck");
+window.__CR={watch(cb){return onSnapshot(REF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},set(k,v){return setDoc(REF,{m:{[k]:v}},{merge:true})}};
+window.dispatchEvent(new Event("cr-ready"));
+</script>
+</body></html>

@@ -752,7 +752,7 @@ window.setTitleColor=(c,commit)=>{siteTitleColor=c;const e=document.querySelecto
 window.pickTitleImg=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,120/im.height,600/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let u=c.toDataURL('image/png');if(u.length>300000)u=c.toDataURL('image/jpeg',.85);siteTitleImg=u;try{localStorage.setItem('bst_title_img',u)}catch(x){}saveAll();render();};im.src=rd.result;};rd.readAsDataURL(f);};i.click();};
 window.clearTitleImg=()=>{siteTitleImg='';try{localStorage.removeItem('bst_title_img')}catch(x){}saveAll();render();};
 window.openDataMenu=()=>{
-  if(cv==='guide'||cv==='photo')return;
+  if(isFr(cv))return;
   if(document.querySelector('.ov.dm'))return;
   const acts=cv==='chg'?[['📋 처리이력 붙여넣기',"showHistImp('chg')"],['📋 변경이력 붙여넣기','showChgImp()'],['+ 변경 추가','showChgAdd()']]
     :(cv==='app'||cv==='inst')?[['📋 처리이력 붙여넣기',`showHistImp('${cv}')`]]
@@ -810,7 +810,7 @@ function initCloudSync(){
 }
 
 let data=[...D],nid=300,cv='duration',sf=new Set(),cy=2026,cm=7;
-try{const t=localStorage.getItem('bpv-cv');if(['duration','app','chg','inst','calendar','site','photo','guide'].includes(t))cv=t}catch(e){}
+try{const t=localStorage.getItem('bpv-cv');if(['duration','app','chg','inst','calendar','site','photo','guide','corp'].includes(t))cv=t}catch(e){}
 let sortCol=null,sortDir=1;
 let chgData=[],chgNid=1,chgSortCol=null,chgSortDir=1;
 let selDates=[]; // 달력 일정(모든 현장 공통) [{id,type:'sel'|'notice'|'period',date,end,label}]
@@ -1462,7 +1462,7 @@ function checkFonts(){FONTS.forEach(async f=>{try{const r=await document.fonts.l
 let fontNo=2;try{fontNo=parseInt(localStorage.getItem('bst_font'))||2}catch(e){}
 function applyFont(){document.body.classList.remove('f1','f2','f3','f4','f5','f6','f7','f8','f9','f10');document.body.classList.add('f'+fontNo)}
 window.setFont=v=>{fontNo=parseInt(v)||2;try{localStorage.setItem('bst_font',String(fontNo))}catch(e){}applyFont();const se=document.getElementById('fontSel');if(se)se.value=String(fontNo)};
-const TAB_DEF=[{k:'duration',l:'소요기간'},{k:'app',l:'사업신청'},{k:'chg',l:'사업변경'},{k:'inst',l:'설치확인'},{k:'calendar',l:'달력'},{k:'site',l:'현장별'},{k:'photo',l:'현장사진'},{k:'guide',l:'설치확인 가이드라인'}];
+const TAB_DEF=[{k:'duration',l:'소요기간'},{k:'app',l:'사업신청'},{k:'chg',l:'사업변경'},{k:'inst',l:'설치확인'},{k:'calendar',l:'달력'},{k:'site',l:'현장별'},{k:'photo',l:'현장사진'},{k:'guide',l:'설치확인 가이드라인'},{k:'corp',l:'참여기업'}];function isFr(c){return c==='guide'||c==='photo'||c==='corp'};
 function tabOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('bst_taborder')||'[]')}catch(e){}
   const m=Object.fromEntries(TAB_DEF.map(t=>[t.k,t]));const r=[];o.forEach(k=>{if(m[k]){r.push(m[k]);delete m[k]}});TAB_DEF.forEach(t=>{if(m[t.k])r.push(t)});return r;}
 let _tabDrag=null;
@@ -1485,10 +1485,10 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(cv==='guide'||cv==='photo')?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':'guide.html')+'?v=20261207j" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261209a" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
-  const showYr=!(cv==='calendar'||cv==='guide'||cv==='photo');
+  const showYr=!(cv==='calendar'||isFr(cv));
   const yrBar=showYr?`<div class="tb-left">${years.map(y=>`<button class="yp${y===selYear?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}${cv==='inst'?regBar:''}</div>`:'';
   let h=`<div class="header"><div class="hd-l">${siteTitleImg?`<img class="site-title-img" ondblclick="openDataMenu()" src="${siteTitleImg}" alt="${esc(siteTitle)}" title="${esc(siteTitle)}">`:`<div class="site-title" ondblclick="openDataMenu()" style="color:${siteTitleColor}" contenteditable="true" spellcheck="false" title="눌러서 제목 수정 (Enter로 저장) · 더블클릭: 데이터 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="setSiteTitle(this.textContent);this.textContent=siteTitle">${esc(siteTitle)}</div>`}<span class="hd-tools"><label class="hd-t" title="제목 글자색 바꾸기">🎨<input type="color" value="${siteTitleColor}" oninput="setTitleColor(this.value,false)" onchange="setTitleColor(this.value,true)"></label><button class="hd-t" onclick="pickTitleImg()" title="이미지로 제목 넣기">🖼</button>${siteTitleImg?'<button class="hd-t" onclick="clearTitleImg()" title="이미지 빼고 글자 제목으로">✕</button>':''}</span></div><button class="gear" onclick="toggleFontSel()" title="글꼴 설정">⚙</button>
   <div id="gearMenu" class="gear-menu" style="display:${window._fsOpen?'block':'none'}"><div class="gm-t">글꼴</div><select id="fontSel" class="font-sel" onchange="setFont(this.value)" title="글꼴 바꾸기">${FONTS.map((f,i)=>`<option value="${i+1}"${String(fontNo)===String(i+1)?' selected':''}>${f[0]}${f.ok===false?' (글꼴 파일 없음)':''}</option>`).join('')}</select><div class="gm-t">계정</div><div class="gm-r" style="margin-bottom:8px"></div><div class="gm-t">데이터 보관</div><div class="gm-r"><button class="btn btn-icon btn-bk" onclick="exportData()" title="데이터 백업 파일로 저장">💾 백업</button><button class="btn btn-icon btn-rs" onclick="importBackup()" title="백업 파일로 복원">📂 복원</button></div></div>
@@ -1513,7 +1513,7 @@ function render(){
   document.getElementById('app').innerHTML=h;
   applyFont();checkFonts();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(window.layoutGantt&&cv==='calendar')layoutGantt()});
   {const hd=document.querySelector('.header');document.documentElement.style.setProperty('--hh',(hd?hd.offsetHeight:48)+'px');}
-  if(cv==='guide'||cv==='photo'){document.querySelectorAll('.toolbar,.chips').forEach(x=>x.style.display='none');fixGuideH();}{const a=document.querySelector('.tab.active'),t=document.querySelector('.tabs');if(a&&t&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-12;}
+  if(isFr(cv)){document.querySelectorAll('.toolbar,.chips').forEach(x=>x.style.display='none');fixGuideH();}{const a=document.querySelector('.tab.active'),t=document.querySelector('.tabs');if(a&&t&&t.scrollWidth>t.clientWidth)t.scrollLeft=a.offsetLeft-12;}
   if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}
 }
 
@@ -2346,7 +2346,7 @@ window.addChg=()=>{
   document.querySelector('.ov').remove();saveAll();render();
 };
 
-window.addEventListener('resize',()=>{{const hd=document.querySelector('.header');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');}if(cv==='guide'||cv==='photo')fixGuideH();if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}});
+window.addEventListener('resize',()=>{{const hd=document.querySelector('.header');if(hd)document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');}if(isFr(cv))fixGuideH();if(cv==='calendar'){fixCalH();fixYearH();scrollCalToCenter();}});
 window.addEventListener('keydown',e=>{
   if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&cv==='calendar'&&!document.querySelector('.ov')){
     const t=e.target,tg=t&&t.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'||(t&&t.isContentEditable))return;
