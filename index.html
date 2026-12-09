@@ -1485,7 +1485,7 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261209c" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261209d" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||isFr(cv));

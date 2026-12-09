@@ -1,0 +1,6 @@
+// 기존 Firestore 규칙의 `match /databases/{database}/documents { ... }` 안에 추가
+match /corpVault/{doc} {
+  allow read, write: if request.auth != null
+    && request.auth.token.email == 'ieumnest@gmail.com'
+    && request.auth.token.email_verified == true;
+}

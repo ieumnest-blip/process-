@@ -492,7 +492,7 @@ function renderVault(rid){
   const hn=r.held.reduce((a,x)=>a+x.n,0);
   if(!PU){el.innerHTML=hn?'<details class="held"><summary>🔒 서류함 · 원본 '+hn+'건 (로그인 후 열림)</summary><ul>'+r.held.map(x=>'<li>'+esc(x.g)+' <span class="sub">'+x.n+'건</span></li>').join('')+'</ul></details>':'';return}
   const L=VL[rid]||[],st=VB[rid]||'';
-  let h='<div class="held"><b>🔓 서류함</b> '+(st==='loading'?'<span class="sub">불러오는 중…</span>':st.startsWith('err:')?'<span class="sub" style="color:#d6453a">연결 실패 ('+esc(st.slice(4))+') — Storage 설정 확인</span>':'<span class="sub">'+L.length+'개</span>')
+  let h='<div class="held"><b>🔓 서류함</b> '+(st==='loading'?'<span class="sub">불러오는 중…</span>':st.startsWith('err:')?'<span class="sub" style="color:#d6453a">연결 실패 ('+esc(st.slice(4))+') — Firestore 규칙에 서류함 허용 추가 필요</span>':'<span class="sub">'+L.length+'개</span>')
    +' <span class="vup"><label class="ob dl">파일 올리기<input type="file" multiple hidden data-up="'+rid+'"></label> <label class="ob dl">폴더 올리기<input type="file" webkitdirectory multiple hidden data-up="'+rid+'" data-dir="1"></label></span>';
   if(VB[rid+'#u'])h+='<div class="sub">'+esc(VB[rid+'#u'])+'</div>';
   h+='<ul class="fl">'+L.map((f,i)=>'<li><span class="ext '+f.ext+'">'+esc(f.ext)+'</span><span class="fn" title="'+esc(f.name)+'">'+esc(f.name)+'</span><span class="fs">'+sz(f.size)+'</span>'+(f.ext==='pdf'?'<button class="ob" data-vo="'+rid+'|'+i+'">열기</button>':'')+'<button class="ob dl" data-vd="'+rid+'|'+i+'">받기</button><button class="xd" data-vx="'+rid+'|'+i+'" title="삭제">✕</button></li>').join('')+'</ul>';
@@ -517,7 +517,7 @@ async function vUp(rid,files,dir){
     const rel=dir&&f.webkitRelativePath?f.webkitRelativePath.split('/').slice(1).join(' ▸ ')||f.name:f.name;
     if(/(^|\/)(Desktop\.ini|~\$)/i.test(rel)||/^~\$/.test(f.name))continue;
     VB[rid+'#u']='올리는 중 '+(ok+1)+' / '+list.length+' · '+rel;renderVault(rid);
-    try{await window.__CS.put(rid,rel,f);ok++}catch(e){VB[rid+'#u']='실패: '+(e&&e.code||e&&e.message)+' ('+rel+')';renderVault(rid);return}
+    try{await window.__CS.put(rid,rel,f,(d,n)=>{VB[rid+'#u']='올리는 중 '+(ok+1)+' / '+list.length+' · '+rel+' ('+d+'/'+n+')';renderVault(rid)});ok++}catch(e){VB[rid+'#u']='실패: '+(e&&e.code||e&&e.message)+' ('+rel+')';renderVault(rid);return}
   }
   VB[rid+'#u']='올리기 완료 '+ok+'개';await loadVault(rid);setTimeout(()=>{VB[rid+'#u']='';renderVault(rid)},3000);
 }
@@ -541,17 +541,33 @@ window.__corp={openDoc,go,get doc(){return DOC}};
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-import {getFirestore,doc,setDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import {getFirestore,doc,setDoc,getDoc,getDocs,deleteDoc,writeBatch,collection,query,where,onSnapshot,Bytes} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import {getStorage,ref,listAll,getMetadata,uploadBytes,getBlob,deleteObject} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-storage.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
 const db=getFirestore(app),REF=doc(db,"buildingSupportTracker","corpCheck");
 window.__CR={watch(cb){return onSnapshot(REF,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},set(k,v){return setDoc(REF,{m:{[k]:v}},{merge:true})}};
 window.dispatchEvent(new Event("cr-ready"));
-const auth=getAuth(app),stg=getStorage(app),RT=n=>ref(stg,"corp-private/"+n);
+const auth=getAuth(app),VC=collection(db,"corpVault"),CH=800*1024;
+async function hid(rid,name){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(rid+"|"+name));return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,"0")).join("")}
 window.__CS={onAuth(cb){onAuthStateChanged(auth,cb)},login(){const p=new GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return signInWithPopup(auth,p)},logout(){return signOut(auth)},
- async list(rid){const r=await listAll(RT(rid));return (await Promise.all(r.items.map(async i=>{const m=await getMetadata(i);return {name:i.name,size:m.size,ext:(i.name.split(".").pop()||"").toLowerCase()}}))).sort((a,b)=>a.name.localeCompare(b.name,"ko"))},
- put(rid,name,file){return uploadBytes(ref(stg,"corp-private/"+rid+"/"+name),file)},get(rid,name){return getBlob(ref(stg,"corp-private/"+rid+"/"+name))},del(rid,name){return deleteObject(ref(stg,"corp-private/"+rid+"/"+name))}};
+ async list(rid){const q=await getDocs(query(VC,where("rid","==",rid)));return q.docs.map(d=>d.data()).map(m=>({name:m.name,size:m.size,ext:m.ext})).sort((a,b)=>a.name.localeCompare(b.name,"ko"))},
+ async put(rid,name,file,cb){
+  if(file.size>60*1024*1024)throw new Error("파일이 너무 큽니다(60MB 이하)");
+  const h=await hid(rid,name),buf=new Uint8Array(await file.arrayBuffer()),n=Math.max(1,Math.ceil(buf.length/CH));
+  let done=0;const jobs=[...Array(n).keys()];
+  async function worker(){while(jobs.length){const i=jobs.shift();await setDoc(doc(VC,"c_"+h+"_"+i),{h,i,d:Bytes.fromUint8Array(buf.subarray(i*CH,(i+1)*CH))});done++;if(cb)cb(done,n)}}
+  await Promise.all([worker(),worker(),worker(),worker()]);
+  await setDoc(doc(VC,"m_"+h),{rid,name,size:buf.length,ext:(name.split(".").pop()||"").toLowerCase(),n,u:Date.now()});
+ },
+ async get(rid,name){
+  const h=await hid(rid,name),m=await getDoc(doc(VC,"m_"+h));if(!m.exists())throw new Error("파일 없음");const n=m.data().n,parts=new Array(n);let nx=0;
+  async function worker(){while(nx<n){const i=nx++;const c=await getDoc(doc(VC,"c_"+h+"_"+i));parts[i]=c.data().d.toUint8Array()}}
+  await Promise.all([worker(),worker(),worker(),worker()]);return new Blob(parts);
+ },
+ async del(rid,name){
+  const h=await hid(rid,name),m=await getDoc(doc(VC,"m_"+h));if(!m.exists())return;const n=m.data().n;
+  await deleteDoc(doc(VC,"m_"+h));for(let i=0;i<n;i+=400){const b=writeBatch(db);for(let k=i;k<Math.min(n,i+400);k++)b.delete(doc(VC,"c_"+h+"_"+k));await b.commit()}
+ }};
 window.dispatchEvent(new Event("cs-ready"));
 </script>
 </body></html>
