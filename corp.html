@@ -60,6 +60,7 @@ button{font:inherit;color:inherit}
 .it.done{background:#f1faf4;border-color:#cfe9d8}
 .nab{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid #c9d2e6;background:#fff;color:#8a96b3;border-radius:50%;font-size:13px;line-height:1;font-weight:700;padding:0;cursor:pointer;margin-left:5px;vertical-align:middle}
 .nab.on{background:#6b7893;color:#fff;border-color:#6b7893}
+.it.na .dd,.it.na .pl,.it.na .mt,.it.na .atl{display:none}
 .it.na{background:#f1f2f5;border-style:dashed;opacity:.6}.it.na .tt b{text-decoration:line-through;color:#8791a8}.it.na .cb{opacity:.4;pointer-events:none}
 .it.here{box-shadow:0 0 0 2px #f2c200;background:#fffbe6}
 .ih{display:flex;align-items:flex-start;gap:8px}
@@ -387,7 +388,7 @@ function drawCk(){
     if(!open)return;
     items.forEach(i=>{
       const dn2=isDone(i.id),mm=S[DOC.id+'|m|'+i.id],has=mm&&(mm.t||'').trim(),mo=OPEN['m|'+i.id];
-      const na=isNA(i.id);h+='<div class="it'+(dn2&&!na?' done':'')+(na?' na':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b>'+esc(i.t)+'</b>'
+      const na=isNA(i.id);h+='<div class="it'+(dn2&&!na?' done':'')+(na?' na':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b data-tt="'+i.id+'">'+annHtml(i.t,S[DOC.id+'|a|t:'+i.id])+'</b>'
         +(i.pt?'<span class="chip '+((i.c||[]).includes('가감')?'c-adj':'c-pt')+'">'+esc(i.pt)+'</span>':'')
         +(i.c||[]).filter(c=>c!=='가감').map(c=>'<span class="chip '+({필수:'c-req',시스템:'c-sys',서류:'c-doc'}[c]||'c-pt')+'">'+esc(c)+'</span>').join('')+'<button class="nab'+(na?' on':'')+'" data-na="'+i.id+'" title="'+(na?'해당 없음 취소':'확인할 필요 없음(해당 없음)으로 표시')+'">⊘</button></div>'
         +'<button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
@@ -405,6 +406,7 @@ function drawCk(){
 function hereMark(){document.querySelectorAll('#ckl .it').forEach(e=>{const pp=(e.dataset.pp||'').split(',').filter(Boolean).map(Number);e.classList.toggle('here',pp.includes(curP))});const a=$('axp');if(a&&document.activeElement!==a)a.value=curP}
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,.tt,.sc,[data-open]');if(!t)return;
+  if(t.classList.contains('tt')&&!getSelection().isCollapsed)return;
   if(t.dataset.open){const [r,i]=t.dataset.open.split('|');openDoc(r,+i);return}
   if(t.dataset.fopen){const [r,i]=t.dataset.fopen.split('|'),rr=MAN.find(x=>x.id===r),f=rr&&rr.pub[+i];if(!f)return;const k=pnk(r,f)+'|f|n';
     openFile({title:f.name,ext:f.ext,name:f.name,href:f.path,note:S[k]&&S[k].t||'',save:t=>{setS(k,{t:t});return Promise.resolve()},after:()=>home()});return}
@@ -518,6 +520,7 @@ FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+
 function ctxOf(){
   const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0),a=r.commonAncestorContainer,el=a.nodeType===1?a:a.parentElement;if(!el||!el.closest)return null;
   const tl=el.closest('.tl');if(tl)return {k:'pdf',r:r.cloneRange(),n:+tl.parentElement.dataset.n};
+  const tb=el.closest('[data-tt]');if(tb)return {k:'tt',r:r.cloneRange(),dd:tb,id:tb.dataset.tt};
   const dd=el.closest('.dd');if(dd)return {k:'dd',r:r.cloneRange(),dd,id:dd.dataset.dd};
   const mt=el.closest('.mt');if(mt)return {k:'mt',r:r.cloneRange(),mt,id:mt.dataset.mt};
   return null;
@@ -538,9 +541,9 @@ function applyTool(a,v,c){
     if(!rects.length&&a!=='x'){toast('선택한 글자 위치를 찾지 못했습니다. 한 줄씩 다시 선택해 주세요');getSelection().removeAllRanges();ftHide();return}
     if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pus'||a==='pws'){const g=Date.now();addHL(c.n,rects,v,g,a==='pus'?'u':'w');addHL(c.n,rects,v,g,'s');toast('밑줄과 별표를 넣었습니다 ('+c.n+'쪽)')}else if(a==='pu'||a==='pw'||a==='ps'){addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');toast(a==='ps'?'별표를 붙였습니다':'밑줄을 넣었습니다 ('+c.n+'쪽)')}else if(a==='x')delHLrects(c.n,rects);
     getSelection().removeAllRanges();ftHide();return}
-  if(c.k==='dd'){
+  if(c.k==='dd'||c.k==='tt'){
     const pre=document.createRange();pre.selectNodeContents(c.dd);pre.setEnd(c.r.startContainer,c.r.startOffset);
-    const s0=pre.toString().length,txt=c.r.toString(),e0=s0+txt.length,key=DOC.id+'|a|'+c.id;
+    const s0=pre.toString().length,txt=c.r.toString(),e0=s0+txt.length,key=DOC.id+'|a|'+(c.k==='tt'?'t:':'')+c.id;
     let R=((S[key]&&S[key].r)||[]).map(x=>Object.assign({},x));const gs=new Set();
     const kinds=a==='x'?['hl','fg','b','u','w','s']:a==='hl'?['hl']:a==='fg'?['fg']:a==='u'?['u']:a==='w'?['u','w']:a==='s'?['s']:a==='us'?['u','s']:a==='ws'?['u','w','s']:[];
     if(kinds.length){const nr=[];R.forEach(x=>{if(!kinds.includes(x.k)||x.e<=s0||x.s>=e0){nr.push(x);return}
