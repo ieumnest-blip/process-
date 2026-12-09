@@ -176,7 +176,7 @@ body.rzing{user-select:none;cursor:col-resize}
 <div id="vw" data-pane="pdf">
  <div id="vt"><button class="bk" id="vb">← 목록</button><h3 id="vtt"></h3>
   <div class="seg"><button data-p="pdf" class="on">공고</button><button data-p="ck">체크리스트</button></div>
-  <span class="hm" id="hm"></span><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
+  <span class="hm" id="hm"></span><button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
  <div id="body"><div id="pdfs"><div id="msg"></div></div><div id="spl" title="끌어서 너비 조절 · 더블클릭: 기본 너비"></div>
   <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
    <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button><button data-f="na">해당없음</button></div></div>
@@ -413,6 +413,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.open){const [r,i]=t.dataset.open.split('|');openDoc(r,+i);return}
   if(t.dataset.fopen){const [r,i]=t.dataset.fopen.split('|'),rr=MAN.find(x=>x.id===r),f=rr&&rr.pub[+i];if(!f)return;const k=pnk(r,f)+'|f|n';
     openFile({title:f.name,ext:f.ext,name:f.name,href:f.path,note:S[k]&&S[k].t||'',save:t=>{setS(k,{t:t});return Promise.resolve()},after:()=>home()});return}
+  if(t.id==='hdl'){dlChecked();return}
   if(t.id==='fvb'){history.back();return}
   if(t.id==='fvdl'){fvDownload();return}
   if(t.dataset.na){const k=DOC.id+'|n|'+t.dataset.na;setS(k,{v:isNA(t.dataset.na)?0:1});drawCk();return}
@@ -466,7 +467,7 @@ function memoSave(el){clearTimeout(memoSave.t);memoSave.t=setTimeout(()=>{const 
 const HK=()=>DOC.id+'|h|';
 function allHL(){const r=[];Object.keys(S).forEach(k=>{if(k.startsWith(HK())&&!S[k].d)r.push([k,S[k]])});return r}
 function drawHL(n){
-  return;if(!DOC)return;const list=allHL();
+  if(!DOC)return;const list=allHL();
   (n?[n]:PG.map((_,i)=>i+1)).forEach(p=>{const o=PG[p-1];if(!o)return;const hl=o.el.querySelector('.hl');if(!hl)return;
     hl.innerHTML=list.filter(x=>x[1].p===p).map(x=>{const o2=x[1],t=o2.t;
       if(t==='s')return '<u class="mk" data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<svg viewBox="0 0 24 24" style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%"><path d="'+STAR+'" fill="none" stroke="'+o2.c+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>').join('')+'</u>';
@@ -510,7 +511,13 @@ async function locate(text,pages){
     for(let L=Math.min(N.length,60);L>=8;L--){for(let st=0;st+L<=N.length;st++){const i=ix.str.indexOf(N.substr(st,L));if(i>=0)return [{n,ix,a:i,b:i+L,full:false}]}}}
   return [];
 }
-async function mirror(){}
+async function mirror(text,pages,color,g,kinds){
+  const hit=await locate(text,pages);
+  if(!hit.length){toast('공고 본문에서 같은 문구를 찾지 못해 여기에만 표시했습니다');return}
+  const h=hit[0],o=PG[h.n-1],rects=rectsOf(rangeFor(h.ix,h.a,h.b),o.el.getBoundingClientRect());
+  (kinds||[undefined]).forEach(k=>addHL(h.n,rects,color,g,k));toast(h.full?('공고 '+h.n+'쪽에도 표시했습니다'):('일부 문구만 일치 — 공고 '+h.n+'쪽에 표시했습니다'));
+}
+const MK={hl:[undefined],u:['u'],w:['w'],s:['s'],us:['u','s'],ws:['w','s']};
 /* 떠 있는 도구줄 */
 const FT=$('ft');let CTX=null;
 FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button>'+FGC.map(c=>'<button class="sq nl" data-a="u" data-v="'+c+'" title="밑줄 색"><u style="text-decoration-color:'+c+';text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button>').join('')+'<button class="sq nl" data-a="w" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq nl" data-a="s" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><button class="sq nl" data-a="us" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq nl" data-a="ws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><span class="sep pd"></span><button class="sq pd" data-a="pus" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq pd" data-a="pws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><button class="sq pd" data-a="pu" data-v="#d6232a" title="빨간 밑줄"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pu" data-v="#1a56db" title="파란 밑줄"><u style="text-decoration-color:#1a56db;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pw" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq pd" data-a="ps" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
@@ -545,12 +552,12 @@ function applyTool(a,v,c){
     const kinds=a==='x'?['hl','fg','b','u','w','s']:a==='hl'?['hl']:a==='fg'?['fg']:a==='u'?['u']:a==='w'?['u','w']:a==='s'?['s']:a==='us'?['u','s']:a==='ws'?['u','w','s']:[];
     if(kinds.length){const nr=[];R.forEach(x=>{if(!kinds.includes(x.k)||x.e<=s0||x.s>=e0){nr.push(x);return}
       if(x.g)gs.add(x.g);if(x.s<s0)nr.push(Object.assign({},x,{e:s0}));if(x.e>e0)nr.push(Object.assign({},x,{s:e0}))});R=nr}
-    let g=null;if(a==='hl'||a==='fg'||a==='b'||a==='u'||a==='w'||a==='s'){g=Date.now();const n={s:s0,e:e0,k:a,v:v||1};if(a==='hl')n.g=g;R.push(n)}
-    else if(a==='us'||a==='ws'){R.push({s:s0,e:e0,k:a==='us'?'u':'w',v:v});R.push({s:s0,e:e0,k:'s',v:v})}
+    let g=null;if(a==='hl'||a==='fg'||a==='b'||a==='u'||a==='w'||a==='s'){g=Date.now();const n={s:s0,e:e0,k:a,v:v||1};if(MK[a])n.g=g;R.push(n)}
+    else if(a==='us'||a==='ws'){g=Date.now();R.push({s:s0,e:e0,k:a==='us'?'u':'w',v:v,g:g});R.push({s:s0,e:e0,k:'s',v:v,g:g})}
     gs.forEach(delHLg);
     setS(key,{r:R});const itEl=c.dd.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);
     getSelection().removeAllRanges();ftHide();drawCk();
-    if(a==='hl')mirror(txt,pp,v,g);return}
+    if(MK[a])mirror(txt,pp,v,g,MK[a]);return}
   if(c.k==='mt'){
     const mt=c.mt;mt.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(c.r);
     document.execCommand('styleWithCSS',false,true);const txt=c.r.toString();
@@ -563,7 +570,7 @@ function applyTool(a,v,c){
       const rg=sel.rangeCount&&sel.getRangeAt(0);if(rg)mt.querySelectorAll('u,[style*="underline"]').forEach(el=>{if(rg.intersectsNode(el)){el.style.textDecorationColor=v||'#d6232a';el.style.textDecorationThickness='2px';el.style.textUnderlineOffset='4px';if(a==='w')el.style.textDecorationStyle='wavy'}})}
     else if(a==='x'){document.execCommand('removeFormat');document.execCommand('hiliteColor',false,'transparent')}
     memoSave(mt);
-    if(a==='hl'){const itEl=mt.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);mirror(txt,pp,v,Date.now())}
+    if(MK[a]){const itEl=mt.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);mirror(txt,pp,v,Date.now(),MK[a])}
     return}
 }
 FT.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!CTX)return;applyTool(bt.dataset.a,bt.dataset.v,CTX)});
