@@ -58,7 +58,7 @@ button{font:inherit;color:inherit}
 .sc .ar{font-size:11px;color:#7a88a8;width:10px}
 .it{border:1px solid #e6ebf5;border-radius:10px;padding:7px 8px;margin:5px 0;background:#fbfcff}
 .it.done{background:#f1faf4;border-color:#cfe9d8}
-.nab{flex:none;border:1px solid #c9d2e6;background:#fff;color:#7a87a6;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px;cursor:pointer;margin-left:4px}
+.nab{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border:1.5px solid #c9d2e6;background:#fff;color:#8a96b3;border-radius:50%;font-size:13px;line-height:1;font-weight:700;padding:0;cursor:pointer;margin-left:5px;vertical-align:middle}
 .nab.on{background:#6b7893;color:#fff;border-color:#6b7893}
 .it.na{background:#f1f2f5;border-style:dashed;opacity:.6}.it.na .tt b{text-decoration:line-through;color:#8791a8}.it.na .cb{opacity:.4;pointer-events:none}
 .it.here{box-shadow:0 0 0 2px #f2c200;background:#fffbe6}
@@ -388,8 +388,8 @@ function drawCk(){
       const dn2=isDone(i.id),mm=S[DOC.id+'|m|'+i.id],has=mm&&(mm.t||'').trim(),mo=OPEN['m|'+i.id];
       const na=isNA(i.id);h+='<div class="it'+(dn2&&!na?' done':'')+(na?' na':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b>'+esc(i.t)+'</b>'
         +(i.pt?'<span class="chip '+((i.c||[]).includes('가감')?'c-adj':'c-pt')+'">'+esc(i.pt)+'</span>':'')
-        +(i.c||[]).filter(c=>c!=='가감').map(c=>'<span class="chip '+({필수:'c-req',시스템:'c-sys',서류:'c-doc'}[c]||'c-pt')+'">'+esc(c)+'</span>').join('')+'</div>'
-        +'<button class="nab'+(na?' on':'')+'" data-na="'+i.id+'" title="'+(na?'해당 없음 취소':'확인할 필요 없음(해당 없음)으로 표시')+'">'+(na?'해당없음 ✓':'해당없음')+'</button><button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
+        +(i.c||[]).filter(c=>c!=='가감').map(c=>'<span class="chip '+({필수:'c-req',시스템:'c-sys',서류:'c-doc'}[c]||'c-pt')+'">'+esc(c)+'</span>').join('')+'<button class="nab'+(na?' on':'')+'" data-na="'+i.id+'" title="'+(na?'해당 없음 취소':'확인할 필요 없음(해당 없음)으로 표시')+'">⊘</button></div>'
+        +'<button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
         +(i.d?'<div class="dd" data-dd="'+i.id+'">'+annHtml(i.d,S[DOC.id+'|a|'+i.id])+'</div>':'')
         +((i.pp&&i.pp.length)?'<div class="pl">'+i.pp.map(x=>'<button data-go="'+x[1]+'">'+esc(x[0])+' · '+x[1]+'쪽</button>').join('')+'</div>':'')
         +atHtml(i)
