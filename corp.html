@@ -143,7 +143,7 @@ button{font:inherit;color:inherit}
 <div id="vw" data-pane="pdf">
  <div id="vt"><button class="bk" id="vb">← 목록</button><h3 id="vtt"></h3>
   <div class="seg"><button data-p="pdf" class="on">공고</button><button data-p="ck">체크리스트</button></div>
-  <button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
+  <button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
  <div id="body"><div id="pdfs"><div id="msg"></div></div><div id="spl" title="끌어서 너비 조절 · 더블클릭: 기본 너비"></div>
   <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
    <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button></div></div>
@@ -363,6 +363,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.open){const [r,i]=t.dataset.open.split('|');openDoc(r,+i);return}
   if(t.dataset.fopen){const [r,i]=t.dataset.fopen.split('|'),rr=MAN.find(x=>x.id===r),f=rr&&rr.pub[+i];if(!f)return;const k=pnk(r,f)+'|f|n';
     openFile({title:f.name,ext:f.ext,name:f.name,href:f.path,note:S[k]&&S[k].t||'',save:t=>{setS(k,{t:t});return Promise.resolve()},after:()=>home()});return}
+  if(t.id==='hdl'){dlChecked();return}
   if(t.id==='fvb'){history.back();return}
   if(t.id==='fvdl'){fvDownload();return}
   if(t.dataset.cb){const k=DOC.id+'|c|'+t.dataset.cb;setS(k,{v:isDone(t.dataset.cb)?0:1});drawCk();return}
@@ -663,6 +664,24 @@ async function vZip(file){
   }catch(e){zs('zip 올리기 실패: '+(e&&e.code||e&&e.message||e))}
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='zipin'&&t.files[0]){vZip(t.files[0]);t.value=''}});
+
+/* ===== 확인본 PDF 받기 (형광펜 포함) ===== */
+async function dlChecked(){
+  if(!DOC)return;const b=$('hdl');b.disabled=true;toast('확인본을 만드는 중…');
+  try{
+    await loadScript('corp/lib/pdf-lib.min.js');const {PDFDocument,rgb,BlendMode}=PDFLib;
+    const buf=await (await fetch(DOC.path)).arrayBuffer();const d=await PDFDocument.load(buf,{ignoreEncryption:true});
+    const pages=d.getPages(),list=allHL();let n=0;
+    list.forEach(x=>{const o=x[1],pg=pages[o.p-1];if(!pg)return;
+      const cb=pg.getCropBox?pg.getCropBox():{x:0,y:0,width:pg.getWidth(),height:pg.getHeight()};
+      const m=/^#?([0-9a-f]{6})$/i.exec(o.c||'');const hx=m?m[1]:'ffe94d';const col=rgb(parseInt(hx.slice(0,2),16)/255,parseInt(hx.slice(2,4),16)/255,parseInt(hx.slice(4,6),16)/255);
+      o.r.forEach(q=>{pg.drawRectangle({x:cb.x+q[0]*cb.width,y:cb.y+cb.height-(q[1]+q[3])*cb.height,width:q[2]*cb.width,height:q[3]*cb.height,color:col,opacity:.6,blendMode:BlendMode.Multiply});n++})});
+    const out=await d.save();const z=new Date(),ds=z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0');
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out],{type:'application/pdf'}));a.download='공고내용확인용_'+ds+'.pdf';document.body.appendChild(a);a.click();a.remove();
+    toast(n?'형광펜 '+n+'곳이 칠해진 확인본을 받았습니다':'형광펜이 없어 원본 그대로 받았습니다');
+  }catch(e){toast('만들지 못했습니다 ('+(e&&e.message||e)+')')}
+  b.disabled=false;
+}
 /* ===== 뒤로가기 ===== */
 let hst=false,skip=0;
 function hpush(){if(!hst){history.pushState({corp:1},'');hst=true}}
