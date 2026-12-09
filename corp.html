@@ -58,6 +58,9 @@ button{font:inherit;color:inherit}
 .sc .ar{font-size:11px;color:#7a88a8;width:10px}
 .it{border:1px solid #e6ebf5;border-radius:10px;padding:7px 8px;margin:5px 0;background:#fbfcff}
 .it.done{background:#f1faf4;border-color:#cfe9d8}
+.nab{flex:none;border:1px solid #c9d2e6;background:#fff;color:#7a87a6;border-radius:999px;font-size:11px;font-weight:700;padding:2px 8px;cursor:pointer;margin-left:4px}
+.nab.on{background:#6b7893;color:#fff;border-color:#6b7893}
+.it.na{background:#f1f2f5;border-style:dashed;opacity:.6}.it.na .tt b{text-decoration:line-through;color:#8791a8}.it.na .cb{opacity:.4;pointer-events:none}
 .it.here{box-shadow:0 0 0 2px #f2c200;background:#fffbe6}
 .ih{display:flex;align-items:flex-start;gap:8px}
 .cb{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #b9c5e0;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;line-height:1;padding:0;margin-top:1px}
@@ -174,7 +177,7 @@ body.rzing{user-select:none;cursor:col-resize}
   <span class="hm" id="hm"></span><button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
  <div id="body"><div id="pdfs"><div id="msg"></div></div><div id="spl" title="끌어서 너비 조절 · 더블클릭: 기본 너비"></div>
   <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
-   <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button></div></div>
+   <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button><button data-f="na">해당없음</button></div></div>
   <div id="ckl"></div></div></div>
 </div>
 <div id="fv"><div id="fvt"><button class="bk" id="fvb">← 목록</button><h3 id="fvtt"></h3><button class="ob dl" id="fvdl">받기</button></div>
@@ -369,23 +372,24 @@ function itemsOf(){
   return secs;
 }
 const isDone=id=>!!(S[DOC.id+'|c|'+id]&&S[DOC.id+'|c|'+id].v);
+const isNA=id=>!!(S[DOC.id+'|n|'+id]&&S[DOC.id+'|n|'+id].v);
 function drawCk(){
   if(!DOC)return;
   if(document.activeElement&&document.activeElement.classList&&document.activeElement.classList.contains('mt')){clearTimeout(drawCk.w);drawCk.w=setTimeout(drawCk,800);return}const secs=itemsOf();let tot=0,dn=0,h='';
-  secs.forEach(s=>s.items.forEach(i=>{tot++;if(isDone(i.id))dn++}));
+  secs.forEach(s=>s.items.forEach(i=>{if(isNA(i.id))return;tot++;if(isDone(i.id))dn++}));
   $('ckt').textContent=(CK[DOC.id]?'체크리스트':'내 체크리스트')+' · '+dn+' / '+tot;
   $('bar').style.width=(tot?dn*100/tot:0)+'%';
   secs.forEach((s,si)=>{
-    const key=DOC.id+'|'+si,items=s.items.filter(i=>FLT==='all'||(FLT==='done')===isDone(i.id));
-    const sd=s.items.filter(i=>isDone(i.id)).length,open=OPEN[key]!==false;
-    h+='<div class="sc" data-sec="'+key+'"><span class="ar">'+(open?'▼':'▶')+'</span>'+esc(s.t)+' <small>'+sd+'/'+s.items.length+'</small></div>';
+    const key=DOC.id+'|'+si,items=s.items.filter(i=>FLT==='all'||(FLT==='na'?isNA(i.id):FLT==='done'?isDone(i.id)&&!isNA(i.id):!isDone(i.id)&&!isNA(i.id)));
+    const sd=s.items.filter(i=>isDone(i.id)&&!isNA(i.id)).length,sn=s.items.filter(i=>!isNA(i.id)).length,open=OPEN[key]!==false;
+    h+='<div class="sc" data-sec="'+key+'"><span class="ar">'+(open?'▼':'▶')+'</span>'+esc(s.t)+' <small>'+sd+'/'+sn+(sn<s.items.length?' · 해당없음 '+(s.items.length-sn):'')+'</small></div>';
     if(!open)return;
     items.forEach(i=>{
       const dn2=isDone(i.id),mm=S[DOC.id+'|m|'+i.id],has=mm&&(mm.t||'').trim(),mo=OPEN['m|'+i.id];
-      h+='<div class="it'+(dn2?' done':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b>'+esc(i.t)+'</b>'
+      const na=isNA(i.id);h+='<div class="it'+(dn2&&!na?' done':'')+(na?' na':'')+'" data-id="'+i.id+'" data-pp="'+(i.pp||[]).map(x=>x[1]).join(',')+'"><div class="ih"><button class="cb" data-cb="'+i.id+'" title="확인 체크">'+(dn2?'✓':'')+'</button><div class="tt" data-go="'+(i.pp&&i.pp[0]?i.pp[0][1]:'')+'"><b>'+esc(i.t)+'</b>'
         +(i.pt?'<span class="chip '+((i.c||[]).includes('가감')?'c-adj':'c-pt')+'">'+esc(i.pt)+'</span>':'')
         +(i.c||[]).filter(c=>c!=='가감').map(c=>'<span class="chip '+({필수:'c-req',시스템:'c-sys',서류:'c-doc'}[c]||'c-pt')+'">'+esc(c)+'</span>').join('')+'</div>'
-        +'<button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
+        +'<button class="nab'+(na?' on':'')+'" data-na="'+i.id+'" title="'+(na?'해당 없음 취소':'확인할 필요 없음(해당 없음)으로 표시')+'">'+(na?'해당없음 ✓':'해당없음')+'</button><button class="mm'+(has?' has':'')+'" data-mm="'+i.id+'" title="메모">📝</button>'+(i.mine?'<button class="xd" data-xd="'+i.xid+'" title="삭제">✕</button>':'')+'</div>'
         +(i.d?'<div class="dd" data-dd="'+i.id+'">'+annHtml(i.d,S[DOC.id+'|a|'+i.id])+'</div>':'')
         +((i.pp&&i.pp.length)?'<div class="pl">'+i.pp.map(x=>'<button data-go="'+x[1]+'">'+esc(x[0])+' · '+x[1]+'쪽</button>').join('')+'</div>':'')
         +atHtml(i)
@@ -406,6 +410,7 @@ document.addEventListener('click',e=>{
   if(t.id==='hdl'){dlChecked();return}
   if(t.id==='fvb'){history.back();return}
   if(t.id==='fvdl'){fvDownload();return}
+  if(t.dataset.na){const k=DOC.id+'|n|'+t.dataset.na;setS(k,{v:isNA(t.dataset.na)?0:1});drawCk();return}
   if(t.dataset.cb){const k=DOC.id+'|c|'+t.dataset.cb;setS(k,{v:isDone(t.dataset.cb)?0:1});drawCk();return}
   if(t.dataset.mm){OPEN['m|'+t.dataset.mm]=!OPEN['m|'+t.dataset.mm];drawCk();const x=document.querySelector('[data-mt="'+t.dataset.mm+'"]');if(x)x.focus();return}
   if(t.dataset.xd){setS(DOC.id+'|x|'+t.dataset.xd,Object.assign({},S[DOC.id+'|x|'+t.dataset.xd],{d:1}));drawCk();return}
