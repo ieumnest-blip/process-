@@ -531,8 +531,7 @@ function ftShow(){
 document.addEventListener('selectionchange',()=>{if(HM)return;clearTimeout(ftShow.t);ftShow.t=setTimeout(ftShow,60)});
 FT.addEventListener('pointerdown',e=>e.preventDefault());
 FT.addEventListener('mousedown',e=>e.preventDefault());
-FT.addEventListener('click',e=>{
-  const bt=e.target.closest('button');if(!bt||!CTX)return;const a=bt.dataset.a,v=bt.dataset.v,c=CTX;
+function applyTool(a,v,c){
   if(c.k==='pdf'){const o=PG[c.n-1],rects=rectsOf(c.r,o.el.getBoundingClientRect());
     if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pu'||a==='pw'||a==='ps')addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');else if(a==='x')delHLrects(c.n,rects);
     getSelection().removeAllRanges();ftHide();return}
@@ -559,7 +558,10 @@ FT.addEventListener('click',e=>{
     memoSave(mt);
     if(a==='hl'){const itEl=mt.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);mirror(txt,pp,v,Date.now())}
     return}
-});
+}
+FT.addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt||!CTX)return;applyTool(bt.dataset.a,bt.dataset.v,CTX)});
+$('ck').addEventListener('pointerup',()=>{if(!HM)return;setTimeout(()=>{const c=ctxOf();if(!c||c.k==='pdf')return;let a,v;
+  if(HM==='x')a='x';else if(HM[0]==='#'){a='hl';v=HM}else{const m=HM.split(':');a=m[0];v=m[1]}applyTool(a,v,c)},0)});
 /* ===== 공고 / 체크리스트 너비 조절 ===== */
 let CKW=+localStorage.getItem('bpv-corp-w')||430,sdrag=false;
 function setCkW(w){const bw=$('body').clientWidth||1000;w=Math.max(260,Math.min(bw-240,w));CKW=w;document.documentElement.style.setProperty('--ckw',w+'px')}
