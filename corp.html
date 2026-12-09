@@ -151,7 +151,7 @@ button{font:inherit;color:inherit}
 #hm button{width:24px;height:24px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9c6e4;cursor:pointer;padding:0;font-weight:800;font-size:12px;line-height:1;color:#34446b;background:#fff}
 #hm button.on{box-shadow:0 0 0 3px #22336b}
 #hm .hmt{font-size:11.5px;color:#5a6a8d;font-weight:700;margin:0 2px}
-body.hmode #pdfs .tl span{cursor:crosshair}
+
 #hp{position:fixed;z-index:200000;display:none}#hp.on{display:block}
 #hp button{border:0;border-radius:999px;background:#d6453a;color:#fff;font-weight:700;font-size:13px;padding:7px 14px;cursor:pointer;box-shadow:0 4px 14px rgba(10,20,50,.4)}
 .rg{position:absolute;top:8px;bottom:8px;right:-6px;width:12px;cursor:col-resize;z-index:3;touch-action:none}
@@ -176,7 +176,7 @@ body.rzing{user-select:none;cursor:col-resize}
 <div id="vw" data-pane="pdf">
  <div id="vt"><button class="bk" id="vb">← 목록</button><h3 id="vtt"></h3>
   <div class="seg"><button data-p="pdf" class="on">공고</button><button data-p="ck">체크리스트</button></div>
-  <span class="hm" id="hm"></span><button class="ob" id="hdl" title="형광펜이 칠해진 공고 PDF 받기">📥 확인본 받기</button><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
+  <span class="hm" id="hm"></span><button class="zb" id="zo" title="축소">−</button><span id="pgi">1 / 1</span><button class="zb" id="zi" title="확대">＋</button></div>
  <div id="body"><div id="pdfs"><div id="msg"></div></div><div id="spl" title="끌어서 너비 조절 · 더블클릭: 기본 너비"></div>
   <div id="ck"><div id="ckh"><h4><span id="ckt">체크리스트</span></h4><div class="bar"><i id="bar"></i></div>
    <div class="flt"><button data-f="all" class="on">전체</button><button data-f="todo">미확인</button><button data-f="done">확인함</button><button data-f="na">해당없음</button></div></div>
@@ -413,7 +413,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.open){const [r,i]=t.dataset.open.split('|');openDoc(r,+i);return}
   if(t.dataset.fopen){const [r,i]=t.dataset.fopen.split('|'),rr=MAN.find(x=>x.id===r),f=rr&&rr.pub[+i];if(!f)return;const k=pnk(r,f)+'|f|n';
     openFile({title:f.name,ext:f.ext,name:f.name,href:f.path,note:S[k]&&S[k].t||'',save:t=>{setS(k,{t:t});return Promise.resolve()},after:()=>home()});return}
-  if(t.id==='hdl'){dlChecked();return}
   if(t.id==='fvb'){history.back();return}
   if(t.id==='fvdl'){fvDownload();return}
   if(t.dataset.na){const k=DOC.id+'|n|'+t.dataset.na;setS(k,{v:isNA(t.dataset.na)?0:1});drawCk();return}
@@ -467,7 +466,7 @@ function memoSave(el){clearTimeout(memoSave.t);memoSave.t=setTimeout(()=>{const 
 const HK=()=>DOC.id+'|h|';
 function allHL(){const r=[];Object.keys(S).forEach(k=>{if(k.startsWith(HK())&&!S[k].d)r.push([k,S[k]])});return r}
 function drawHL(n){
-  if(!DOC)return;const list=allHL();
+  return;if(!DOC)return;const list=allHL();
   (n?[n]:PG.map((_,i)=>i+1)).forEach(p=>{const o=PG[p-1];if(!o)return;const hl=o.el.querySelector('.hl');if(!hl)return;
     hl.innerHTML=list.filter(x=>x[1].p===p).map(x=>{const o2=x[1],t=o2.t;
       if(t==='s')return '<u class="mk" data-g="'+esc(o2.g||'')+'">'+o2.r.map(q=>'<svg viewBox="0 0 24 24" style="left:'+q[0]*100+'%;top:'+q[1]*100+'%;width:'+q[2]*100+'%;height:'+q[3]*100+'%"><path d="'+STAR+'" fill="none" stroke="'+o2.c+'" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>').join('')+'</u>';
@@ -511,12 +510,7 @@ async function locate(text,pages){
     for(let L=Math.min(N.length,60);L>=8;L--){for(let st=0;st+L<=N.length;st++){const i=ix.str.indexOf(N.substr(st,L));if(i>=0)return [{n,ix,a:i,b:i+L,full:false}]}}}
   return [];
 }
-async function mirror(text,pages,color,g){
-  const hit=await locate(text,pages);
-  if(!hit.length){toast('공고 본문에서 같은 문구를 찾지 못해 여기에만 칠했습니다');return}
-  const h=hit[0],o=PG[h.n-1],rects=rectsOf(rangeFor(h.ix,h.a,h.b),o.el.getBoundingClientRect());
-  addHL(h.n,rects,color,g);toast(h.full?('공고 '+h.n+'쪽에도 칠했습니다'):('일부 문구만 일치 — 공고 '+h.n+'쪽에 칠했습니다'));
-}
+async function mirror(){}
 /* 떠 있는 도구줄 */
 const FT=$('ft');let CTX=null;
 FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button>'+FGC.map(c=>'<button class="sq nl" data-a="u" data-v="'+c+'" title="밑줄 색"><u style="text-decoration-color:'+c+';text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button>').join('')+'<button class="sq nl" data-a="w" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq nl" data-a="s" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><button class="sq nl" data-a="us" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq nl" data-a="ws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><span class="sep pd"></span><button class="sq pd" data-a="pus" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq pd" data-a="pws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><button class="sq pd" data-a="pu" data-v="#d6232a" title="빨간 밑줄"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pu" data-v="#1a56db" title="파란 밑줄"><u style="text-decoration-color:#1a56db;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pw" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq pd" data-a="ps" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
@@ -530,7 +524,7 @@ function ctxOf(){
 }
 function ftHide(){FT.classList.remove('on');CTX=null}
 function ftShow(){
-  CTX=ctxOf();if(!CTX){FT.classList.remove('on');return}
+  CTX=ctxOf();if(CTX&&CTX.k==='pdf')CTX=null;if(!CTX){FT.classList.remove('on');return}
   FT.classList.toggle('pdfm',CTX.k==='pdf');FT.classList.add('on');
   const b=CTX.r.getBoundingClientRect(),w=FT.offsetWidth,h=FT.offsetHeight;
   let x=b.left+b.width/2-w/2,y=b.top-h-8;if(y<4)y=b.bottom+8;
@@ -782,25 +776,9 @@ HMB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 function rangeRects(range){const out=[];PG.forEach((o,i)=>{if(!o.tl||!range.intersectsNode(o.tl))return;const tr=document.createRange();tr.selectNodeContents(o.tl);const r2=range.cloneRange();
   if(r2.compareBoundaryPoints(Range.START_TO_START,tr)<0)r2.setStart(tr.startContainer,tr.startOffset);if(r2.compareBoundaryPoints(Range.END_TO_END,tr)>0)r2.setEnd(tr.endContainer,tr.endOffset);
   const rc=rectsOf(r2,o.el.getBoundingClientRect());if(rc.length)out.push([i+1,rc])});return out}
-function hmApply(){const sl=getSelection();if(!HM||!sl||sl.isCollapsed||!sl.rangeCount)return false;const rr=rangeRects(sl.getRangeAt(0));if(!rr.length)return false;
+function hmApply(){return false;const sl=getSelection();if(!HM||!sl||sl.isCollapsed||!sl.rangeCount)return false;const rr=rangeRects(sl.getRangeAt(0));if(!rr.length)return false;
   const g=Date.now();rr.forEach(a=>{if(HM==='x')delHLrects(a[0],a[1]);else if(HM[0]==='#')addHL(a[0],a[1],HM,g);else{const m=HM.split(':');if(m[0]==='us'){addHL(a[0],a[1],m[1],g,'u');addHL(a[0],a[1],m[1],g,'s')}else addHL(a[0],a[1],m[1],g,m[0])}});sl.removeAllRanges();ftHide();return true}
-/* ===== 형광펜을 눌러서 지우기 ===== */
-const HP=document.createElement('div');HP.id='hp';HP.innerHTML='<button>🗑 이 형광펜 지우기</button>';document.body.appendChild(HP);
-let hpK=null,hpd=null;
-const hpHide=()=>{HP.classList.remove('on');hpK=null};
-box().addEventListener('pointerdown',e=>{hpd=[e.clientX,e.clientY];hpHide()});
-box().addEventListener('scroll',hpHide);
-box().addEventListener('pointerup',e=>{
-  const mvd=!hpd||Math.hypot(e.clientX-hpd[0],e.clientY-hpd[1])>4,cx=e.clientX,cy=e.clientY,tg=e.target;
-  setTimeout(()=>{const sl=getSelection();if(sl&&!sl.isCollapsed){hmApply();return}if(mvd)return;const pg=tg.closest&&tg.closest('.pg');if(!pg)return;
-    const n=+pg.dataset.n,r=pg.getBoundingClientRect(),x=(cx-r.left)/r.width,y=(cy-r.top)/r.height;
-    const hit=allHL().find(h=>h[1].p===n&&h[1].r.some(q=>x>=q[0]-.003&&x<=q[0]+q[2]+.003&&y>=q[1]-.003&&y<=q[1]+q[3]+.003));if(!hit)return;
-    if(HM==='x'){delGroup(hit[1].g,hit[0]);return}if(HM)return;
-    hpK=hit;HP.classList.add('on');HP.style.left=Math.max(4,Math.min(innerWidth-HP.offsetWidth-4,cx-HP.offsetWidth/2))+'px';HP.style.top=Math.max(4,Math.min(innerHeight-HP.offsetHeight-4,cy+14))+'px'},0)});
-HP.addEventListener('pointerdown',e=>e.stopPropagation());
-HP.addEventListener('click',()=>{if(hpK){delGroup(hpK[1].g,hpK[0]);toast('형광펜을 지웠습니다')}hpHide()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hpHide()},true);
-
+const hpHide=()=>{};
 /* ===== 끌어다 놓아 첨부 ===== */
 const hasFiles=e=>e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files');
 const clrDz=()=>document.querySelectorAll('.dz').forEach(x=>x.classList.remove('dz'));
