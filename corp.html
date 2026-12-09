@@ -439,8 +439,8 @@ function annHtml(text,a){
   for(let i=0;i<P.length-1;i++){
     const s0=P[i],e0=P[i+1];if(e0<=s0)continue;const seg=text.slice(s0,e0);let st='';
     R.forEach(x=>{if(x.s<=s0&&x.e>=e0){if(x.k==='hl')st+='background:'+x.v+';';else if(x.k==='fg')st+='color:'+x.v+';';else if(x.k==='b')st+='font-weight:800;';else if(x.k==='w')st+='text-decoration:underline;text-decoration-style:wavy;text-decoration-color:'+x.v+';text-decoration-thickness:1.5px;';else if(x.k==='u')st+='text-decoration:underline;'+(/^#/.test(x.v)?'text-decoration-color:'+x.v+';text-decoration-thickness:2px;':'')}});
-    R.forEach(x=>{if(x.k==='s'&&x.s===s0)h+='<span class="stm" style="color:'+x.v+'">☆</span>'});
     h+=st?'<span class="ann" style="'+st+'">'+esc(seg)+'</span>':esc(seg);
+    R.forEach(x=>{if(x.k==='s'&&x.e===e0)h+='<span class="stm" style="color:'+x.v+'">☆</span>'});
   }
   return h;
 }
@@ -470,7 +470,7 @@ function drawHL(n){
 }
 const STAR='M12 2.5l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.6 5.9 21.1l1.4-6.8L2.2 9.6l6.9-.8z';
 function addHL(p,rects,c,g,t){if(!rects.length)return;const o=PG[p-1];let r=rects;
-  if(t==='s'){const q=rects[0],W=o.el.clientWidth||1,H=o.el.clientHeight||1,h=Math.min(.06,q[3]*1.5),w=h*H/W;r=[[+Math.min(.04,Math.max(.004,q[0]-w*1.1)).toFixed(4),+(q[1]-(h-q[3])/2).toFixed(4),+w.toFixed(4),+h.toFixed(4)]]}
+  if(t==='s'){const q=rects[rects.length-1],W=o.el.clientWidth||1,H=o.el.clientHeight||1,h=Math.min(.06,q[3]*1.5),w=h*H/W;r=[[+Math.min(.97-w,q[0]+q[2]+.004).toFixed(4),+(q[1]-(h-q[3])/2).toFixed(4),+w.toFixed(4),+h.toFixed(4)]]}
   setS(HK()+g+(t?t:'')+'-'+p,Object.assign({p,r,c,g:String(g)},t?{t}:{}));drawHL(p)}
 function markApply(kind,color,rr,g){rr.forEach(a=>addHL(a[0],a[1],color,g,kind))}
 function delHLg(g){const ps=new Set();Object.keys(S).forEach(k=>{if(k.startsWith(HK())&&!S[k].d&&String(S[k].g)===String(g)){ps.add(S[k].p);setS(k,Object.assign({},S[k],{d:1}))}});ps.forEach(drawHL)}
@@ -513,7 +513,7 @@ async function mirror(text,pages,color,g){
 }
 /* 떠 있는 도구줄 */
 const FT=$('ft');let CTX=null;
-FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button>'+FGC.map(c=>'<button class="sq nl" data-a="u" data-v="'+c+'" title="밑줄 색"><u style="text-decoration-color:'+c+';text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button>').join('')+'<button class="sq nl" data-a="w" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq nl" data-a="s" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><span class="sep pd"></span><button class="sq pd" data-a="pu" data-v="#d6232a" title="빨간 밑줄"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pu" data-v="#1a56db" title="파란 밑줄"><u style="text-decoration-color:#1a56db;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pw" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq pd" data-a="ps" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
+FT.innerHTML=HLC.map(c=>'<button data-a="hl" data-v="'+c+'" style="background:'+c+'" title="형광펜"></button>').join('')+'<span class="sep nl"></span>'+FGC.map(c=>'<button class="nl" data-a="fg" data-v="'+c+'" style="color:'+c+'" title="글자색">A</button>').join('')+'<button class="sq nl" data-a="b" title="굵게"><b>B</b></button>'+FGC.map(c=>'<button class="sq nl" data-a="u" data-v="'+c+'" title="밑줄 색"><u style="text-decoration-color:'+c+';text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button>').join('')+'<button class="sq nl" data-a="w" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq nl" data-a="s" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><button class="sq nl" data-a="us" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq nl" data-a="ws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><span class="sep pd"></span><button class="sq pd" data-a="pus" data-v="#d6232a" title="빨간 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2px">U</u>☆</button><button class="sq pd" data-a="pws" data-v="#d6232a" title="빨간 물결 밑줄 + 뒤에 별표(한 번에)" style="color:#d6232a;width:40px"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u>☆</button><button class="sq pd" data-a="pu" data-v="#d6232a" title="빨간 밑줄"><u style="text-decoration-color:#d6232a;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pu" data-v="#1a56db" title="파란 밑줄"><u style="text-decoration-color:#1a56db;text-decoration-thickness:2.5px;text-underline-offset:2px">U</u></button><button class="sq pd" data-a="pw" data-v="#d6232a" title="빨간 물결 밑줄"><u style="text-decoration-style:wavy;text-decoration-color:#d6232a;text-decoration-thickness:1.5px">~</u></button><button class="sq pd" data-a="ps" data-v="#d6232a" title="별표 ☆ 붙이기" style="color:#d6232a">☆</button><span class="sep"></span><button class="sq" data-a="x" title="서식·형광펜 지우기 (칠한 글자를 선택한 뒤 누르세요)">⌫</button>';
 function ctxOf(){
   const s=getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;const r=s.getRangeAt(0),a=r.commonAncestorContainer,el=a.nodeType===1?a:a.parentElement;if(!el||!el.closest)return null;
   const tl=el.closest('.tl');if(tl)return {k:'pdf',r:r.cloneRange(),n:+tl.parentElement.dataset.n};
@@ -535,16 +535,17 @@ FT.addEventListener('mousedown',e=>e.preventDefault());
 function applyTool(a,v,c){
   if(c.k==='pdf'){const o=PG[c.n-1],rects=rectsOf(c.r,o.el.getBoundingClientRect());
     if(!rects.length&&a!=='x'){toast('선택한 글자 위치를 찾지 못했습니다. 한 줄씩 다시 선택해 주세요');getSelection().removeAllRanges();ftHide();return}
-    if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pu'||a==='pw'||a==='ps'){addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');toast(a==='ps'?'별표를 붙였습니다':'밑줄을 넣었습니다 ('+c.n+'쪽)')}else if(a==='x')delHLrects(c.n,rects);
+    if(a==='hl')addHL(c.n,rects,v,Date.now());else if(a==='pus'||a==='pws'){const g=Date.now();addHL(c.n,rects,v,g,a==='pus'?'u':'w');addHL(c.n,rects,v,g,'s');toast('밑줄과 별표를 넣었습니다 ('+c.n+'쪽)')}else if(a==='pu'||a==='pw'||a==='ps'){addHL(c.n,rects,v,Date.now(),a==='pu'?'u':a==='pw'?'w':'s');toast(a==='ps'?'별표를 붙였습니다':'밑줄을 넣었습니다 ('+c.n+'쪽)')}else if(a==='x')delHLrects(c.n,rects);
     getSelection().removeAllRanges();ftHide();return}
   if(c.k==='dd'){
     const pre=document.createRange();pre.selectNodeContents(c.dd);pre.setEnd(c.r.startContainer,c.r.startOffset);
     const s0=pre.toString().length,txt=c.r.toString(),e0=s0+txt.length,key=DOC.id+'|a|'+c.id;
     let R=((S[key]&&S[key].r)||[]).map(x=>Object.assign({},x));const gs=new Set();
-    const kinds=a==='x'?['hl','fg','b','u','w','s']:a==='hl'?['hl']:a==='fg'?['fg']:a==='u'?['u']:a==='w'?['u','w']:a==='s'?['s']:[];
+    const kinds=a==='x'?['hl','fg','b','u','w','s']:a==='hl'?['hl']:a==='fg'?['fg']:a==='u'?['u']:a==='w'?['u','w']:a==='s'?['s']:a==='us'?['u','s']:a==='ws'?['u','w','s']:[];
     if(kinds.length){const nr=[];R.forEach(x=>{if(!kinds.includes(x.k)||x.e<=s0||x.s>=e0){nr.push(x);return}
       if(x.g)gs.add(x.g);if(x.s<s0)nr.push(Object.assign({},x,{e:s0}));if(x.e>e0)nr.push(Object.assign({},x,{s:e0}))});R=nr}
     let g=null;if(a==='hl'||a==='fg'||a==='b'||a==='u'||a==='w'||a==='s'){g=Date.now();const n={s:s0,e:e0,k:a,v:v||1};if(a==='hl')n.g=g;R.push(n)}
+    else if(a==='us'||a==='ws'){R.push({s:s0,e:e0,k:a==='us'?'u':'w',v:v});R.push({s:s0,e:e0,k:'s',v:v})}
     gs.forEach(delHLg);
     setS(key,{r:R});const itEl=c.dd.closest('.it'),pp=(itEl.dataset.pp||'').split(',').filter(Boolean).map(Number);
     getSelection().removeAllRanges();ftHide();drawCk();
@@ -553,7 +554,10 @@ function applyTool(a,v,c){
     const mt=c.mt;mt.focus();const sel=getSelection();sel.removeAllRanges();sel.addRange(c.r);
     document.execCommand('styleWithCSS',false,true);const txt=c.r.toString();
     if(a==='hl')document.execCommand('hiliteColor',false,v);else if(a==='fg')document.execCommand('foreColor',false,v);
-    else if(a==='b')document.execCommand('bold');else if(a==='s'){const r0=sel.getRangeAt(0).cloneRange();r0.collapse(true);sel.removeAllRanges();sel.addRange(r0);document.execCommand('insertHTML',false,'<span style="color:'+v+';font-weight:800">☆</span>&nbsp;')}
+    else if(a==='b')document.execCommand('bold');else if(a==='s'){const r0=sel.getRangeAt(0).cloneRange();r0.collapse(false);sel.removeAllRanges();sel.addRange(r0);document.execCommand('insertHTML',false,'&nbsp;<span style="color:'+v+';font-weight:800">☆</span>')}
+    else if(a==='us'||a==='ws'){if(document.queryCommandState('underline'))document.execCommand('underline');document.execCommand('underline');
+      const rg=sel.rangeCount&&sel.getRangeAt(0);if(rg)mt.querySelectorAll('u,[style*="underline"]').forEach(el=>{if(rg.intersectsNode(el)){el.style.textDecorationColor=v;el.style.textDecorationThickness='2px';if(a==='ws')el.style.textDecorationStyle='wavy'}});
+      const r1=sel.getRangeAt(0).cloneRange();r1.collapse(false);sel.removeAllRanges();sel.addRange(r1);document.execCommand('insertHTML',false,'&nbsp;<span style="color:'+v+';font-weight:800">☆</span>')}
     else if(a==='u'||a==='w'){if(document.queryCommandState('underline'))document.execCommand('underline');document.execCommand('underline');
       const rg=sel.rangeCount&&sel.getRangeAt(0);if(rg)mt.querySelectorAll('u,[style*="underline"]').forEach(el=>{if(rg.intersectsNode(el)){el.style.textDecorationColor=v||'#d6232a';el.style.textDecorationThickness='2px';if(a==='w')el.style.textDecorationStyle='wavy'}})}
     else if(a==='x'){document.execCommand('removeFormat');document.execCommand('hiliteColor',false,'transparent')}
@@ -764,7 +768,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if((DOC||FV)&
 
 /* 형광펜 모드: 색을 고르면 글자를 선택하는 즉시 칠해지고, 지우개 모드는 선택·클릭하는 즉시 지워짐 */
 let HM=null;
-const HMB=$('hm');HMB.innerHTML='<span class="hmt">바로 칠하기</span>'+HLC.map(c=>'<button data-hm="'+c+'" style="background:'+c+'" title="형광펜 모드 — 글자를 고르면 바로 칠해집니다"></button>').join('')+'<button data-hm="u:#d6232a" title="빨간 밑줄 모드" style="color:#d6232a"><u>U</u></button><button data-hm="w:#d6232a" title="빨간 물결 밑줄 모드" style="color:#d6232a">~</button><button data-hm="s:#d6232a" title="별표 모드 — 글자를 드래그하면 앞에 ☆가 붙습니다" style="color:#d6232a">☆</button><button data-hm="x" title="지우개 모드 — 칠한 부분을 누르거나 드래그하면 바로 지워집니다">⌫</button>';
+const HMB=$('hm');HMB.innerHTML='<span class="hmt">바로 칠하기</span>'+HLC.map(c=>'<button data-hm="'+c+'" style="background:'+c+'" title="형광펜 모드 — 글자를 고르면 바로 칠해집니다"></button>').join('')+'<button data-hm="u:#d6232a" title="빨간 밑줄 모드" style="color:#d6232a"><u>U</u></button><button data-hm="w:#d6232a" title="빨간 물결 밑줄 모드" style="color:#d6232a">~</button><button data-hm="us:#d6232a" title="빨간 밑줄+뒤에 별표 모드 — 드래그하면 한 번에" style="color:#d6232a"><u>U</u>☆</button><button data-hm="s:#d6232a" title="별표 모드 — 글자를 드래그하면 앞에 ☆가 붙습니다" style="color:#d6232a">☆</button><button data-hm="x" title="지우개 모드 — 칠한 부분을 누르거나 드래그하면 바로 지워집니다">⌫</button>';
 HMB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.hm;HM=HM===v?null:v;
   HMB.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.hm===HM));document.body.classList.toggle('hmode',!!HM);hpHide();ftHide();getSelection().removeAllRanges();
   if(HM)toast(HM==='x'?'지우개 모드: 칠한 부분을 누르거나 드래그하세요':HM[0]==='#'?'형광펜 모드: 글자를 드래그하면 바로 칠해집니다':'표시 모드: 글자를 드래그하면 바로 표시됩니다')});
@@ -772,7 +776,7 @@ function rangeRects(range){const out=[];PG.forEach((o,i)=>{if(!o.tl||!range.inte
   if(r2.compareBoundaryPoints(Range.START_TO_START,tr)<0)r2.setStart(tr.startContainer,tr.startOffset);if(r2.compareBoundaryPoints(Range.END_TO_END,tr)>0)r2.setEnd(tr.endContainer,tr.endOffset);
   const rc=rectsOf(r2,o.el.getBoundingClientRect());if(rc.length)out.push([i+1,rc])});return out}
 function hmApply(){const sl=getSelection();if(!HM||!sl||sl.isCollapsed||!sl.rangeCount)return false;const rr=rangeRects(sl.getRangeAt(0));if(!rr.length)return false;
-  const g=Date.now();rr.forEach(a=>{if(HM==='x')delHLrects(a[0],a[1]);else if(HM[0]==='#')addHL(a[0],a[1],HM,g);else{const m=HM.split(':');addHL(a[0],a[1],m[1],g,m[0])}});sl.removeAllRanges();ftHide();return true}
+  const g=Date.now();rr.forEach(a=>{if(HM==='x')delHLrects(a[0],a[1]);else if(HM[0]==='#')addHL(a[0],a[1],HM,g);else{const m=HM.split(':');if(m[0]==='us'){addHL(a[0],a[1],m[1],g,'u');addHL(a[0],a[1],m[1],g,'s')}else addHL(a[0],a[1],m[1],g,m[0])}});sl.removeAllRanges();ftHide();return true}
 /* ===== 형광펜을 눌러서 지우기 ===== */
 const HP=document.createElement('div');HP.id='hp';HP.innerHTML='<button>🗑 이 형광펜 지우기</button>';document.body.appendChild(HP);
 let hpK=null,hpd=null;
