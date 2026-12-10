@@ -92,6 +92,7 @@ button,input,select{font:inherit;color:inherit}
 @media (min-width:760px){.card{flex-basis:calc(50% - 6px)}}
 @media (min-width:1180px){.card{flex-basis:calc(33.333% - 8px)}}
 .card.flash{animation:flash 1.2s ease}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0;flex:1;min-height:0}.duo1{min-width:0;display:flex;flex-direction:column;gap:12px;padding:0 8px}.duo1:first-child{padding-left:0;border-right:1px dashed var(--line)}.duo1:last-child{padding-right:0}.duo h2{font-size:15px}.duo .ttlrow{flex-wrap:wrap;gap:4px 6px}.duo .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none}}
 
@@ -572,8 +573,12 @@ function phSummary(){
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
   <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phhidview style="padding:3px 9px">숨긴 사진 보기</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
-  <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${i+1}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
+  <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${phIdx(c.id)}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
 }
+const PHDUO=["inv","panel"];
+const phIdx=id=>{const hasD=PHDUO.every(x=>D.pcats.some(c=>c.id===x)),key=x=>hasD&&x==="panel"?"inv":x,ks=[];D.pcats.forEach(c=>{if(!ks.includes(key(c.id)))ks.push(key(c.id))});return ks.indexOf(key(id))+1};
+function phCards(){const out=[],pc=D.pcats,a=pc.find(c=>c.id==="inv"),b=pc.find(c=>c.id==="panel");let done=false;
+  pc.forEach(c=>{if(a&&b&&PHDUO.includes(c.id)){if(done)return;done=true;const x=phCard(a),y=phCard(b);out.push({title:"사진 · "+a.name+" | "+b.name,html:`<div class="duo"><div class="duo1">${x.html}</div><div class="duo1">${y.html}</div></div>`})}else out.push(phCard(c))});return out}
 function phCard(c){
   const ex=exByCat(c.id),ph=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
   const grp=grpOn(c.id,ph);
@@ -589,7 +594,7 @@ const SRC_ORDER=["g2610","g2607","edu1","edu2","g2506","g2503","c24","c23"];
 const TABS=[
  {id:"hist",name:"일자별 변경",cards:()=>[tlTotal(),tlOverview(),...D.tl.map(tlCard)]},
  {id:"docs",name:"서류 작성법",cards:()=>D.docs.map(docCard),years:true},
- {id:"photo",name:"사진대지",cards:()=>[phSummary(),...D.pcats.map(phCard)]},
+ {id:"photo",name:"사진대지",cards:()=>[phSummary(),...phCards()]},
  {id:"check",name:"부적합 체크",cards:()=>[ckSummary(),...D.ck.map(ckCard)],years:true},
  {id:"ref",name:"핵심 수치",cards:()=>REF,years:true},
  {id:"src",name:"원문 보기",cards:()=>SRC_ORDER.filter(id=>D.pages[id]).map(srcCard)}
@@ -678,7 +683,7 @@ tracks.photo.addEventListener("click",e=>{
   const hx=e.target.closest("[data-phx]");if(hx){e.stopPropagation();const id=hx.closest("[data-ph]").dataset.ph;HID.add(id);store.set("bpv-hidph",[...HID]);applySite();return}
   const b=e.target.closest("[data-ph]");if(!b)return;
   const card=b.closest(".card");
-  const btns=[...card.querySelectorAll("[data-ph]")].filter(x=>!x.hidden);
+  const btns=[...(b.closest(".duo1")||card).querySelectorAll("[data-ph]")].filter(x=>!x.hidden);
   const mk=()=>btns.map(x=>{const p=PH.find(q=>q.id===x.dataset.ph);return {id:p.id,src:photoSrc(p.id),label:p.ex?"예시 · "+p.cap:`${p.site}${p.cap?" · "+p.cap:""}`}});
   const need=btns.map(x=>x.dataset.ph).filter(i=>i.startsWith("x_")&&!EXTRA[i]);
   if(need.length)ensureExtras(need).then(()=>openGallery(mk(),btns.indexOf(b),null));else openGallery(mk(),btns.indexOf(b),null);
@@ -690,7 +695,7 @@ const GP_OWNER="ieumnest@gmail.com";
 function refreshPhotos(){
   mvApply();calcSites();
   const cards=[...tracks.photo.children];
-  [phSummary(),...D.pcats.map(phCard)].forEach((c,i)=>{if(cards[i])cards[i].querySelector(".body").innerHTML=c.html});
+  [phSummary(),...phCards()].forEach((c,i)=>{if(cards[i])cards[i].querySelector(".body").innerHTML=c.html});
   const ss=tracks.photo.querySelector("#sitesel");if(ss){if(siteF&&!SITES.includes(siteF))siteF="";ss.value=siteF}
   drawPhAuth();applySite();loadPhotoNear();
   tracks.photo.querySelectorAll("[data-phadd]").forEach(b=>{b.hidden=!GPU});
