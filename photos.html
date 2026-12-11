@@ -50,6 +50,8 @@ body{padding:8px 10px 40px}
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
 .gc{cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
+.hm{padding:16px 18px}.hm h2{margin:0 0 4px;font-size:20px;color:#22336b}.hm .hs{margin:0 0 12px;color:#52617f;font-size:14px;line-height:1.9}.hw{display:flex;gap:12px;padding:11px 0;border-top:1px solid #e6ebf5}.hw .hn{flex:none;width:26px;height:26px;border-radius:50%;background:#22336b;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}.hw b{font-size:15px;color:#22336b}.hw p{margin:3px 0 0;font-size:13.5px;line-height:1.6;color:#44516f}
+#sites .sb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sb.sdrag{outline:2px dashed #3b6fd8;outline-offset:2px;transform:scale(1.07);box-shadow:0 4px 12px rgba(30,50,110,.3);cursor:grabbing}
 .gc:active{opacity:.85}
 .gc.gx{grid-column:1/-1;cursor:default}.gc.gx .gh{flex-wrap:wrap}.gxb{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:16px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:4px}.gc.gx .gc2{margin-left:auto}
 .gxb.on,.gxb.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}.gxb.red{color:#d6453a;border-color:#f0b8b3}.gxt{position:relative}.gxt.sel{outline:3px solid #3b6fd8;outline-offset:-3px}.gxt.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;font-weight:800;font-size:14px;line-height:22px;text-align:center}
@@ -122,7 +124,9 @@ function rotAll(){document.querySelectorAll('img[data-rf]').forEach(im=>{const f
 function rotSet(f,dg){const k=rkey(f),o={r:dg,u:Date.now()};ROT[k]=o;try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}if(window.__PR)window.__PR.set(k,o).catch(()=>{});rotAll();}
 function rotMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k];if(!v||typeof v.r!=='number')return;const o=ROT[k];if(!o||(v.u||0)>(o.u||0)){ROT[k]=v;ch=true}});if(ch){try{localStorage.setItem(RK,JSON.stringify(ROT))}catch(e){}rotAll();if($('lb').classList.contains('on')&&list[li])show();}}
 function prStart(){if(!window.__PR||prStart.on)return;prStart.on=true;window.__PR.watch(m=>{rotMerge(m);ckMerge(m);cpMerge(m)});
-  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));}
+  Object.keys(ROT).forEach(k=>window.__PR.set(k,ROT[k]).catch(()=>{}));Object.keys(CKO).forEach(k=>window.__PR.set('ck|'+k,CKO[k]).catch(()=>{}));Object.keys(CPO).forEach(k=>push('cp|'+k,CPO[k]));Object.keys(CUO).forEach(k=>push('cu|'+k,CUO[k]));if(SOO)push('so|v',SOO);}
+const SOV='bpv-sorder';let SOO=null;try{SOO=JSON.parse(localStorage.getItem(SOV)||'null')}catch(e){SOO=null}
+function sortSites(){if(!M||!SOO||!Array.isArray(SOO.o))return;const nm=cur>=0&&M.sites[cur]?M.sites[cur].name:null,ix=n=>{const i=SOO.o.indexOf(n);return i<0?9999:i};M.sites.sort((a,b)=>ix(a.name)-ix(b.name));if(nm)cur=M.sites.findIndex(x=>x.name===nm)}
 const DLV='bpv-del';let DEL={};try{DEL=JSON.parse(localStorage.getItem(DLV)||'{}')||{}}catch(e){DEL={}}
 const dkey=(sn,f)=>sn+'|'+f.replace(/\./g,'_');
 const isDel=(sn,f)=>!!(DEL[dkey(sn,f)]&&DEL[dkey(sn,f)].x);
@@ -133,7 +137,7 @@ function addExt(x){FSC={};const f='x_'+x.id;EXT[f]={t:x.t};let st=M.sites.find(q
   let g=st.groups.find(q=>q.id===x.gid);if(!g){g={id:x.gid,kind:x.gid[0]==='d'?'date':'num',title:x.title||'',photos:[],all:[]};st.groups.push(g);st.groups.sort((a,b)=>(a.kind==='num'?0:1)-(b.kind==='num'?0:1)||(a.kind==='num'?(+a.id.slice(1)-+b.id.slice(1)):a.id.localeCompare(b.id)))}
   else if(!g.title&&x.title)g.title=x.title;
   if(!g.all)g.all=g.photos.slice();if(!g.all.includes(f)){g.all.push(f);g.photos.push(f)}}
-function tryExt(){if(!M||!window.__PX||tryExt.on)return;tryExt.on=true;window.__PX.list().then(a=>{a.sort((x,y)=>x.ts-y.ts).forEach(addExt);applyDel();drawSites();drawSite()}).catch(e=>console.warn('추가 사진 불러오기 실패',e))}
+function tryExt(){if(!M||!window.__PX||tryExt.on)return;tryExt.on=true;window.__PX.list().then(a=>{a.sort((x,y)=>x.ts-y.ts).forEach(addExt);applyDel();sortSites();drawSites();drawSite()}).catch(e=>console.warn('추가 사진 불러오기 실패',e))}
 window.addEventListener('px-ready',tryExt);
 function authUI(){const d=$('delB');if(d)d.hidden=!PU;if(M){drawSites();drawSite()}}
 function paStart(){if(!window.__PA||paStart.on)return;paStart.on=true;
@@ -151,7 +155,7 @@ $('udDel').onclick=async()=>{const nm=$('udSite').value.trim(),st=M.sites.find(x
   if(!ids.length||!confirm('‘'+nm+'’에 이 화면에서 올린 사진 '+ids.length+'장을 완전히 지웁니다.\n(지운 뒤 폴더를 다시 올리면 새 분류로 올라갑니다)'))return;
   try{await window.__PX.delMany(ids)}catch(e){alert('지우기 실패: '+(e&&e.code?e.code:e));return}
   st.groups.forEach(g=>{g.all=g.all.filter(f=>!EXT[f]);g.photos=g.photos.filter(f=>!EXT[f])});st.groups=st.groups.filter(g=>g.all.length);ids.forEach(i=>delete EXT['x_'+i]);
-  if(!st.groups.length){M.sites.splice(M.sites.indexOf(st),1);cur=0}applyDel();drawSites();drawSite();udDelShow();udInfo('<b style="color:#1f8a52">모두 지웠습니다. 폴더를 다시 골라 올려 주세요</b>')};
+  if(!st.groups.length){M.sites.splice(M.sites.indexOf(st),1);cur=-1}applyDel();drawSites();drawSite();udDelShow();udInfo('<b style="color:#1f8a52">모두 지웠습니다. 폴더를 다시 골라 올려 주세요</b>')};
 function udInfo(m){const n=UQ.length;if(m==='')m=null;$('udInfo').innerHTML=m||(n?'<b>'+n+'장</b> 선택됨 — 현장 이름·날짜를 확인하고 <b>올리기 시작</b>을 누르세요':'선택된 사진이 없습니다');$('udGo').disabled=UBUSY||!n}
 function udAdd(fl){const a=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));if(!a.length){udInfo('사진 파일이 없습니다');return}
   const rp=a.filter(f=>f.webkitRelativePath),tops=[...new Set(rp.map(f=>f.webkitRelativePath.split('/')[0]))];
@@ -199,7 +203,7 @@ function effP(sn,id){const o=CPO[sn+'|'+id];const l=o?o.p:((CK[sn]&&CK[sn][id])?
 function cpSet(sn,id,pl){const k=sn+'|'+id,o={p:pl,u:Date.now()};CPO[k]=o;sv(CPV,CPO);push('cp|'+k,o)}
 function cpMove(f,from,to){const sn=M.sites[cur].name;cpSet(sn,from,effP(sn,from).filter(x=>x!==f));cpSet(sn,to,effP(sn,to).filter(x=>x!==f).concat(f))}
 function cuSet(id,o){CUO[id]=o;sv(CUV,CUO);push('cu|'+id,o)}
-function cpMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const t=k.slice(0,3),v=m[k];if(!v)return;if(t==='cp|'){const kk=k.slice(3),o=CPO[kk];if(Array.isArray(v.p)&&(!o||(v.u||0)>(o.u||0))){CPO[kk]=v;ch=true}}else if(t==='dl|'){const kk=k.slice(3),o=DEL[kk];if(typeof v.x!=='undefined'&&(!o||(v.u||0)>(o.u||0))){DEL[kk]=v;ch=true}}else if(t==='cu|'){const kk=k.slice(3),o=CUO[kk];if(v.n&&(!o||(v.u||0)>(o.u||0))){CUO[kk]=v;ch=true}}});if(ch){sv(CPV,CPO);sv(CUV,CUO);sv(DLV,DEL);if(M){applyDel();drawSites();drawSite()}}}
+function cpMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const t=k.slice(0,3),v=m[k];if(!v)return;if(t==='cp|'){const kk=k.slice(3),o=CPO[kk];if(Array.isArray(v.p)&&(!o||(v.u||0)>(o.u||0))){CPO[kk]=v;ch=true}}else if(t==='dl|'){const kk=k.slice(3),o=DEL[kk];if(typeof v.x!=='undefined'&&(!o||(v.u||0)>(o.u||0))){DEL[kk]=v;ch=true}}else if(t==='so|'){if(Array.isArray(v.o)&&(!SOO||(v.u||0)>(SOO.u||0))){SOO=v;ch=true}}else if(t==='cu|'){const kk=k.slice(3),o=CUO[kk];if(v.n&&(!o||(v.u||0)>(o.u||0))){CUO[kk]=v;ch=true}}});if(ch){sv(CPV,CPO);sv(CUV,CUO);sv(DLV,DEL);sv(SOV,SOO);if(M){applyDel();sortSites();drawSites();drawSite()}}}
 const CKV='bpv-ckov';let CKO={};try{CKO=JSON.parse(localStorage.getItem(CKV)||'{}')||{}}catch(e){CKO={}}
 function ckSave(){try{localStorage.setItem(CKV,JSON.stringify(CKO))}catch(e){}}
 function ckCycle(id){const s=M.sites[cur],k=s.name+'|'+id,c=CK[s.name]||{},cur0=CKO[k]?CKO[k].s:(c[id]?c[id].s:'none');
@@ -226,14 +230,14 @@ const ITEMS=[
 ];
 const ST={ok:['O','있음'],part:['△','보강 권장'],none:['X','없음'],na:['–','해당 없을 수 있음']},ORD=['ok','part','none','na'];
 const gl=k=>`<span class="si s-${k}" aria-hidden="true">${ST[k][0]}</span>`;
-let EXG={},SEL=new Set(),SELM=false;let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
+let EXG={},SEL=new Set(),SELM=false;let M=null,CK={},cur=-1,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
 const cnt=s=>s.groups.reduce((a,g)=>a+g.photos.length,0);
 const base=s=>'photos/'+enc(s.name)+'/';
 const EXT={};const tsrc=(s,f)=>EXT[f]?EXT[f].t:base(s)+'t/'+enc(f);const fsrc=(s,f)=>EXT[f]?(EXT[f].full||EXT[f].t):base(s)+enc(f);
-function drawSites(){$('sites').innerHTML=(window.__PA?`<button type="button" class="lockb" data-plock title="${PU?'로그아웃 ('+PU+')':'로그인 (사진 삭제)'}"><span class="${PU?'lkg':''}">🔒</span></button>`:'')+(PU?'<button type="button" class="addb" data-uadd>＋ 사진 추가</button>':'')+M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');}
+function drawSites(){$('sites').innerHTML=(window.__PA?`<button type="button" class="lockb" data-plock title="${PU?'로그아웃 ('+PU+')':'로그인 (사진 삭제)'}"><span class="${PU?'lkg':''}">🔒</span></button>`:'')+(PU?'<button type="button" class="addb" data-uadd>＋ 사진 추가</button>':'')+`<button class="sb${cur<0?' on':''}" data-s="-1">🏠 사용방법</button>`+M.sites.map((s,i)=>`<button class="sb${i===cur?' on':''}" data-s="${i}">${esc(s.name)}<small>${cnt(s)}장</small></button>`).join('');}
 function chkHTML(s){
   const c=CK[s.name]||{};
   const cs=allItems().map(it=>{const cu=it[2]==='추가',b=c[it[0]]||{s:'none',p:[],n:cu?'':'확인 전'},o=CKO[s.name+'|'+it[0]],pl=effP(s.name,it[0]),v=Object.assign({},b,{p:pl});if(cu&&!o)v.s=pl.length?'ok':'none';if(o)v.s=o.s;return {it,v,mine:!!o||!!CPO[s.name+'|'+it[0]]}});
@@ -246,8 +250,19 @@ function chkHTML(s){
    <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
 }
+function homeHTML(){const st=M.sites.map(x=>`<button class="sb" data-s="${M.sites.indexOf(x)}">${esc(x.name)}<small>${cnt(x)}장</small></button>`).join(' ');
+  const H=(n,t,d)=>`<div class="hw"><span class="hn">${n}</span><div><b>${t}</b><p>${d}</p></div></div>`;
+  return `<section class="card hm"><h2>현장사진 사용방법</h2><p class="hs">위쪽 현장 이름을 눌러 사진을 보세요. ${st?'<br>'+st:''}</p>
+  ${H(1,'현장 고르기 · 순서 바꾸기','위쪽 현장 이름을 누르면 그 현장 사진이 열립니다. 현장이 많으면 이름을 <b>꾹 누른 채 끌어서</b> 순서를 바꿀 수 있고, 바꾼 순서는 저장됩니다. 🏠 <b>사용방법</b>을 누르면 이 화면으로 돌아옵니다.')}
+  ${H(2,'설치확인 사진 체크','카드마다 O·△·X 상태와 담긴 사진 장수가 보입니다. 상태 동그라미를 누르면 O → △ → X → 해당없음 순으로 바뀝니다. 카드 안 사진은 끌어서 다른 카드로 옮길 수 있습니다(휴대폰은 꾹 누른 채 끌기).')}
+  ${H(3,'번호별·날짜별 사진','카드를 누르면 옆으로 펼쳐져 사진이 모두 보입니다(다른 카드를 펼치면 앞의 카드는 접힙니다). <b>☑ 선택</b>으로 여러 장을 고르거나 Ctrl+클릭하면 한꺼번에 위쪽 체크 카드로 끌어 넣을 수 있습니다. 체크 카드에 넣은 사진은 원래 카드에도 남고 초록 ✓로 표시됩니다.')}
+  ${H(4,'사진 크게 보기','사진을 누르면 크게 열립니다. 확대·회전, <b>📌 분류</b>(체크 카드에 넣기), <b>🗑 삭제</b>를 쓸 수 있습니다. 삭제한 사진은 날짜 카드와 체크 카드 양쪽에서 사라지고, 현장 맨 아래 "삭제한 사진 보기"에서 복원할 수 있습니다.')}
+  ${H(5,'사진 올리기 (로그인 필요)','왼쪽 위 🔒로 로그인하면 <b>＋ 사진 추가</b>가 나타납니다. <b>폴더째</b> 올리거나 사진을 여러 장 골라 올릴 수 있고, 현장 이름은 폴더 이름이 자동 입력됩니다. 하위 폴더 이름이 <b>"3. 모듈 명판"</b>처럼 번호로 시작하면 번호별 사진에, <b>"26.12.02"</b>·<b>"261204 구조물완료"</b>처럼 날짜가 있으면 날짜별 사진에 들어가며, 번호 폴더는 이름이 맞는 체크 카드에도 자동으로 들어갑니다.')}
+  ${H(6,'다시 올리고 싶을 때','＋ 사진 추가 창에서 현장 이름을 쓰면 "이 현장에 올린 사진 모두 지우기" 버튼이 나옵니다. 지운 뒤 폴더를 다시 올리면 새 분류로 올라갑니다.')}
+  </section>`}
 function drawSite(){FSC={};
-  const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';return;}
+  if(cur<0||!M.sites[cur]){cur=-1;$('main').innerHTML=homeHTML();return}
+  const s=M.sites[cur];
   const b=base(s);
   const card=g=>{const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span>`:`<span class="gd">${dlab(g.id)}</span>`;
     const ex=!!EXG[s.name+'|'+g.id];
@@ -291,6 +306,16 @@ document.addEventListener('touchmove',e=>{if(dg&&dg.on)e.preventDefault()},{pass
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.cth,.gxt'))e.preventDefault()});
 document.addEventListener('click',e=>{if(noClick&&e.target.closest('.cth,.gxt')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(dg&&dg.on)e.preventDefault()});
+/* reorder sites: long-press and drag */
+let SD=null,sdNo=false;
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#sites .sb');if(!b||b.dataset.s==='-1'||(e.pointerType==='mouse'&&e.button!==0))return;SD={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};SD.t=setTimeout(()=>{if(SD){SD.on=true;b.classList.add('sdrag')}},380)});
+document.addEventListener('pointermove',e=>{if(!SD)return;if(!SD.on){if(Math.hypot(e.clientX-SD.x,e.clientY-SD.y)>8){clearTimeout(SD.t);SD=null}return}
+  const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#sites .sb');if(!t||t===SD.b||t.dataset.s==='-1')return;const r=t.getBoundingClientRect(),row=e.clientY>r.top&&e.clientY<r.bottom,before=e.clientX<r.left+r.width/2;if(row)t.parentNode.insertBefore(SD.b,before?t:t.nextSibling)});
+function sdEnd(save){if(!SD)return;clearTimeout(SD.t);if(SD.on){SD.b.classList.remove('sdrag');if(save){const nm=[...$('sites').querySelectorAll('.sb')].filter(x=>+x.dataset.s>=0).map(x=>M.sites[+x.dataset.s].name);SOO={o:nm,u:Date.now()};sv(SOV,SOO);push('so|v',SOO);sortSites();sdNo=true;setTimeout(()=>{sdNo=false},400)}drawSites()}SD=null}
+document.addEventListener('pointerup',()=>sdEnd(true));document.addEventListener('pointercancel',()=>sdEnd(false));
+document.addEventListener('touchmove',e=>{if(SD&&SD.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(SD&&SD.on)e.preventDefault()});
+document.addEventListener('click',e=>{if(sdNo&&e.target.closest('#sites')){e.stopPropagation();e.preventDefault()}},true);
 /* delete / restore */
 $('delB').onclick=()=>{const it=list[li];if(!it)return;if(!confirm('이 사진을 삭제할까요?\n(목록에서 지워지며, 현장 아래쪽 "복원하기"로 되돌릴 수 있습니다)'))return;
   const sn=M.sites[cur].name;delSet(sn,it.f,1);list.splice(li,1);
@@ -358,7 +383,7 @@ function pEnd(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
   if(P.size===0&&z===1&&moved<200&&moved>=40&&e.pointerType!=='mouse'){const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1);}
   if(P.size<2)pd=0;}
 $('lbStage').addEventListener('pointerup',pEnd);$('lbStage').addEventListener('pointercancel',pEnd);
-Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};applyDel();drawSites();drawSite();tryExt();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
+Promise.all([fetch('photos/manifest.json?v='+Date.now()).then(r=>r.json()),fetch('photos/checks.json?v='+Date.now()).then(r=>r.json()).catch(()=>({}))]).then(r=>{M=r[0];CK=r[1]||{};applyDel();sortSites();drawSites();drawSite();tryExt();}).catch(()=>{$('main').innerHTML='<div class="empty">사진 목록을 불러오지 못했습니다</div>';});
 
 /* back-navigation: layers (목록/크게보기/메뉴) close with browser Back or Backspace instead of leaving the site */
 (function(){const ids=['pm','lb','gv'],st=[];let skip=0,pop=false;
