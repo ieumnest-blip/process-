@@ -52,6 +52,7 @@ body{padding:8px 10px 40px}
 .gc{cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
 .gc:active{opacity:.85}
 .gc.gx{grid-column:1/-1;cursor:default}.gc.gx .gh{flex-wrap:wrap}.gxb{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:16px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:4px}.gc.gx .gc2{margin-left:auto}
+.gxb.on,.gxb.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}.gxb.red{color:#d6453a;border-color:#f0b8b3}.gxt{position:relative}.gxt.sel{outline:3px solid #3b6fd8;outline-offset:-3px}.gxt.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;font-weight:800;font-size:14px;line-height:22px;text-align:center}
 .gxn{font-size:12px;color:#7a88a8;margin:4px 0 8px}.gxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.gxt{border:0;padding:0;background:#dfe6f3;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:grab;touch-action:pan-y}.gxt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .gd{font-size:17px;font-weight:800;color:#22336b;white-space:nowrap}
@@ -222,7 +223,7 @@ const ITEMS=[
 ];
 const ST={ok:['O','있음'],part:['△','보강 권장'],none:['X','없음'],na:['–','해당 없을 수 있음']},ORD=['ok','part','none','na'];
 const gl=k=>`<span class="si s-${k}" aria-hidden="true">${ST[k][0]}</span>`;
-let EXG={};let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
+let EXG={},SEL=new Set(),SELM=false;let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
@@ -247,8 +248,8 @@ function drawSite(){
   const b=base(s);
   const card=g=>{const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span>`:`<span class="gd">${dlab(g.id)}</span>`;
     const ex=!!EXG[s.name+'|'+g.id];
-    if(ex)return `<div class="card gc gx on" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span><button type="button" class="gxb" data-gbig="${g.id}">⛶ 크게 보기</button><button type="button" class="gxb" data-gfold="${g.id}">▲ 접기</button></div>
-     <div class="gxn">사진을 위의 설치확인 사진 체크 카드로 끌어다 놓으면 그 카드에 들어갑니다</div><div class="gxg">${g.photos.map((p,i)=>`<button type="button" class="gxt" data-gx="${g.id}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt=""></button>`).join('')}</div></div>`;
+    if(ex)return `<div class="card gc gx on" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span><button type="button" class="gxb${SELM?' on':''}" data-gselm>☑ 선택${SELM?' 중':''}</button><button type="button" class="gxb" data-gbig="${g.id}">⛶ 크게 보기</button><button type="button" class="gxb" data-gfold="${g.id}">▲ 접기</button></div>
+     <div class="gxn">${SELM?`<b>${SEL.size}장 선택</b> · 사진을 눌러 고르고, 끌어서 위 카드에 넣거나 아래 버튼을 쓰세요 <button type="button" class="gxb" data-gall="${g.id}">전체 선택</button><button type="button" class="gxb" data-gnone>선택 해제</button><button type="button" class="gxb pri" data-gpin>📌 카드에 넣기</button>${PU?'<button type="button" class="gxb red" data-gdel>🗑 삭제</button>':''}`:'사진을 위의 설치확인 사진 체크 카드로 끌어다 놓으면 그 카드에 들어갑니다 (여러 장은 <b>☑ 선택</b> 또는 Ctrl+클릭)'}</div><div class="gxg">${g.photos.map((p,i)=>`<button type="button" class="gxt${SEL.has(p)?' sel':''}" data-gx="${g.id}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt=""></button>`).join('')}</div></div>`;
     const pv=g.photos.slice(0,4),more=g.photos.length-4;
     return `<div class="card gc" role="button" tabindex="0" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></div>`};
@@ -275,7 +276,7 @@ function closeLB(){$('lb').classList.remove('on');$('lbImg').src='';if(!$('gv').
 let dg=null,noClick=false;
 const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.ci[data-cid]');return c};
 function dgStart(){dg.on=true;const im=dg.b.querySelector('img'),g=document.createElement('img');g.className='ghost';g.src=im.src;document.body.appendChild(g);dg.g=g;dg.b.style.opacity='.35';document.body.style.userSelect='none';}
-function dgEnd(drop){if(!dg)return;clearTimeout(dg.timer);if(dg.on){const c=dg.cur;if(drop&&c&&c.dataset.cid!==dg.id){if(dg.gid){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===dg.gid),f=g&&g.photos[dg.i];if(f){const pl=effP(sx.name,c.dataset.cid);if(!pl.includes(f))cpSet(sx.name,c.dataset.cid,pl.concat(f))}}else{const f=effP(M.sites[cur].name,dg.id)[dg.i];if(f){cpMove(f,dg.id,c.dataset.cid);}}}
+function dgEnd(drop){if(!dg)return;clearTimeout(dg.timer);if(dg.on){const c=dg.cur;if(drop&&c&&c.dataset.cid!==dg.id){if(dg.gid){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===dg.gid),f=g&&g.photos[dg.i];if(f){const fs=(SEL.has(f)&&SEL.size>1)?[...SEL]:[f],pl=effP(sx.name,c.dataset.cid),add=fs.filter(q=>!pl.includes(q));if(add.length)cpSet(sx.name,c.dataset.cid,pl.concat(add));if(SEL.has(f)){SEL.clear()}}}else{const f=effP(M.sites[cur].name,dg.id)[dg.i];if(f){cpMove(f,dg.id,c.dataset.cid);}}}
   if(dg.g)dg.g.remove();dg.b.style.opacity='';document.body.style.userSelect='';document.querySelectorAll('.ci.drop').forEach(x=>x.classList.remove('drop'));noClick=true;setTimeout(()=>{noClick=false},350);const moved=drop&&dg.cur&&dg.cur.dataset.cid!==dg.id,gflash=dg.gid&&moved?dg.cur.dataset.cid:null;dg=null;if(moved){const y=window.scrollY;drawSite();window.scrollTo(0,y);if(gflash){const e2=document.querySelector('.ci[data-cid="'+gflash+'"]');if(e2){e2.classList.add('drop');setTimeout(()=>e2.classList.remove('drop'),900)}}}}else dg=null;}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.cth button[data-ci],.gxt');if(!b||(e.pointerType==='mouse'&&e.button!==0))return;dg={b,id:b.dataset.ci||null,gid:b.dataset.gx||null,i:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(dg.touch)dg.timer=setTimeout(()=>{if(dg&&!dg.on)dgStart()},380);});
 document.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.on){const d=Math.hypot(e.clientX-dg.x,e.clientY-dg.y);if(dg.touch){if(d>9){clearTimeout(dg.timer);dg=null}return}if(d>6)dgStart();else return}
@@ -303,10 +304,11 @@ function rsDraw(){const s=M.sites[cur],a=[];s.groups.forEach(g=>g.all.forEach(f=
 function pmDraw(){const f=list[li].f,sn=M.sites[cur].name;$('pml').innerHTML=allItems().map(it=>{const on=effP(sn,it[0]).includes(f);return `<button class="it${on?' on':''}" data-pm="${it[0]}"><span class="ck">${on?'✓':''}</span>${esc(it[1])}</button>`}).join('')}
 $('pinB').onclick=()=>{$('pmh').textContent='분류 카드에 넣기';pmDraw();$('pm').classList.add('on')};
 $('pmx').onclick=()=>{$('pm').classList.remove('on');drawSite()};
+$('pm').addEventListener('click',e=>{const pb=e.target.closest('[data-pms]');if(pb){const sn=M.sites[cur].name,id=pb.dataset.pms,pl=effP(sn,id),add=[...SEL].filter(f=>!pl.includes(f));if(add.length)cpSet(sn,id,pl.concat(add));SEL.clear();$('pm').classList.remove('on');const y=scrollY;drawSite();scrollTo(0,y);return}});
 $('pm').addEventListener('click',e=>{if(e.target===$('pm')){$('pm').classList.remove('on');drawSite();return}const cp=e.target.closest('[data-rxcopy]');if(cp){const sn=M.sites[cur].name,a=[];M.sites[cur].groups.forEach(g=>g.all.forEach(f=>{if(isDel(sn,f)&&!a.includes(f))a.push(f)}));const t='현장사진 완전삭제 요청\n현장: '+sn+'\n'+a.map(f=>f).join('\n');const ok=()=>{cp.textContent='복사됨 ✓ Claude 채팅에 붙여넣어 주세요'};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>prompt('아래 내용을 복사해 주세요',t))}else prompt('아래 내용을 복사해 주세요',t);return}
   const rs=e.target.closest('[data-rs]');if(rs){delSet(M.sites[cur].name,rs.dataset.rs,0);drawSites();rsDraw();return}const b=e.target.closest('[data-pm]');if(!b)return;const f=list[li].f,sn=M.sites[cur].name,id=b.dataset.pm,pl=effP(sn,id);cpSet(sn,id,pl.includes(f)?pl.filter(x=>x!==f):pl.concat(f));pmDraw();});
 document.addEventListener('click',e=>{
-  const sb=e.target.closest('.sb');if(sb){cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
+  const sb=e.target.closest('.sb');if(sb){SEL.clear();SELM=false;cur=+sb.dataset.s;drawSites();drawSite();window.scrollTo(0,0);return;}
   if(e.target.closest('[data-cadd]')){const n=(prompt('새 분류 카드 이름 (예: 모듈 볼트)')||'').trim();if(n){cuSet('u'+Date.now().toString(36),{n,c:Date.now(),u:Date.now()});drawSite();}return;}
   const cd=e.target.closest('[data-cdel]');if(cd){e.stopPropagation();const id=cd.dataset.cdel;if(confirm('"'+CUO[id].n+'" 카드를 삭제할까요?\n(카드만 사라지고 사진은 그대로 남습니다)')){cuSet(id,Object.assign({},CUO[id],{d:1,u:Date.now()}));drawSite();}return;}
   const cr=e.target.closest('[data-cren]');if(cr){e.stopPropagation();const id=cr.dataset.cren,n=(prompt('카드 이름',CUO[id].n)||'').trim();if(n){cuSet(id,Object.assign({},CUO[id],{n,u:Date.now()}));drawSite();}return;}
@@ -317,9 +319,15 @@ document.addEventListener('click',e=>{
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
   const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
-  const gfd=e.target.closest('[data-gfold]');if(gfd){e.stopPropagation();delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
-  const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx);openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
-  const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;Object.keys(EXG).forEach(k=>{if(k.startsWith(M.sites[cur].name+'|'))delete EXG[k]});EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
+  const gfd=e.target.closest('[data-gfold]');if(gfd){e.stopPropagation();SEL.clear();SELM=false;delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
+  const redraw=()=>{const y=scrollY;drawSite();scrollTo(0,y)};
+  const gsm=e.target.closest('[data-gselm]');if(gsm){e.stopPropagation();SELM=!SELM;if(!SELM)SEL.clear();redraw();return}
+  const gal=e.target.closest('[data-gall]');if(gal){const g=M.sites[cur].groups.find(x=>x.id===gal.dataset.gall);g.photos.forEach(f=>SEL.add(f));redraw();return}
+  if(e.target.closest('[data-gnone]')){SEL.clear();redraw();return}
+  if(e.target.closest('[data-gpin]')){if(!SEL.size){alert('먼저 사진을 선택하세요');return}$('pmh').textContent='선택한 '+SEL.size+'장을 넣을 카드';$('pml').innerHTML=allItems().map(it=>`<button class="it" data-pms="${it[0]}"><span class="ck"></span>${esc(it[1])}</button>`).join('');$('pm').classList.add('on');return}
+  if(e.target.closest('[data-gdel]')){if(!SEL.size||!PU)return;if(!confirm('선택한 '+SEL.size+'장을 삭제할까요?\n(목록에서 지워지며, 현장 아래쪽 "삭제한 사진 보기"에서 복원할 수 있습니다)'))return;const sn=M.sites[cur].name;SEL.forEach(f=>delSet(sn,f,1));SEL.clear();drawSites();redraw();return}
+  const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx),f=g.photos[+gxt.dataset.i];if(SELM||e.ctrlKey||e.metaKey){if(!SELM)SELM=true;if(SEL.has(f))SEL.delete(f);else SEL.add(f);redraw();return}openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
+  const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;SEL.clear();SELM=false;Object.keys(EXG).forEach(k=>{if(k.startsWith(M.sites[cur].name+'|'))delete EXG[k]});EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
   const th=e.target.closest('[data-gv]');if(th){const s=M.sites[cur],g=s.groups.find(x=>x.id===th.dataset.gv);openLB(g.photos,+th.dataset.i,gtitle(g));return;}
 });
 $('gvBack').onclick=closeGV;
