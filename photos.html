@@ -53,6 +53,7 @@ body{padding:8px 10px 40px}
 .gc:active{opacity:.85}
 .gc.gx{grid-column:1/-1;cursor:default}.gc.gx .gh{flex-wrap:wrap}.gxb{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:16px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:4px}.gc.gx .gc2{margin-left:auto}
 .gxb.on,.gxb.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}.gxb.red{color:#d6453a;border-color:#f0b8b3}.gxt{position:relative}.gxt.sel{outline:3px solid #3b6fd8;outline-offset:-3px}.gxt.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;font-weight:800;font-size:14px;line-height:22px;text-align:center}
+.pcn{margin-left:auto;background:#3b6fd8;color:#fff;border-radius:11px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}.pcn+.cx{margin-left:6px}
 .gxk{position:absolute;left:0;right:0;bottom:0;background:rgba(31,138,82,.88);color:#fff;font-size:11px;font-weight:700;padding:2px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gxn{font-size:12px;color:#7a88a8;margin:4px 0 8px}.gxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.gxt{border:0;padding:0;background:#dfe6f3;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:grab;touch-action:pan-y}.gxt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
@@ -128,7 +129,7 @@ const isDel=(sn,f)=>!!(DEL[dkey(sn,f)]&&DEL[dkey(sn,f)].x);
 function applyDel(){if(!M)return;M.sites.forEach(s=>s.groups.forEach(g=>{if(!g.all)g.all=g.photos.slice();g.photos=g.all.filter(f=>!isDel(s.name,f))}))}
 let PU=null;const OWNER='ieumnest@gmail.com';
 function delSet(sn,f,x){if(!PU)return;const k=dkey(sn,f),o={x,u:Date.now()};DEL[k]=o;sv(DLV,DEL);applyDel();if(window.__PA)window.__PA.setDel(k,o).catch(e=>alert('삭제 저장 실패: '+(e&&e.code?e.code:e)))}
-function addExt(x){const f='x_'+x.id;EXT[f]={t:x.t};let st=M.sites.find(q=>q.name===x.site);if(!st){st={name:x.site,groups:[]};M.sites.push(st)}
+function addExt(x){FSC={};const f='x_'+x.id;EXT[f]={t:x.t};let st=M.sites.find(q=>q.name===x.site);if(!st){st={name:x.site,groups:[]};M.sites.push(st)}
   let g=st.groups.find(q=>q.id===x.gid);if(!g){g={id:x.gid,kind:x.gid[0]==='d'?'date':'num',title:x.title||'',photos:[],all:[]};st.groups.push(g);st.groups.sort((a,b)=>(a.kind==='num'?0:1)-(b.kind==='num'?0:1)||(a.kind==='num'?(+a.id.slice(1)-+b.id.slice(1)):a.id.localeCompare(b.id)))}
   else if(!g.title&&x.title)g.title=x.title;
   if(!g.all)g.all=g.photos.slice();if(!g.all.includes(f)){g.all.push(f);g.photos.push(f)}}
@@ -193,7 +194,8 @@ const CPV='bpv-cpov',CUV='bpv-cuov';let CPO={},CUO={};try{CPO=JSON.parse(localSt
 const sv=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const push=(k,v)=>{if(window.__PR)window.__PR.set(k,v).catch(()=>{})};
 function allItems(){return ITEMS.concat(Object.keys(CUO).filter(k=>!CUO[k].d).sort((a,b)=>(CUO[a].c||0)-(CUO[b].c||0)).map(k=>[k,CUO[k].n,'추가','직접 만든 분류 카드']))}
-function effP(sn,id){const o=CPO[sn+'|'+id];const l=o?o.p:((CK[sn]&&CK[sn][id])?CK[sn][id].p:[]);return l.filter(f=>!isDel(sn,f))}
+let FSC={};function hasF(sn,f){let st=FSC[sn];if(!st){st=FSC[sn]=new Set();const x=M&&M.sites.find(q=>q.name===sn);if(x)x.groups.forEach(g=>(g.all||g.photos).forEach(q=>st.add(q)))}return st.has(f)}
+function effP(sn,id){const o=CPO[sn+'|'+id];const l=o?o.p:((CK[sn]&&CK[sn][id])?CK[sn][id].p:[]);return l.filter(f=>!isDel(sn,f)&&(!M||hasF(sn,f)))}
 function cpSet(sn,id,pl){const k=sn+'|'+id,o={p:pl,u:Date.now()};CPO[k]=o;sv(CPV,CPO);push('cp|'+k,o)}
 function cpMove(f,from,to){const sn=M.sites[cur].name;cpSet(sn,from,effP(sn,from).filter(x=>x!==f));cpSet(sn,to,effP(sn,to).filter(x=>x!==f).concat(f))}
 function cuSet(id,o){CUO[id]=o;sv(CUV,CUO);push('cu|'+id,o)}
@@ -240,11 +242,11 @@ function chkHTML(s){
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
-  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 O·△·X·해당없음 순서로 바뀜)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
+  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 O·△·X·해당없음 순서로 바뀜)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
    <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
 }
-function drawSite(){
+function drawSite(){FSC={};
   const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';return;}
   const b=base(s);
   const card=g=>{const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span>`:`<span class="gd">${dlab(g.id)}</span>`;
