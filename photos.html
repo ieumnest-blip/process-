@@ -20,8 +20,8 @@ body{padding:8px 10px 40px}
 .lk{border:0;background:none;color:#3b6fd8;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}.lockb{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}.lkg{display:inline-block;filter:hue-rotate(80deg) saturate(1.15)}.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
 .ci.add{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #b9c5e0;background:#fff;color:#4a63a8;font-weight:700;font-size:14px;cursor:pointer}
 .cx{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px;padding:0 3px;margin-left:auto}.cx:hover{color:#d6453a}
-#ud{position:fixed;inset:0;z-index:100001;background:rgba(10,15,35,.55);display:none;align-items:center;justify-content:center}#ud.on{display:flex}
-#ud .box{background:#fff;border-radius:16px;padding:16px;width:min(460px,94vw);max-height:90vh;overflow:auto}#ud h3{margin:0 0 10px;font-size:16px;color:#22336b}
+#ud{position:fixed;inset:0;z-index:100001;background:transparent;pointer-events:none;display:none;align-items:center;justify-content:center}#ud.on{display:flex}
+#ud .box{pointer-events:auto;box-shadow:0 12px 40px rgba(15,25,60,.45),0 0 0 1px #c9d5f3;position:relative;background:#fff;border-radius:16px;padding:16px;width:min(460px,94vw);max-height:90vh;overflow:auto}#ud h3{margin:0 0 10px;font-size:16px;color:#22336b;cursor:move;touch-action:none;user-select:none;-webkit-user-select:none}#ud h3 small{font-weight:500;font-size:12px;color:#7a88a8;margin-left:6px}
 #ud label{display:block;font-size:12.5px;color:#586690;margin:10px 0 3px;font-weight:700}#ud input[type=text],#ud input[type=date]{width:100%;box-sizing:border-box;border:1px solid #d5dcef;border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit}
 #ud .dz{border:2px dashed #9db4ee;border-radius:12px;padding:16px 10px;text-align:center;color:#3b5bb0;font-size:13.5px;margin-top:10px;background:#f5f8ff}#ud .dz.over{background:#e3ecff;border-color:#3b6fd8}
 #ud .bt{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:9px;padding:8px 12px;font-size:13.5px;font-weight:700;cursor:pointer;font-family:inherit;margin:4px 3px 0}#ud .bt.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}#ud .bt:disabled{opacity:.5}
@@ -95,7 +95,7 @@ body{padding:8px 10px 40px}
 <div class="sites" id="sites"></div>
 <div id="main"><div class="empty">불러오는 중…</div></div>
 <div id="gv"><div id="gvTop"><button id="gvBack">‹ 목록</button><div id="gvT"></div></div><div id="gvG"></div></div>
-<div id="ud"><div class="box"><h3>현장사진 추가</h3>
+<div id="ud"><div class="box"><h3 id="udH">✥ 현장사진 추가<small>제목을 끌어서 창을 옮길 수 있어요</small></h3>
 <label>현장 이름 (폴더째 고르면 폴더 이름이 자동 입력됩니다)</label><input type="text" id="udSite" list="udSl" placeholder="예: 진양"><datalist id="udSl"></datalist>
 <label>날짜 분류</label><div style="font-size:13px"><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="folder" checked> 하위 폴더 이름으로 분류 (번호 폴더 → 번호별 사진, 날짜 폴더 → 날짜별 사진)</label><br><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="auto"> 사진 촬영일로 자동 분류</label><br><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="fix"> 이 날짜로 모두 지정</label> <input type="date" id="udDate" style="width:auto;display:inline-block;padding:4px 8px"></div>
 <label>제목 (선택, 날짜 묶음 제목)</label><input type="text" id="udTitle" placeholder="예: (준공) 구조물 시공 완료">
@@ -148,7 +148,7 @@ function paStart(){if(!window.__PA||paStart.on)return;paStart.on=true;
 if(window.__PA)paStart();else window.addEventListener('pa-ready',paStart);
 let UQ=[],UBUSY=false;
 const pad2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
-function openUD(){if(!PU)return;$('udSl').innerHTML=M.sites.map(x=>'<option value="'+esc(x.name)+'">').join('');if(!$('udSite').value&&M.sites[cur])$('udSite').value=M.sites[cur].name;$('udDate').value=ymd(new Date());UQ=[];udInfo();udDelShow();$('ud').classList.add('on')}
+function openUD(){if(!PU)return;$('udSl').innerHTML=M.sites.map(x=>'<option value="'+esc(x.name)+'">').join('');if(!$('udSite').value&&M.sites[cur])$('udSite').value=M.sites[cur].name;$('udDate').value=ymd(new Date());UQ=[];udInfo();udDelShow();$('ud').classList.add('on');udPlace()}
 function udDelShow(){const n=(M&&$('udSite').value.trim())?M.sites.filter(x=>x.name===$('udSite').value.trim()).reduce((a,st)=>a+st.groups.reduce((b,g)=>b+g.all.filter(f=>EXT[f]).length,0),0):0;const b=$('udDel');b.style.display=n?'':'none';b.dataset.n=n;b.textContent='‘'+$('udSite').value.trim()+'’에 올린 사진 '+n+'장 모두 지우기 (분류 다시 하려면)'}
 $('udSite').addEventListener('input',udDelShow);
 $('udDel').onclick=async()=>{const nm=$('udSite').value.trim(),st=M.sites.find(x=>x.name===nm);if(!st||UBUSY)return;const ids=[];st.groups.forEach(g=>g.all.forEach(f=>{if(EXT[f])ids.push(f.slice(2))}));
@@ -168,6 +168,12 @@ function udAdd(fl){const a=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|
 function readEntries(en){return new Promise(res=>{const out=[];const rd=en.createReader();(function more(){rd.readEntries(es=>{if(!es.length)return res(out);out.push(...es);more()},()=>res(out))})()})}
 async function walk(en,path,acc){if(en.isFile){await new Promise(r=>en.file(f=>{try{Object.defineProperty(f,'webkitRelativePath',{value:(path?path+'/':'')+f.name})}catch(e){}acc.push(f);r()},r))}else if(en.isDirectory){const p=path?path+'/'+en.name:en.name;for(const c of await readEntries(en))await walk(c,p,acc)}}
 $('udSite').addEventListener('input',()=>{$('udSite').dataset.t=1});
+let UP={x:0,y:0};try{UP=JSON.parse(localStorage.getItem('bpv-udpos')||'{"x":0,"y":0}')}catch(e){}
+const udPlace=()=>{const bx=$('ud').querySelector('.box');bx.style.transform='translate('+UP.x+'px,'+UP.y+'px)'};
+(()=>{let d=null;$('udH').addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;d={x:e.clientX-UP.x,y:e.clientY-UP.y};$('udH').setPointerCapture(e.pointerId)});
+$('udH').addEventListener('pointermove',e=>{if(!d)return;const bx=$('ud').querySelector('.box'),r=bx.getBoundingClientRect(),nx=e.clientX-d.x,ny=e.clientY-d.y,cx=r.left-UP.x+nx,cy=r.top-UP.y+ny;
+  if(cx<-r.width+80||cx>innerWidth-80||cy<0||cy>innerHeight-40)return;UP={x:nx,y:ny};udPlace()});
+const end=()=>{if(d){d=null;try{localStorage.setItem('bpv-udpos',JSON.stringify(UP))}catch(e){}}};$('udH').addEventListener('pointerup',end);$('udH').addEventListener('pointercancel',end)})();
 $('udFolder').onclick=()=>$('udFo').click();$('udFiles').onclick=()=>$('udFi').click();
 $('udFo').onchange=e=>{$('udSite').dataset.t='';udAdd(e.target.files);e.target.value=''};$('udFi').onchange=e=>{udAdd(e.target.files);e.target.value=''};
 const dz=$('udDz');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
