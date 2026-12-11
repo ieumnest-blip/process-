@@ -319,7 +319,7 @@ document.addEventListener('click',e=>{
   const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
   const gfd=e.target.closest('[data-gfold]');if(gfd){e.stopPropagation();delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
   const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx);openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
-  const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
+  const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;Object.keys(EXG).forEach(k=>{if(k.startsWith(M.sites[cur].name+'|'))delete EXG[k]});EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
   const th=e.target.closest('[data-gv]');if(th){const s=M.sites[cur],g=s.groups.find(x=>x.id===th.dataset.gv);openLB(g.photos,+th.dataset.i,gtitle(g));return;}
 });
 $('gvBack').onclick=closeGV;
