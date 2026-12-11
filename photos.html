@@ -57,7 +57,7 @@ body{padding:8px 10px 40px}
 .gxb.on,.gxb.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}.gxb.red{color:#d6453a;border-color:#f0b8b3}.gxt{position:relative}.gxt.sel{outline:3px solid #3b6fd8;outline-offset:-3px}.gxt.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;font-weight:800;font-size:14px;line-height:22px;text-align:center}
 .pcn{margin-left:auto;background:#3b6fd8;color:#fff;border-radius:11px;padding:1px 9px;font-size:12px;font-weight:800;white-space:nowrap}.pcn+.cx{margin-left:6px}
 .gxk{position:absolute;left:0;right:0;bottom:0;background:rgba(31,138,82,.88);color:#fff;font-size:11px;font-weight:700;padding:2px 4px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gxn{font-size:12px;color:#7a88a8;margin:4px 0 8px}.gxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.gxt{border:0;padding:0;background:#dfe6f3;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:grab;touch-action:pan-y}.gxt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.gxn{font-size:12px;color:#7a88a8;margin:4px 0 8px}.gxg{user-select:none;-webkit-user-select:none;padding:4px 0 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.gxt{border:0;padding:0;background:#dfe6f3;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:grab;touch-action:pan-y}.gxt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .gd{font-size:17px;font-weight:800;color:#22336b;white-space:nowrap}
 .gn{background:#f2c200;color:#4d3b00;border-radius:7px;padding:0 8px;font-size:15px;font-weight:800}
@@ -255,7 +255,7 @@ function homeHTML(){const st=M.sites.map(x=>`<button class="sb" data-s="${M.site
   return `<section class="card hm"><h2>현장사진 사용방법</h2><p class="hs">위쪽 현장 이름을 눌러 사진을 보세요. ${st?'<br>'+st:''}</p>
   ${H(1,'현장 고르기 · 순서 바꾸기','위쪽 현장 이름을 누르면 그 현장 사진이 열립니다. 현장이 많으면 이름을 <b>꾹 누른 채 끌어서</b> 순서를 바꿀 수 있고, 바꾼 순서는 저장됩니다. 🏠 <b>사용방법</b>을 누르면 이 화면으로 돌아옵니다.')}
   ${H(2,'설치확인 사진 체크','카드마다 O·△·X 상태와 담긴 사진 장수가 보입니다. 상태 동그라미를 누르면 O → △ → X → 해당없음 순으로 바뀝니다. 카드 안 사진은 끌어서 다른 카드로 옮길 수 있습니다(휴대폰은 꾹 누른 채 끌기).')}
-  ${H(3,'번호별·날짜별 사진','카드를 누르면 옆으로 펼쳐져 사진이 모두 보입니다(다른 카드를 펼치면 앞의 카드는 접힙니다). <b>☑ 선택</b>으로 여러 장을 고르거나 Ctrl+클릭하면 한꺼번에 위쪽 체크 카드로 끌어 넣을 수 있습니다. 체크 카드에 넣은 사진은 원래 카드에도 남고 초록 ✓로 표시됩니다.')}
+  ${H(3,'번호별·날짜별 사진','카드를 누르면 옆으로 펼쳐져 사진이 모두 보입니다(다른 카드를 펼치면 앞의 카드는 접힙니다). 여러 장은 폴더에서처럼 <b>사진 사이 빈 곳에서 마우스로 끌어 영역 선택</b>하거나(Ctrl을 누르면 추가 선택), <b>☑ 선택</b>·Ctrl+클릭으로 고른 뒤 한꺼번에 위쪽 체크 카드로 끌어 넣을 수 있습니다. 체크 카드에 넣은 사진은 원래 카드에도 남고 초록 ✓로 표시됩니다.')}
   ${H(4,'사진 크게 보기','사진을 누르면 크게 열립니다. 확대·회전, <b>📌 분류</b>(체크 카드에 넣기), <b>🗑 삭제</b>를 쓸 수 있습니다. 삭제한 사진은 날짜 카드와 체크 카드 양쪽에서 사라지고, 현장 맨 아래 "삭제한 사진 보기"에서 복원할 수 있습니다.')}
   ${H(5,'사진 올리기 (로그인 필요)','왼쪽 위 🔒로 로그인하면 <b>＋ 사진 추가</b>가 나타납니다. <b>폴더째</b> 올리거나 사진을 여러 장 골라 올릴 수 있고, 현장 이름은 폴더 이름이 자동 입력됩니다. 하위 폴더 이름이 <b>"3. 모듈 명판"</b>처럼 번호로 시작하면 번호별 사진에, <b>"26.12.02"</b>·<b>"261204 구조물완료"</b>처럼 날짜가 있으면 날짜별 사진에 들어가며, 번호 폴더는 이름이 맞는 체크 카드에도 자동으로 들어갑니다.')}
   ${H(6,'다시 올리고 싶을 때','＋ 사진 추가 창에서 현장 이름을 쓰면 "이 현장에 올린 사진 모두 지우기" 버튼이 나옵니다. 지운 뒤 폴더를 다시 올리면 새 분류로 올라갑니다.')}
@@ -268,7 +268,7 @@ function drawSite(){FSC={};
     const ex=!!EXG[s.name+'|'+g.id];
     const CF={};if(ex)allItems().forEach(it=>effP(s.name,it[0]).forEach(f=>(CF[f]=CF[f]||[]).push(it[1])));
     if(ex)return `<div class="card gc gx on" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span><button type="button" class="gxb${SELM?' on':''}" data-gselm>☑ 선택${SELM?' 중':''}</button><button type="button" class="gxb" data-gbig="${g.id}">⛶ 크게 보기</button><button type="button" class="gxb" data-gfold="${g.id}">▲ 접기</button></div>
-     <div class="gxn">${SELM?`<b>${SEL.size}장 선택</b> · 사진을 눌러 고르고, 끌어서 위 카드에 넣거나 아래 버튼을 쓰세요 <button type="button" class="gxb" data-gall="${g.id}">전체 선택</button><button type="button" class="gxb" data-gnone>선택 해제</button><button type="button" class="gxb pri" data-gpin>📌 카드에 넣기</button>${PU?'<button type="button" class="gxb red" data-gdel>🗑 삭제</button>':''}`:'사진을 위의 설치확인 사진 체크 카드로 끌어다 놓으면 그 카드에도 들어갑니다 (날짜 카드에는 그대로 남고, 초록 ✓ 표시가 붙습니다) (여러 장은 <b>☑ 선택</b> 또는 Ctrl+클릭)'}</div><div class="gxg">${g.photos.map((p,i)=>`<button type="button" class="gxt${SEL.has(p)?' sel':''}" data-gx="${g.id}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${(CF[p]||[]).length?`<span class="gxk" title="${esc(CF[p].join(', '))}">✓ ${esc(CF[p][0])}${CF[p].length>1?' 외 '+(CF[p].length-1):''}</span>`:''}</button>`).join('')}</div></div>`;
+     <div class="gxn">${SELM?`<b>${SEL.size}장 선택</b> · 사진을 눌러 고르거나 빈 곳에서 마우스로 끌어 영역 선택 · 선택한 사진을 끌어서 위 카드에 넣거나 아래 버튼을 쓰세요 <button type="button" class="gxb" data-gall="${g.id}">전체 선택</button><button type="button" class="gxb" data-gnone>선택 해제</button><button type="button" class="gxb pri" data-gpin>📌 카드에 넣기</button>${PU?'<button type="button" class="gxb red" data-gdel>🗑 삭제</button>':''}`:'사진을 위의 설치확인 사진 체크 카드로 끌어다 놓으면 그 카드에도 들어갑니다 (날짜 카드에는 그대로 남고, 초록 ✓ 표시가 붙습니다) (여러 장은 사진 사이 <b>빈 곳에서 마우스로 끌어</b> 영역 선택, 또는 <b>☑ 선택</b>·Ctrl+클릭)'}</div><div class="gxg">${g.photos.map((p,i)=>`<button type="button" class="gxt${SEL.has(p)?' sel':''}" data-gx="${g.id}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${(CF[p]||[]).length?`<span class="gxk" title="${esc(CF[p].join(', '))}">✓ ${esc(CF[p][0])}${CF[p].length>1?' 외 '+(CF[p].length-1):''}</span>`:''}</button>`).join('')}</div></div>`;
     const pv=g.photos.slice(0,4),more=g.photos.length-4;
     return `<div class="card gc" role="button" tabindex="0" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
      <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></div>`};
@@ -306,6 +306,16 @@ document.addEventListener('touchmove',e=>{if(dg&&dg.on)e.preventDefault()},{pass
 document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.cth,.gxt'))e.preventDefault()});
 document.addEventListener('click',e=>{if(noClick&&e.target.closest('.cth,.gxt')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(dg&&dg.on)e.preventDefault()});
+/* marquee selection in expanded group */
+let MQ=null;
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;const gx=e.target.closest('.gc.gx');if(!gx||e.target.closest('.gxt,button,a,input'))return;MQ={x:e.clientX,y:e.clientY,on:false,add:e.ctrlKey||e.metaKey||e.shiftKey,base:new Set(SEL),gx};e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!MQ)return;if(!MQ.on){if(Math.hypot(e.clientX-MQ.x,e.clientY-MQ.y)<5)return;MQ.on=true;const d=document.createElement('div');d.id='mq';d.style.cssText='position:fixed;border:1.5px solid #3b6fd8;background:rgba(59,111,216,.15);z-index:60;pointer-events:none;border-radius:3px';document.body.appendChild(d);MQ.d=d;document.body.style.userSelect='none'}
+  const x1=Math.min(MQ.x,e.clientX),y1=Math.min(MQ.y,e.clientY),x2=Math.max(MQ.x,e.clientX),y2=Math.max(MQ.y,e.clientY),d=MQ.d;d.style.left=x1+'px';d.style.top=y1+'px';d.style.width=(x2-x1)+'px';d.style.height=(y2-y1)+'px';
+  const sx=M.sites[cur],g=sx.groups.find(x=>x.id===MQ.gx.dataset.g);SEL=new Set(MQ.add?MQ.base:[]);
+  MQ.gx.querySelectorAll('.gxt').forEach(t=>{const r=t.getBoundingClientRect(),hit=!(r.right<x1||r.left>x2||r.bottom<y1||r.top>y2),f=g.photos[+t.dataset.i];if(hit&&f)SEL.add(f);t.classList.toggle('sel',SEL.has(f))});
+  if(e.clientY<60)scrollBy(0,-16);else if(e.clientY>innerHeight-60)scrollBy(0,16)});
+function mqEnd(){if(!MQ)return;const m=MQ;MQ=null;if(m.d)m.d.remove();document.body.style.userSelect='';const y=scrollY;if(m.on){SELM=SEL.size>0;drawSite();scrollTo(0,y)}else if(SEL.size&&!m.add){SEL.clear();drawSite();scrollTo(0,y)}}
+document.addEventListener('pointerup',mqEnd);document.addEventListener('pointercancel',mqEnd);
 /* reorder sites: long-press and drag */
 let SD=null,sdNo=false;
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('#sites .sb');if(!b||b.dataset.s==='-1'||(e.pointerType==='mouse'&&e.button!==0))return;SD={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};SD.t=setTimeout(()=>{if(SD){SD.on=true;b.classList.add('sdrag')}},380)});
