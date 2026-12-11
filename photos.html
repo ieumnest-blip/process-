@@ -51,6 +51,8 @@ body{padding:8px 10px 40px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
 .gc{cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
 .gc:active{opacity:.85}
+.gc.gx{grid-column:1/-1;cursor:default}.gc.gx .gh{flex-wrap:wrap}.gxb{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:16px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:4px}.gc.gx .gc2{margin-left:auto}
+.gxn{font-size:12px;color:#7a88a8;margin:4px 0 8px}.gxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.gxt{border:0;padding:0;background:#dfe6f3;border-radius:8px;overflow:hidden;aspect-ratio:1;cursor:grab;touch-action:pan-y}.gxt img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
 .gh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 .gd{font-size:17px;font-weight:800;color:#22336b;white-space:nowrap}
 .gn{background:#f2c200;color:#4d3b00;border-radius:7px;padding:0 8px;font-size:15px;font-weight:800}
@@ -92,6 +94,7 @@ body{padding:8px 10px 40px}
 <label>현장 이름 (폴더째 고르면 폴더 이름이 자동 입력됩니다)</label><input type="text" id="udSite" list="udSl" placeholder="예: 진양"><datalist id="udSl"></datalist>
 <label>날짜 분류</label><div style="font-size:13px"><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="folder" checked> 하위 폴더 이름으로 분류 (번호 폴더 → 번호별 사진, 날짜 폴더 → 날짜별 사진)</label><br><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="auto"> 사진 촬영일로 자동 분류</label><br><label style="display:inline;font-weight:400;margin:0"><input type="radio" name="udM" value="fix"> 이 날짜로 모두 지정</label> <input type="date" id="udDate" style="width:auto;display:inline-block;padding:4px 8px"></div>
 <label>제목 (선택, 날짜 묶음 제목)</label><input type="text" id="udTitle" placeholder="예: (준공) 구조물 시공 완료">
+<label style="display:block;font-weight:400;margin:8px 0 0;font-size:13px"><input type="checkbox" id="udAuto" checked> 번호 폴더는 이름이 맞는 설치확인 사진 체크 카드에도 자동으로 넣기 (예: 3. 모듈 명판… → 모듈 명판 카드)</label>
 <div class="dz" id="udDz">여기에 <b>폴더나 사진을 끌어다 놓으세요</b><br><button type="button" class="bt" id="udFolder">📁 폴더째 고르기</button><button type="button" class="bt" id="udFiles">🖼 사진 여러 장 고르기</button></div>
 <input type="file" id="udFi" accept="image/*" multiple hidden><input type="file" id="udFo" webkitdirectory multiple hidden>
 <div style="margin-top:8px"><button type="button" class="bt" id="udDel" style="display:none;color:#d6453a;border-color:#f0b8b3">이 현장에 올린 사진 모두 지우기 (분류 다시 하려면)</button></div><div class="info" id="udInfo">선택된 사진이 없습니다</div><div class="bar"><i id="udBar"></i></div>
@@ -146,9 +149,15 @@ $('udDel').onclick=async()=>{const nm=$('udSite').value.trim(),st=M.sites.find(x
   try{await window.__PX.delMany(ids)}catch(e){alert('지우기 실패: '+(e&&e.code?e.code:e));return}
   st.groups.forEach(g=>{g.all=g.all.filter(f=>!EXT[f]);g.photos=g.photos.filter(f=>!EXT[f])});st.groups=st.groups.filter(g=>g.all.length);ids.forEach(i=>delete EXT['x_'+i]);
   if(!st.groups.length){M.sites.splice(M.sites.indexOf(st),1);cur=0}applyDel();drawSites();drawSite();udDelShow();udInfo('<b style="color:#1f8a52">모두 지웠습니다. 폴더를 다시 골라 올려 주세요</b>')};
-function udInfo(m){const n=UQ.length;$('udInfo').innerHTML=m||(n?'<b>'+n+'장</b> 선택됨 — 현장 이름·날짜를 확인하고 <b>올리기 시작</b>을 누르세요':'선택된 사진이 없습니다');$('udGo').disabled=UBUSY||!n}
+function udInfo(m){const n=UQ.length;if(m==='')m=null;$('udInfo').innerHTML=m||(n?'<b>'+n+'장</b> 선택됨 — 현장 이름·날짜를 확인하고 <b>올리기 시작</b>을 누르세요':'선택된 사진이 없습니다');$('udGo').disabled=UBUSY||!n}
 function udAdd(fl){const a=[...fl].filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic)$/i.test(f.name));if(!a.length){udInfo('사진 파일이 없습니다');return}
-  UQ=UQ.concat(a);const f0=a.find(f=>f.webkitRelativePath);if(f0&&!$('udSite').dataset.t){const top=f0.webkitRelativePath.split('/')[0];if(top)$('udSite').value=top}udInfo()}
+  const rp=a.filter(f=>f.webkitRelativePath),tops=[...new Set(rp.map(f=>f.webkitRelativePath.split('/')[0]))];
+  const looks=n=>{const t=n.replace(/\s/g,'');return /^\d{1,2}[.)](?!\d)/.test(t)||/(20\d{2}|(^|\D)\d{2})[.\-\/]?\d{2}[.\-\/]?\d{2}(?!\d)/.test(t)};
+  const multi=tops.length>1||(tops.length===1&&looks(tops[0]));
+  rp.forEach(f=>{const pt=f.webkitRelativePath.split('/');f._cn=multi?(pt.length>=2?pt[0]:null):(pt.length>=3?pt[1]:null)});
+  UQ=UQ.concat(a);
+  if(rp.length&&!$('udSite').dataset.t){if(!multi)$('udSite').value=tops[0];else $('udSite').value=''}
+  udInfo(multi&&!$('udSite').value.trim()?'폴더 '+tops.length+'개를 선택하셨습니다. <b>현장 이름을 입력</b>한 뒤 올리기를 누르세요 (예: 미락)':'')}
 function readEntries(en){return new Promise(res=>{const out=[];const rd=en.createReader();(function more(){rd.readEntries(es=>{if(!es.length)return res(out);out.push(...es);more()},()=>res(out))})()})}
 async function walk(en,path,acc){if(en.isFile){await new Promise(r=>en.file(f=>{try{Object.defineProperty(f,'webkitRelativePath',{value:(path?path+'/':'')+f.name})}catch(e){}acc.push(f);r()},r))}else if(en.isDirectory){const p=path?path+'/'+en.name:en.name;for(const c of await readEntries(en))await walk(c,p,acc)}}
 $('udSite').addEventListener('input',()=>{$('udSite').dataset.t=1});
@@ -158,7 +167,11 @@ const dz=$('udDz');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>
 dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('over');const its=[...(e.dataTransfer.items||[])].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
   if(its.length){udInfo('폴더를 읽는 중…');const acc=[];for(const en of its)await walk(en,'',acc);if(its.some(x=>x.isDirectory)&&!$('udSite').dataset.t){const d=its.find(x=>x.isDirectory);$('udSite').value=d.name}udAdd(acc)}else udAdd(e.dataTransfer.files)});
 $('udX').onclick=()=>{if(UBUSY&&!confirm('올리는 중입니다. 닫아도 계속 올라갑니다.'))return;$('ud').classList.remove('on')};
-function classify(f,site){const parts=(f.webkitRelativePath||'').split('/');if(parts.length<3)return null;const nm=parts[1];
+function cardOf(title){const t=(title||'').replace(/\s+/g,'');if(!t)return null;const its=allItems().slice().sort((a,b)=>b[1].length-a[1].length);
+  for(const it of its){if(t.includes(it[1].replace(/\s+/g,'')))return it[0]}
+  const R=[[/인버터명판/,'inv_nm'],[/모듈명판|명판/,'mod_nm'],[/기초|앵커|베이스/,'base'],[/체결/,'bolt'],[/인버터/,'inv'],[/분전반|차단기|계량기/,'panel'],[/RTU|모니터링/i,'rtu'],[/REMS|렘스/i,'rems'],[/배열/,'mod'],[/접지|배선/,'cable'],[/변압기/,'trans'],[/사다리|접근|안전/,'safe'],[/전경/,'view']];
+  for(const r of R)if(r[0].test(t))return r[1];return null}
+function classify(f,site){const nm=f._cn;if(!nm)return null;
   let m=nm.match(/^\s*(\d{1,2})\s*[.)]\s*(?!\d)(.*)$/);if(m)return {gid:'n'+(+m[1]),title:m[2].trim()};
   m=nm.match(/(20\d{2})[.\-\/]?(\d{2})[.\-\/]?(\d{2})/)||nm.match(/(?:^|\D)(\d{2})[.\-\/]?(\d{2})[.\-\/]?(\d{2})(?!\d)/);
   if(m){let y=m[1].length===2?'20'+m[1]:m[1],mo=+m[2],d=+m[3];if(mo>=1&&mo<=12&&d>=1&&d<=31){let t=nm.replace(m[0].replace(/^\D/,''),' ').replace(site,' ').replace(/\s+/g,' ').replace(/^[\s.,\-_]+|[\s.,\-_]+$/g,'');return {gid:'d'+y+'-'+pad2(mo)+'-'+pad2(d),title:t}}}
@@ -168,12 +181,12 @@ function shrinkImg(file,max,q){return new Promise((res,rej)=>{const done=(src,w,
   if(window.createImageBitmap)createImageBitmap(file,{imageOrientation:'from-image'}).then(bm=>done(bm,bm.width,bm.height,()=>bm.close&&bm.close())).catch(fb);else fb();
   function fb(){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>done(im,im.naturalWidth,im.naturalHeight,()=>URL.revokeObjectURL(u));im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('읽을 수 없음'))};im.src=u}})}
 $('udGo').onclick=async()=>{const site=$('udSite').value.trim();if(!site){alert('현장 이름을 입력하세요');return}if(!UQ.length||UBUSY)return;
-  UBUSY=true;$('udGo').disabled=true;const q=UQ.slice(),title=$('udTitle').value.trim(),fix=document.querySelector('input[name=udM]:checked').value==='fix',fd=$('udDate').value;let ok=0,fail=[];
+  UBUSY=true;$('udGo').disabled=true;const q=UQ.slice(),title=$('udTitle').value.trim(),fix=document.querySelector('input[name=udM]:checked').value==='fix',fd=$('udDate').value;let ok=0,fail=[],AC={};
   const upOne=async f=>{const mode=document.querySelector('input[name=udM]:checked').value;let cl=mode==='folder'?classify(f,site):null,day=fix?fd:(await exifDate(f)||ymd(new Date(f.lastModified))),gid=cl&&cl.gid?cl.gid:'d'+day,ttl=title||(cl?cl.title:'');let full,qq=.82,mx=1800;full=await shrinkImg(f,mx,qq);while(full.length>780000&&qq>.4){qq-=.1;if(qq<.6)mx=1400;full=await shrinkImg(f,mx,qq)}if(full.length>900000)throw new Error('너무 큼');
-    const t=await shrinkImg(f,280,.6),x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),site,gid,title:ttl,t,ts:Date.now()};await window.__PX.put(x,full);EXT['x_'+x.id]={t,full};addExt(x)};
+    const t=await shrinkImg(f,280,.6),x={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),site,gid,title:ttl,t,ts:Date.now()};await window.__PX.put(x,full);EXT['x_'+x.id]={t,full};addExt(x);if($('udAuto').checked&&gid[0]==='n'){const cid=cardOf(ttl);if(cid)(AC[cid]=AC[cid]||[]).push('x_'+x.id)}};
   let i=0;const worker=async()=>{while(i<q.length){const f=q[i++];try{await upOne(f);ok++}catch(e){fail.push(f);console.warn(f.name,e)}$('udBar').style.width=Math.round((ok+fail.length)/q.length*100)+'%';udInfo('올리는 중… '+(ok+fail.length)+' / '+q.length+(fail.length?' (실패 '+fail.length+')':''))}};
-  await Promise.all([worker(),worker(),worker()]);UBUSY=false;UQ=fail;applyDel();const ix=M.sites.findIndex(x=>x.name===site);if(ix>=0)cur=ix;drawSites();drawSite();
-  udInfo(fail.length?'<b style="color:#d6453a">'+ok+'장 완료, '+fail.length+'장 실패</b> — 실패한 사진만 남겨 두었습니다. 다시 <b>올리기 시작</b>을 눌러 주세요.':'<b style="color:#1f8a52">✔ '+ok+'장 모두 올렸습니다</b>');$('udGo').disabled=!UQ.length;if(!fail.length){UQ=[];$('udBar').style.width='100%'}};
+  await Promise.all([worker(),worker(),worker()]);UBUSY=false;UQ=fail;Object.keys(AC).forEach(cid=>{const pl=effP(site,cid);cpSet(site,cid,pl.concat(AC[cid].filter(f=>!pl.includes(f))))});const acn=Object.values(AC).reduce((a,l)=>a+l.length,0);applyDel();const ix=M.sites.findIndex(x=>x.name===site);if(ix>=0)cur=ix;drawSites();drawSite();
+  udInfo(fail.length?'<b style="color:#d6453a">'+ok+'장 완료, '+fail.length+'장 실패</b> — 실패한 사진만 남겨 두었습니다. 다시 <b>올리기 시작</b>을 눌러 주세요.':'<b style="color:#1f8a52">✔ '+ok+'장 모두 올렸습니다</b>'+(acn?'<br>그중 '+acn+'장은 폴더 이름에 맞는 사진 체크 카드에 자동으로 넣었습니다':''));$('udGo').disabled=!UQ.length;if(!fail.length){UQ=[];$('udBar').style.width='100%'}};
 const CPV='bpv-cpov',CUV='bpv-cuov';let CPO={},CUO={};try{CPO=JSON.parse(localStorage.getItem(CPV)||'{}')||{}}catch(e){CPO={}}try{CUO=JSON.parse(localStorage.getItem(CUV)||'{}')||{}}catch(e){CUO={}}
 const sv=(k,o)=>{try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}};
 const push=(k,v)=>{if(window.__PR)window.__PR.set(k,v).catch(()=>{})};
@@ -209,7 +222,7 @@ const ITEMS=[
 ];
 const ST={ok:['O','있음'],part:['△','보강 권장'],none:['X','없음'],na:['–','해당 없을 수 있음']},ORD=['ok','part','none','na'];
 const gl=k=>`<span class="si s-${k}" aria-hidden="true">${ST[k][0]}</span>`;
-let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
+let EXG={};let M=null,CK={},cur=0,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
@@ -233,9 +246,12 @@ function drawSite(){
   const s=M.sites[cur];if(!s){$('main').innerHTML='<div class="empty">등록된 현장이 없습니다</div>';return;}
   const b=base(s);
   const card=g=>{const head=g.kind==='num'?`<span class="gn">${g.id.slice(1)}</span>`:`<span class="gd">${dlab(g.id)}</span>`;
+    const ex=!!EXG[s.name+'|'+g.id];
+    if(ex)return `<div class="card gc gx on" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span><button type="button" class="gxb" data-gbig="${g.id}">⛶ 크게 보기</button><button type="button" class="gxb" data-gfold="${g.id}">▲ 접기</button></div>
+     <div class="gxn">사진을 위의 설치확인 사진 체크 카드로 끌어다 놓으면 그 카드에 들어갑니다</div><div class="gxg">${g.photos.map((p,i)=>`<button type="button" class="gxt" data-gx="${g.id}" data-i="${i}"><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt=""></button>`).join('')}</div></div>`;
     const pv=g.photos.slice(0,4),more=g.photos.length-4;
-    return `<button class="card gc" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
-     <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></button>`};
+    return `<div class="card gc" role="button" tabindex="0" data-g="${g.id}"><div class="gh">${head}<span class="gt">${esc(g.title)}</span><span class="gc2">${g.photos.length}장</span></div>
+     <div class="prev">${pv.map((p,i)=>`<span><img loading="lazy" data-rf="${esc(p)}" src="${tsrc(s,p)}" alt="">${i===3&&more>0?`<span class="more">+${more}</span>`:''}</span>`).join('')}</div></div>`};
   const gg=s.groups.filter(g=>g.photos.length),nums=gg.filter(g=>g.kind==='num'),days=gg.filter(g=>g.kind!=='num');
   const dn=s.groups.reduce((a,g)=>a+g.all.length-g.photos.length,0);
   $('main').innerHTML=chkHTML(s)+(nums.length?`<div class="sech">번호별 사진</div><div class="cards">${nums.map(card).join('')}</div>`:'')+(days.length?`<div class="sech">날짜별 사진</div><div class="cards">${days.map(card).join('')}</div>`:'')+(dn&&PU?`<p class="hint" style="margin-top:14px">삭제한 사진 ${dn}장 · <button type="button" class="lk" data-restore>삭제한 사진 보기</button></p>`:'');
@@ -259,16 +275,16 @@ function closeLB(){$('lb').classList.remove('on');$('lbImg').src='';if(!$('gv').
 let dg=null,noClick=false;
 const cardAt=(x,y)=>{const el=document.elementFromPoint(x,y);const c=el&&el.closest('.ci[data-cid]');return c};
 function dgStart(){dg.on=true;const im=dg.b.querySelector('img'),g=document.createElement('img');g.className='ghost';g.src=im.src;document.body.appendChild(g);dg.g=g;dg.b.style.opacity='.35';document.body.style.userSelect='none';}
-function dgEnd(drop){if(!dg)return;clearTimeout(dg.timer);if(dg.on){const c=dg.cur;if(drop&&c&&c.dataset.cid!==dg.id){const f=effP(M.sites[cur].name,dg.id)[dg.i];if(f){cpMove(f,dg.id,c.dataset.cid);}}
-  if(dg.g)dg.g.remove();dg.b.style.opacity='';document.body.style.userSelect='';document.querySelectorAll('.ci.drop').forEach(x=>x.classList.remove('drop'));noClick=true;setTimeout(()=>{noClick=false},350);const moved=drop&&dg.cur&&dg.cur.dataset.cid!==dg.id;dg=null;if(moved){const y=window.scrollY;drawSite();window.scrollTo(0,y)}}else dg=null;}
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.cth button[data-ci]');if(!b||(e.pointerType==='mouse'&&e.button!==0))return;dg={b,id:b.dataset.ci,i:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(dg.touch)dg.timer=setTimeout(()=>{if(dg&&!dg.on)dgStart()},380);});
+function dgEnd(drop){if(!dg)return;clearTimeout(dg.timer);if(dg.on){const c=dg.cur;if(drop&&c&&c.dataset.cid!==dg.id){if(dg.gid){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===dg.gid),f=g&&g.photos[dg.i];if(f){const pl=effP(sx.name,c.dataset.cid);if(!pl.includes(f))cpSet(sx.name,c.dataset.cid,pl.concat(f))}}else{const f=effP(M.sites[cur].name,dg.id)[dg.i];if(f){cpMove(f,dg.id,c.dataset.cid);}}}
+  if(dg.g)dg.g.remove();dg.b.style.opacity='';document.body.style.userSelect='';document.querySelectorAll('.ci.drop').forEach(x=>x.classList.remove('drop'));noClick=true;setTimeout(()=>{noClick=false},350);const moved=drop&&dg.cur&&dg.cur.dataset.cid!==dg.id,gflash=dg.gid&&moved?dg.cur.dataset.cid:null;dg=null;if(moved){const y=window.scrollY;drawSite();window.scrollTo(0,y);if(gflash){const e2=document.querySelector('.ci[data-cid="'+gflash+'"]');if(e2){e2.classList.add('drop');setTimeout(()=>e2.classList.remove('drop'),900)}}}}else dg=null;}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.cth button[data-ci],.gxt');if(!b||(e.pointerType==='mouse'&&e.button!==0))return;dg={b,id:b.dataset.ci||null,gid:b.dataset.gx||null,i:+b.dataset.i,x:e.clientX,y:e.clientY,on:false,touch:e.pointerType!=='mouse'};if(dg.touch)dg.timer=setTimeout(()=>{if(dg&&!dg.on)dgStart()},380);});
 document.addEventListener('pointermove',e=>{if(!dg)return;if(!dg.on){const d=Math.hypot(e.clientX-dg.x,e.clientY-dg.y);if(dg.touch){if(d>9){clearTimeout(dg.timer);dg=null}return}if(d>6)dgStart();else return}
   dg.g.style.left=e.clientX+'px';dg.g.style.top=e.clientY+'px';const c=cardAt(e.clientX,e.clientY);if(dg.cur!==c){if(dg.cur)dg.cur.classList.remove('drop');dg.cur=c;if(c&&c.dataset.cid!==dg.id)c.classList.add('drop')}
   if(e.clientY<60)window.scrollBy(0,-14);else if(e.clientY>innerHeight-60)window.scrollBy(0,14);});
 document.addEventListener('pointerup',()=>dgEnd(true));document.addEventListener('pointercancel',()=>dgEnd(false));
 document.addEventListener('touchmove',e=>{if(dg&&dg.on)e.preventDefault()},{passive:false});
-document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.cth'))e.preventDefault()});
-document.addEventListener('click',e=>{if(noClick&&e.target.closest('.cth')){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener('dragstart',e=>{if(e.target.closest&&e.target.closest('.cth,.gxt'))e.preventDefault()});
+document.addEventListener('click',e=>{if(noClick&&e.target.closest('.cth,.gxt')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(dg&&dg.on)e.preventDefault()});
 /* delete / restore */
 $('delB').onclick=()=>{const it=list[li];if(!it)return;if(!confirm('이 사진을 삭제할까요?\n(목록에서 지워지며, 현장 아래쪽 "복원하기"로 되돌릴 수 있습니다)'))return;
@@ -300,7 +316,10 @@ document.addEventListener('click',e=>{
   const st=e.target.closest('[data-st]');if(st){e.stopPropagation();ckCycle(st.dataset.st);return;}
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
-  const gc=e.target.closest('.gc');if(gc){openGV(gc.dataset.g);return;}
+  const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
+  const gfd=e.target.closest('[data-gfold]');if(gfd){e.stopPropagation();delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
+  const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx);openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
+  const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
   const th=e.target.closest('[data-gv]');if(th){const s=M.sites[cur],g=s.groups.find(x=>x.id===th.dataset.gv);openLB(g.photos,+th.dataset.i,gtitle(g));return;}
 });
 $('gvBack').onclick=closeGV;
