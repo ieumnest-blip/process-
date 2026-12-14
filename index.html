@@ -1485,7 +1485,7 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261211i" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261214a" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||isFr(cv));
@@ -1688,7 +1688,11 @@ function rDur(){
       ${tableHtml(vis)}
     </div>`;
   }
-  return splitView(panel(1,'#e8820c'),panel(2,'#22336b'));
+  const INST=[['주식회사미소찬','2025-09-15','2025-12-19',150],['영진기업(주)','2025-05-29','2025-09-04',150],['(주)케이에스엠','2025-05-29','2025-08-26',90],['보성열처리㈜','2025-05-29','2025-09-04',150],['건천중앙교회','2025-05-29','2025-08-22',90],['주식회사기미전자','2025-05-29','2025-08-26',90]];
+  const dd=x=>new Date(x+'T00:00:00Z').getTime(),fmt=t=>new Date(t).toISOString().slice(0,10),DAY=86400000;
+  const instBlock=`<div class="round-panel" style="--accent:#0E7490;margin-top:18px"><div class="round-panel-hdr"><span class="round-panel-title">설치확인 소요기간</span><span class="round-panel-stat"><b>${INST.length}</b>현장</span><span class="round-panel-stat">사업선정일 → 설치확인 최초신청일자</span></div>
+    <div class="dt-wrap"><table class="dt" style="min-width:760px"><thead><tr><th style="text-align:left;padding-left:8px">현장</th><th>사업선정일</th><th>설치확인 최초신청일자</th><th>소요기간</th><th>설치확인 완료기한</th><th>설치확인기간</th></tr></thead><tbody>${INST.map(([n,sel,app,lim])=>{const du=Math.round((dd(app)-dd(sel))/DAY),dl=fmt(dd(sel)+lim*DAY),ok=du<=lim;return `<tr><td style="padding-left:8px;font-weight:600;text-align:left">${esc(n)}</td><td style="color:#5c6b86">${sel}</td><td style="color:#5c6b86">${app}</td><td><b style="color:${ok?'#1f8a52':'#d6453a'}">${du}일</b></td><td style="color:#5c6b86">${dl}</td><td>${lim}일</td></tr>`}).join('')}</tbody></table></div></div>`;
+  return splitView(panel(1,'#e8820c'),panel(2,'#22336b'))+instBlock;
 }
 
 let calMode='year';try{calMode=localStorage.getItem('bst_calmode')||'year'}catch(e){}
