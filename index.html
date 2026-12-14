@@ -92,6 +92,7 @@ body{background:#f3f6fc;color:#1c2a4a}
 .dv-arrow{opacity:.5;font-weight:400}
 .dl{font-size:16px;font-weight:600;margin-bottom:0;color:#d9730a;white-space:nowrap}
 .dv{font-size:24px;font-weight:800;color:#1c2a4a;white-space:nowrap}
+.ov-sts{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 14px}.ov-st{border-left:5px solid;background:#fff;border-radius:10px;padding:8px 18px;display:flex;flex-direction:column;box-shadow:0 1px 4px rgba(30,50,110,.08);min-width:110px}.ov-st b{font-size:30px;line-height:1.1}.ov-st span{font-size:14px;color:#5c6b86}.ov-h{font-size:19px;font-weight:800;color:#22336b;margin:18px 0 8px}
 .dt-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .dt{width:100%;border-collapse:collapse;font-size:18px;background:#fff;border-radius:10px;overflow:hidden;min-width:1050px;border:1px solid #dfeafc}
 .dt th{background:#22336b;color:#fff;padding:7px 4px;font-weight:600;white-space:nowrap;text-align:center;cursor:pointer;user-select:none;font-size:16px}
@@ -842,7 +843,8 @@ let hxRegionSel=null; // 설치확인 탭: 선택한 지역본부 필터(null=�
 let hist={app:[],chg:[],inst:[]},histNid=1; // 처리이력(사업신청/사업변경/설치확인)
 let siteInfo={},siteMemo={},siteAdvE={},siteGrE={};
 const TY=new Date().getFullYear();
-let selYear=TY;
+let selYear=TY;let durAll=true;try{if(localStorage.getItem('bpv-durall')==='0')durAll=false}catch(e){}
+window.toggleDurAll=()=>{durAll=!durAll;try{localStorage.setItem('bpv-durall',durAll?'1':'0')}catch(e){}selStage=null;sf.clear();render()};
 let selRound=0; // 0=전체(두 차수 모두), 1/2=해당 차수만
 let selStage=null; // 특정 단계만 보기 필터 (null=전체)
 let roundPanelYear=null; // 차수 선택 패널이 열려있는 연도(null=닫힘)
@@ -1485,11 +1487,11 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261214a" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261214b" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||isFr(cv));
-  const yrBar=showYr?`<div class="tb-left">${years.map(y=>`<button class="yp${y===selYear?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}${cv==='inst'?regBar:''}</div>`:'';
+  const yrBar=showYr?`<div class="tb-left">${cv==='duration'?`<button class="yp${durAll?' on':''}" onclick="toggleDurAll()" title="모든 연도·차수를 한 화면에 요약해서 보기">📊 전체</button>`:''}${years.map(y=>`<button class="yp${y===selYear&&!(cv==='duration'&&durAll)?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound&&!(cv==='duration'&&durAll)?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}${cv==='inst'?regBar:''}</div>`:'';
   let h=`<div class="header"><div class="hd-l">${siteTitleImg?`<img class="site-title-img" ondblclick="openDataMenu()" src="${siteTitleImg}" alt="${esc(siteTitle)}" title="${esc(siteTitle)}">`:`<div class="site-title" ondblclick="openDataMenu()" style="color:${siteTitleColor}" contenteditable="true" spellcheck="false" title="눌러서 제목 수정 (Enter로 저장) · 더블클릭: 데이터 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="setSiteTitle(this.textContent);this.textContent=siteTitle">${esc(siteTitle)}</div>`}<span class="hd-tools"><label class="hd-t" title="제목 글자색 바꾸기">🎨<input type="color" value="${siteTitleColor}" oninput="setTitleColor(this.value,false)" onchange="setTitleColor(this.value,true)"></label><button class="hd-t" onclick="pickTitleImg()" title="이미지로 제목 넣기">🖼</button>${siteTitleImg?'<button class="hd-t" onclick="clearTitleImg()" title="이미지 빼고 글자 제목으로">✕</button>':''}</span></div><button class="gear" onclick="toggleFontSel()" title="글꼴 설정">⚙</button>
   <div id="gearMenu" class="gear-menu" style="display:${window._fsOpen?'block':'none'}"><div class="gm-t">글꼴</div><select id="fontSel" class="font-sel" onchange="setFont(this.value)" title="글꼴 바꾸기">${FONTS.map((f,i)=>`<option value="${i+1}"${String(fontNo)===String(i+1)?' selected':''}>${f[0]}${f.ok===false?' (글꼴 파일 없음)':''}</option>`).join('')}</select><div class="gm-t">계정</div><div class="gm-r" style="margin-bottom:8px"></div><div class="gm-t">데이터 보관</div><div class="gm-r"><button class="btn btn-icon btn-bk" onclick="exportData()" title="데이터 백업 파일로 저장">💾 백업</button><button class="btn btn-icon btn-rs" onclick="importBackup()" title="백업 파일로 복원">📂 복원</button></div></div>
   ${selStage?`<div style="text-align:center;margin-top:12px;font-size:18px;color:#F3C39F">'${selStage}' 단계만 보는 중 · <span style="cursor:pointer;text-decoration:underline" onclick="clearStage()">필터 해제</span></div>`:''}
@@ -1692,6 +1694,23 @@ function rDur(){
   const dd=x=>new Date(x+'T00:00:00Z').getTime(),fmt=t=>new Date(t).toISOString().slice(0,10),DAY=86400000;
   const instBlock=`<div class="round-panel" style="--accent:#0E7490;margin-top:18px"><div class="round-panel-hdr"><span class="round-panel-title">설치확인 소요기간</span><span class="round-panel-stat"><b>${INST.length}</b>현장</span><span class="round-panel-stat">사업선정일 → 설치확인 최초신청일자</span></div>
     <div class="dt-wrap"><table class="dt" style="min-width:760px"><thead><tr><th style="text-align:left;padding-left:8px">현장</th><th>사업선정일</th><th>설치확인 최초신청일자</th><th>소요기간</th><th>설치확인 완료기한</th><th>설치확인기간</th></tr></thead><tbody>${INST.map(([n,sel,app,lim])=>{const du=Math.round((dd(app)-dd(sel))/DAY),dl=fmt(dd(sel)+lim*DAY),ok=du<=lim;return `<tr><td style="padding-left:8px;font-weight:600;text-align:left">${esc(n)}</td><td style="color:#5c6b86">${sel}</td><td style="color:#5c6b86">${app}</td><td><b style="color:${ok?'#1f8a52':'#d6453a'}">${du}일</b></td><td style="color:#5c6b86">${dl}</td><td>${lim}일</td></tr>`}).join('')}</tbody></table></div></div>`;
+  function overviewHtml(){
+    const ents=Object.entries(siteInfo).map(([k,v])=>({site:k,year:v.year,round:v.round,num:v.num,...calcS(data.filter(d=>d.site===k))}));
+    const gk=r=>r.year+'-'+r.round,groups=[...new Set(ents.map(gk))].sort();
+    const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):null;
+    const vals=(rows,k)=>rows.map(r=>r[k]).filter(v=>v!==null&&v!==undefined);
+    const grant=ents.filter(r=>r.grantSt==='지급').length,adv=ents.filter(r=>r.advSt==='지급').length,pass=ents.filter(r=>data.some(d=>d.site===r.site&&d.result==='적합'&&d.type==='신청서 검토')).length;
+    const stat=(n,l,c)=>`<div class="ov-st" style="border-color:${c}"><b style="color:${c}">${n}</b><span>${l}</span></div>`;
+    const stats=`<div class="ov-sts">${stat(ents.length,'전체 현장','#22336b')}${stat(pass,'신청서 적합','#1f8a52')}${stat(adv,'선급금 지급','#7C4DA6')}${stat(grant,'보조금 지급','#5B2C82')}${stat(groups.length,'연도·차수','#e8820c')}</div>`;
+    const maxAvg={};durDefs.forEach(d=>{maxAvg[d.key]=Math.max(1,...groups.map(g=>avg(vals(ents.filter(r=>gk(r)===g),d.key))||0),avg(vals(ents,d.key))||0)});
+    const heat=(v,m)=>v===null?'':`background:rgba(14,116,144,${(.08+.4*v/m).toFixed(2)})`;
+    const sumTbl=`<div class="dt-wrap"><table class="dt" style="min-width:0;font-size:16px"><thead><tr><th style="text-align:left;padding-left:8px;cursor:default">구간</th><th style="cursor:default">최소</th><th style="cursor:default">평균</th><th style="cursor:default">최대</th><th style="cursor:default">건수</th>${groups.map(g=>`<th style="cursor:default;background:#0E7490">${g.replace('-','-')}차<br><small style="font-weight:500">평균</small></th>`).join('')}</tr></thead><tbody>${durDefs.map(d=>{const a=vals(ents,d.key),m=mm(a);return `<tr><td style="text-align:left;padding-left:8px;font-weight:600;white-space:nowrap">${d.label}</td><td>${m?m.min+'일':'-'}</td><td style="${heat(avg(a),maxAvg[d.key])};font-weight:700">${a.length?avg(a)+'일':'-'}</td><td>${m?m.max+'일':'-'}</td><td style="color:#7a88a8">${a.length}</td>${groups.map(g=>{const b=vals(ents.filter(r=>gk(r)===g),d.key),v=avg(b),q=mm(b);return `<td style="${heat(v,maxAvg[d.key])}" title="${q?'최소 '+q.min+'일 ~ 최대 '+q.max+'일 ('+b.length+'건)':''}">${v!==null?v+'일':'-'}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div>`;
+    const stg=stageOrder.map(([n,c])=>{const k=ents.filter(r=>r.stage===n).length;return k?`<span class="stage-pill"><i style="background:${c}"></i>${n} <b>${k}</b></span>`:''}).join('');
+    const sorted=[...ents].sort((a,b)=>(a.year-b.year)||(a.round-b.round)||String(a.num||'z').localeCompare(String(b.num||'z'),'ko',{numeric:true}));
+    const dcell=(v,warn)=>v===null||v===undefined?'<span style="color:#c9d6ee">-</span>':`<b style="color:${warn&&v>warn?'#d6453a':'#33405f'}">${v}일</b>`;
+    const list=`<div class="dt-wrap"><table class="dt" style="min-width:1100px;font-size:16px"><thead><tr><th style="cursor:default">연도-차</th><th style="cursor:default">번호</th><th style="text-align:left;cursor:default">현장</th><th style="cursor:default">최초제출</th><th style="cursor:default">신청→보완</th><th style="cursor:default">신청→적합</th><th style="cursor:default">적합→선급금신청</th><th style="cursor:default">선급금신청→적합</th><th style="cursor:default">적합→지급</th><th style="cursor:default">지급→보조금</th><th style="cursor:default">현재단계</th></tr></thead><tbody>${sorted.map(r=>`<tr><td style="color:#5c6b86;white-space:nowrap">${r.year}-${r.round}차</td><td>${esc(r.num||'')}</td><td style="text-align:left;padding-left:8px;font-weight:600">${esc(labelFor(r.site))}</td><td style="color:#5c6b86">${r.subDate||'-'}</td><td>${dcell(r.s2b,30)}</td><td>${dcell(r.s2a,40)}</td><td>${dcell(r.a2r)}</td><td>${dcell(r.r2o)}</td><td>${dcell(r.o2p)}</td><td>${dcell(r.p2g)}</td><td><span class="stg" style="background:${r.sc}18;color:${r.sc}">${r.stage}</span></td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="round-panel" style="--accent:#22336b"><div class="round-panel-hdr"><span class="round-panel-title">전체 요약</span><span class="round-panel-stat">모든 연도·차수</span></div>${stats}<div class="ov-h">구간별 소요기간 (연도·차수 비교)</div>${sumTbl}<div class="ov-h">현재 단계별 현장 수</div><div class="stage-pills" style="margin-bottom:6px">${stg}</div><div class="ov-h">전체 현장 한눈에 보기</div>${list}</div>`}
+  if(durAll)return overviewHtml()+instBlock;
   return splitView(panel(1,'#e8820c'),panel(2,'#22336b'))+instBlock;
 }
 
@@ -2018,9 +2037,10 @@ window.sv=v=>{cv=v;render();};
 window.chgYear=y=>{
   if(selYear===y&&roundPanelYear===y){roundPanelYear=null;} // 이미 열려있는 연도를 다시 누르면 닫기
   else{selYear=y;selRound=0;roundPanelYear=y;}
+  if(cv==='duration'&&durAll){durAll=false;try{localStorage.setItem('bpv-durall','0')}catch(e){}}
   selStage=null;sf.clear();render();
 };
-window.chgRound=r=>{selRound=r;selStage=null;sf.clear();render();};
+window.chgRound=r=>{if(cv==='duration'&&durAll){durAll=false;try{localStorage.setItem('bpv-durall','0')}catch(e){}}selRound=r;selStage=null;sf.clear();render();};
 window.filterStage=stage=>{
   cv='duration';selStage=stage;sf.clear();render();
   const top=document.querySelector('.split-view');
