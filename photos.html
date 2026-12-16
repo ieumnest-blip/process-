@@ -258,7 +258,7 @@ function drawSites(){$('sites').innerHTML=(window.__PA?`<button type="button" cl
 function chkHTML(s){
   const c=CK[s.name]||{};
   const cs=allItems().map(it=>{const cu=it[2]==='추가',b=c[it[0]]||{s:'none',p:[],n:cu?'':'확인 전'},o=CKO[s.name+'|'+it[0]],pl=effP(s.name,it[0]),v=Object.assign({},b,{p:pl});if(cu&&!o)v.s=pl.length?'ok':'none';if(o)v.s=o.s;return {it,v,mine:!!o||!!CPO[s.name+'|'+it[0]]}});
-  const RK2={none:0,part:1,ok:2,na:3};cs.forEach((x,i)=>x.i=i);cs.sort((a,b)=>RK2[a.v.s]-RK2[b.v.s]||a.i-b.i);
+  const RK2={none:0,part:1,ok:2,na:3};cs.forEach((x,i)=>x.i=i);const TR={'필수':0,'건물형 필수':0,'권장':1,'사내 기준':2,'해당 시':3,'추가':4};cs.sort((a,b)=>(TR[a.it[2]]??5)-(TR[b.it[2]]??5)||a.i-b.i);
   const n=k=>cs.filter(x=>x.v.s===k).length;
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
