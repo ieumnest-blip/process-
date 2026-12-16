@@ -18,6 +18,7 @@ body{padding:8px 10px 40px}
 .ci.drop{outline:2px dashed #3b6fd8;background:#eef4ff}.cth button{cursor:grab;touch-action:manipulation;-webkit-user-drag:none}.cth img{-webkit-user-drag:none;pointer-events:none}
 .ghost{position:fixed;z-index:99999;width:76px;height:56px;border-radius:8px;object-fit:cover;pointer-events:none;box-shadow:0 6px 18px rgba(20,30,70,.4);transform:translate(-50%,-50%);opacity:.92}
 .lk{border:0;background:none;color:#3b6fd8;font-weight:700;font-size:inherit;cursor:pointer;text-decoration:underline;padding:0;font-family:inherit}.lockb{border:0;background:none;font-size:18px;line-height:1;cursor:pointer;padding:0 2px}.lkg{display:inline-block;filter:hue-rotate(80deg) saturate(1.15)}.hint{font-size:12px;color:#7a88a8;margin:0 0 8px}
+.si{cursor:pointer}#stm{position:fixed;z-index:100002;background:#fff;border:1px solid #c9d5f3;border-radius:12px;box-shadow:0 10px 30px rgba(15,25,60,.3);padding:6px;min-width:170px}#stm .stt{font-size:12px;color:#7a88a8;padding:3px 8px 5px;font-weight:700}#stm .sto{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:7px 8px;border-radius:8px;font:inherit;font-size:14px;font-weight:700;color:#33405f;cursor:pointer;text-align:left}#stm .sto:hover{background:#eef3ff}#stm .sto.on{background:#e9f0ff}#stm .si{pointer-events:none;flex:none}
 .ci.add{display:flex;align-items:center;justify-content:center;min-height:70px;border:2px dashed #b9c5e0;background:#fff;color:#4a63a8;font-weight:700;font-size:14px;cursor:pointer}
 .cx{border:0;background:none;color:#9aa6c0;cursor:pointer;font-size:14px;padding:0 3px;margin-left:auto}.cx:hover{color:#d6453a}
 #ud{position:fixed;inset:0;z-index:100001;background:transparent;pointer-events:none;display:none;align-items:center;justify-content:center}#ud.on{display:flex}
@@ -212,8 +213,12 @@ function cuSet(id,o){CUO[id]=o;sv(CUV,CUO);push('cu|'+id,o)}
 function cpMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{const t=k.slice(0,3),v=m[k];if(!v)return;if(t==='cp|'){const kk=k.slice(3),o=CPO[kk];if(Array.isArray(v.p)&&(!o||(v.u||0)>(o.u||0))){CPO[kk]=v;ch=true}}else if(t==='dl|'){const kk=k.slice(3),o=DEL[kk];if(typeof v.x!=='undefined'&&(!o||(v.u||0)>(o.u||0))){DEL[kk]=v;ch=true}}else if(t==='so|'){if(Array.isArray(v.o)&&(!SOO||(v.u||0)>(SOO.u||0))){SOO=v;ch=true}}else if(t==='cu|'){const kk=k.slice(3),o=CUO[kk];if(v.n&&(!o||(v.u||0)>(o.u||0))){CUO[kk]=v;ch=true}}});if(ch){sv(CPV,CPO);sv(CUV,CUO);sv(DLV,DEL);sv(SOV,SOO);if(M){applyDel();sortSites();drawSites();drawSite()}}}
 const CKV='bpv-ckov';let CKO={};try{CKO=JSON.parse(localStorage.getItem(CKV)||'{}')||{}}catch(e){CKO={}}
 function ckSave(){try{localStorage.setItem(CKV,JSON.stringify(CKO))}catch(e){}}
-function ckCycle(id){const s=M.sites[cur],k=s.name+'|'+id,c=CK[s.name]||{},cur0=CKO[k]?CKO[k].s:(c[id]?c[id].s:'none');
-  const nx=ORD[(ORD.indexOf(cur0)+1)%ORD.length],o={s:nx,u:Date.now()};CKO[k]=o;ckSave();if(window.__PR)window.__PR.set('ck|'+k,o).catch(()=>{});
+function stCur(id){const s=M.sites[cur],k=s.name+'|'+id,c=CK[s.name]||{};return CKO[k]?CKO[k].s:(c[id]?c[id].s:'none')}
+function stMenu(btn,id){stMenuClose();const cu=stCur(id),r=btn.getBoundingClientRect(),m=document.createElement('div');m.id='stm';m.dataset.id=id;
+  m.innerHTML='<div class="stt">상태 선택</div>'+ORD.map(k=>`<button type="button" class="sto s-${k}${k===cu?' on':''}" data-stv="${k}"><span class="si s-${k}">${ST[k][0]}</span>${ST[k][1]}${k===cu?' ✓':''}</button>`).join('');
+  document.body.appendChild(m);const w=m.offsetWidth,h=m.offsetHeight;m.style.left=Math.max(6,Math.min(innerWidth-w-6,r.left))+'px';m.style.top=(r.bottom+6+h>innerHeight?Math.max(6,r.top-h-6):r.bottom+6)+'px'}
+function stMenuClose(){const m=document.getElementById('stm');if(m)m.remove()}
+function ckCycle(id,nx){const s=M.sites[cur],k=s.name+'|'+id;if(!ORD.includes(nx))return;const o={s:nx,u:Date.now()};CKO[k]=o;ckSave();if(window.__PR)window.__PR.set('ck|'+k,o).catch(()=>{});
   const y=window.scrollY;drawSite();window.scrollTo(0,y);}
 function ckMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{if(k.slice(0,3)!=='ck|')return;const v=m[k],kk=k.slice(3);if(!v||!ORD.includes(v.s))return;const o=CKO[kk];if(!o||(v.u||0)>(o.u||0)){CKO[kk]=v;ch=true}});if(ch){ckSave();if(M)drawSite()}}
 if(window.__PR)prStart();else window.addEventListener('pr-ready',prStart);
@@ -252,7 +257,7 @@ function chkHTML(s){
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
-  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 O·△·X·해당없음 순서로 바뀜)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
+  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
    <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
 }
@@ -360,7 +365,9 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-uadd]')){openUD();return}
   if(e.target.closest('[data-plock]')){if(PU){window.__PA.logout()}else{window.__PA.login().catch(er=>{if(er&&er.code!=='auth/popup-closed-by-user'&&er.code!=='auth/cancelled-popup-request')alert('로그인 실패: '+(er.code||er))})}return}
   if(e.target.closest('[data-restore]')){rsDraw();$('pm').classList.add('on');return}
-  const st=e.target.closest('[data-st]');if(st){e.stopPropagation();ckCycle(st.dataset.st);return;}
+  const st=e.target.closest('[data-st]');if(st){e.stopPropagation();stMenu(st,st.dataset.st);return;}
+  const sv=e.target.closest('#stm [data-stv]');if(sv){const id=document.getElementById('stm').dataset.id;stMenuClose();ckCycle(id,sv.dataset.stv);return}
+  if(!e.target.closest('#stm'))stMenuClose();
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
   const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
@@ -378,7 +385,7 @@ document.addEventListener('click',e=>{
 $('gvBack').onclick=closeGV;
 $('lbX').onclick=closeLB;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
 $('lb').addEventListener('click',e=>{if(e.target.id==='lbStage'&&moved<10&&z===1)closeLB();});
-document.addEventListener('keydown',e=>{if($('lb').classList.contains('on')){if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);}else if($('gv').classList.contains('on')&&e.key==='Escape')closeGV();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('stm')){stMenuClose();return}if($('lb').classList.contains('on')){if(e.key==='Escape')closeLB();else if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);}else if($('gv').classList.contains('on')&&e.key==='Escape')closeGV();});
 let z=1,tx=0,ty=0,moved=0;
 function zApply(){$('lbImg').style.transform=z===1?'':`translate(${tx}px,${ty}px) scale(${z})`;$('lbImg').style.cursor=z>1?'grab':'';}
 function zReset(){z=1;tx=ty=0;zApply();}
