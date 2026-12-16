@@ -45,6 +45,7 @@ body{padding:8px 10px 40px}
 .cih b{font-size:15px}
 .rq{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#e6efff;color:#2a5fc0}
 .rq.c{background:#fff1dc;color:#b86a00}
+.gdl{margin:5px 0 0;padding:0 0 0 17px;font-size:12.5px;line-height:1.45;color:#4b5a7a}.gdl li{margin:1px 0}.gdl b{color:#22336b}
 .cn{font-size:13px;color:#52617f;margin:3px 0 0;line-height:1.4}
 .cth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
 .cth button{position:relative;width:100%;aspect-ratio:4/3;height:auto;border:0;padding:0;border-radius:7px;overflow:hidden;cursor:pointer;background:#dfe6f3}.cth .more{position:absolute;inset:0;background:rgba(20,30,60,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;pointer-events:none}
@@ -52,7 +53,7 @@ body{padding:8px 10px 40px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
 .gc{cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
 .hm{padding:16px 18px}.hm h2{margin:0 0 4px;font-size:20px;color:#22336b}.hm .hs{margin:0 0 12px;color:#52617f;font-size:14px;line-height:1.9}.hw{display:flex;gap:12px;padding:11px 0;border-top:1px solid #e6ebf5}.hw .hn{flex:none;width:26px;height:26px;border-radius:50%;background:#22336b;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:1px}.hw b{font-size:15px;color:#22336b}.hw p{margin:3px 0 0;font-size:13.5px;line-height:1.6;color:#44516f}
-#sites .sb{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sb.sdrag{outline:2px dashed #3b6fd8;outline-offset:2px;transform:scale(1.07);box-shadow:0 4px 12px rgba(30,50,110,.3);cursor:grabbing}
+#sites .sb{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sb.sdrag{outline:2px dashed #3b6fd8;outline-offset:2px;transform:scale(1.07);box-shadow:0 4px 12px rgba(30,50,110,.3);cursor:grabbing}
 .gc:active{opacity:.85}
 .gc.gx{grid-column:1/-1;cursor:default}.gc.gx .gh{flex-wrap:wrap}.gxb{border:1px solid #c9d5f3;background:#fff;color:#2c4a9a;border-radius:16px;padding:3px 10px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;margin-left:4px}.gc.gx .gc2{margin-left:auto}
 .gxb.on,.gxb.pri{background:#3b6fd8;color:#fff;border-color:#3b6fd8}.gxb.red{color:#d6453a;border-color:#f0b8b3}.gxt{position:relative}.gxt.gi-b{box-shadow:-5px 0 0 #3b6fd8}.gxt.gi-a{box-shadow:5px 0 0 #3b6fd8}.gxt.sel{outline:3px solid #3b6fd8;outline-offset:-3px}.gxt.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:#3b6fd8;color:#fff;font-weight:800;font-size:14px;line-height:22px;text-align:center}
@@ -223,6 +224,7 @@ function ckCycle(id,nx){const s=M.sites[cur],k=s.name+'|'+id;if(!ORD.includes(nx
   const y=window.scrollY;drawSite();window.scrollTo(0,y);}
 function ckMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{if(k.slice(0,3)!=='ck|')return;const v=m[k],kk=k.slice(3);if(!v||!ORD.includes(v.s))return;const o=CKO[kk];if(!o||(v.u||0)>(o.u||0)){CKO[kk]=v;ch=true}});if(ch){ckSave();if(M)drawSite()}}
 if(window.__PR)prStart();else window.addEventListener('pr-ready',prStart);
+const GUIDE={"view": ["설치완료 후 <b>건물과 설비가 함께</b> 보이는 전경", "드론·옥상 높은 곳에서 전체 배열이 보이게"], "mod": ["모듈 배열·방위, 뒷열·난간 음영 여부", "BAPV는 모듈 배면 이격 10cm 이상 확인 사진"], "mod_nm": ["KS 명판 글자가 읽히게", "모델명 = 시스템구성 = KS인증서"], "struct": ["지지대 전체 형태, 모듈 끝선이 건물 마감선 안"], "base": ["앵커볼트 + 볼트캡, 베이스(시멘트) 시공 상태", "매립 기초는 매립 전·후 사진"], "bolt": ["맞볼트·앵커·T볼트 등 <b>고정방법이 보이게</b>", "간접고정(T볼트·클램프)은 구조안전확인서 첨부"], "inv": ["소유자가 접근·육안확인하기 쉬운 위치"], "inv_nm": ["인버터마다 명판 1장씩, 글자가 읽히게"], "panel": ["보조금·자부담 설비 분리 (인버터별 차단기)", "계량기·차단기 용량이 읽히게"], "cable": ["모듈 뒷면 배선 정리, 바닥 노출 케이블은 전선관·몰드", "모듈→인버터 1C 난연 케이블, 접지 단자"], "rtu": ["외함 전경 · 외함 내부 · RTU 명판 3종", "명판 정보(CID·모델명) = REMS 시스템구성", "모니터링 설비 명판"], "rems": ["금년·금월·금일 생산량과 추이가 보이는 화면", "조회날짜가 보이게 캡쳐"], "trans": ["변압기 명판 (용량·전압이 읽히게)", "변압기를 교체했다면 변경 전·후 명판"], "safe": ["설비 용량·건물높이에 맞는 사다리, 안전난간·발판"], "work": ["공정별 사진, 자재 반입, 전압 측정 등"]};
 const ITEMS=[
  ['view','설치 전경','필수','설치완료 후 건물과 설비가 함께 보이는 전경, 드론·높은 곳에서 전체 배열'],
  ['mod_nm','모듈 명판','필수','KS 명판 글자가 읽히게 · 모델명 = 시스템구성 = KS인증서'],
@@ -259,13 +261,13 @@ function chkHTML(s){
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
   const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
-   <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join('');
+   <p class="cn">${esc(v.n||'')}</p>${(GUIDE[it[0]]||[]).length?`<ul class="gdl">${GUIDE[it[0]].map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
 }
 function homeHTML(){const st=M.sites.map(x=>`<button class="sb" data-s="${M.sites.indexOf(x)}">${esc(x.name)}<small>${cnt(x)}장</small></button>`).join(' ');
   const H=(n,t,d)=>`<div class="hw"><span class="hn">${n}</span><div><b>${t}</b><p>${d}</p></div></div>`;
   return `<section class="card hm"><h2>현장사진 사용방법</h2><p class="hs">위쪽 현장 이름을 눌러 사진을 보세요. ${st?'<br>'+st:''}</p>
-  ${H(1,'현장 고르기 · 순서 바꾸기','위쪽 현장 이름을 누르면 그 현장 사진이 열립니다. 현장이 많으면 이름을 <b>꾹 누른 채 끌어서</b> 순서를 바꿀 수 있고, 바꾼 순서는 저장됩니다. 🏠 <b>사용방법</b>을 누르면 이 화면으로 돌아옵니다.')}
+  ${H(1,'현장 고르기 · 순서 바꾸기','위쪽 현장 이름을 누르면 그 현장 사진이 열립니다. 현장이 많으면 이름을 <b>마우스로 끌어서</b>(휴대폰은 꾹 누른 채 끌어서) 순서를 바꿀 수 있고, 바꾼 순서는 저장됩니다. 🏠 <b>사용방법</b>을 누르면 이 화면으로 돌아옵니다.')}
   ${H(2,'설치확인 사진 체크','카드마다 O·△·X 상태와 담긴 사진 장수가 보입니다. 상태 동그라미를 누르면 O → △ → X → 해당없음 순으로 바뀝니다. 카드 안 사진은 끌어서 다른 카드로 옮길 수 있습니다(휴대폰은 꾹 누른 채 끌기).')}
   ${H(3,'번호별·날짜별 사진','카드를 누르면 옆으로 펼쳐져 사진이 모두 보입니다(다른 카드를 펼치면 앞의 카드는 접힙니다). 여러 장은 폴더에서처럼 <b>사진 사이 빈 곳에서 마우스로 끌어 영역 선택</b>하거나(Ctrl을 누르면 추가 선택), <b>☑ 선택</b>·Ctrl+클릭으로 고른 뒤 한꺼번에 위쪽 체크 카드로 끌어 넣을 수 있습니다. 체크 카드에 넣은 사진은 원래 카드에도 남고 초록 ✓로 표시됩니다.')}
   ${H(4,'사진 크게 보기','사진을 누르면 크게 열립니다. 확대·회전, <b>📌 분류</b>(체크 카드에 넣기), <b>🗑 삭제</b>를 쓸 수 있습니다. 삭제한 사진은 날짜 카드와 체크 카드 양쪽에서 사라지고, 현장 맨 아래 "삭제한 사진 보기"에서 복원할 수 있습니다.')}
@@ -332,8 +334,8 @@ function mqEnd(){if(!MQ)return;const m=MQ;MQ=null;if(m.d)m.d.remove();document.b
 document.addEventListener('pointerup',mqEnd);document.addEventListener('pointercancel',mqEnd);
 /* reorder sites: long-press and drag */
 let SD=null,sdNo=false;
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('#sites .sb');if(!b||b.dataset.s==='-1'||(e.pointerType==='mouse'&&e.button!==0))return;SD={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId};SD.t=setTimeout(()=>{if(SD){SD.on=true;b.classList.add('sdrag')}},380)});
-document.addEventListener('pointermove',e=>{if(!SD)return;if(!SD.on){if(Math.hypot(e.clientX-SD.x,e.clientY-SD.y)>8){clearTimeout(SD.t);SD=null}return}
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#sites .sb');if(!b||b.dataset.s==='-1'||(e.pointerType==='mouse'&&e.button!==0))return;SD={b,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,mouse:e.pointerType==='mouse'};if(!SD.mouse)SD.t=setTimeout(()=>{if(SD){SD.on=true;b.classList.add('sdrag')}},380)});
+document.addEventListener('pointermove',e=>{if(!SD)return;if(!SD.on){if(Math.hypot(e.clientX-SD.x,e.clientY-SD.y)>7){if(SD.mouse){SD.on=true;SD.b.classList.add('sdrag')}else{clearTimeout(SD.t);SD=null;return}}else return}
   const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest('#sites .sb');if(!t||t===SD.b||t.dataset.s==='-1')return;const r=t.getBoundingClientRect(),row=e.clientY>r.top&&e.clientY<r.bottom,before=e.clientX<r.left+r.width/2;if(row)t.parentNode.insertBefore(SD.b,before?t:t.nextSibling)});
 function sdEnd(save){if(!SD)return;clearTimeout(SD.t);if(SD.on){SD.b.classList.remove('sdrag');if(save){const nm=[...$('sites').querySelectorAll('.sb')].filter(x=>+x.dataset.s>=0).map(x=>M.sites[+x.dataset.s].name);SOO={o:nm,u:Date.now()};sv(SOV,SOO);push('so|v',SOO);sortSites();sdNo=true;setTimeout(()=>{sdNo=false},400)}drawSites()}SD=null}
 document.addEventListener('pointerup',()=>sdEnd(true));document.addEventListener('pointercancel',()=>sdEnd(false));
