@@ -50,7 +50,7 @@ body{padding:8px 10px 40px}
 .rq.c{background:#fff1dc;color:#b86a00}
 .gdl{margin:5px 0 0;padding:0 0 0 17px;font-size:12.5px;line-height:1.45;color:#4b5a7a}.gdl li{margin:1px 0}.gdl b{color:#22336b}
 .cn{font-size:13px;color:#52617f;margin:3px 0 0;line-height:1.4}
-.cth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.cth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.cth.all{grid-template-columns:repeat(auto-fill,minmax(86px,1fr))}.ci.cexp{grid-column:1/-1}
 .cth button{position:relative;width:100%;aspect-ratio:4/3;height:auto;border:0;padding:0;border-radius:7px;overflow:hidden;cursor:pointer;background:#dfe6f3}.cth .more{position:absolute;inset:0;background:rgba(20,30,60,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;pointer-events:none}
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
@@ -247,7 +247,7 @@ const ITEMS=[
 ];
 const ST={ok:['O','있음'],part:['△','보강 권장'],none:['X','없음'],na:['–','해당 없을 수 있음']},ORD=['ok','part','none','na'];
 const gl=k=>`<span class="si s-${k}" aria-hidden="true">${ST[k][0]}</span>`;
-let EXG={},SEL=new Set(),SELM=false;let M=null,CK={},cur=-1,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
+let EXG={},EXC={},SEL=new Set(),SELM=false;let M=null,CK={},cur=-1,list=[],li=0,lbCap='',chkOpen=window.innerWidth>700;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const enc=p=>p.split('/').map(encodeURIComponent).join('/');
 const dlab=id=>{const d=new Date(id.slice(1)+'T00:00:00');return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'};
@@ -263,8 +263,8 @@ function chkHTML(s){
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
-  const itArr=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
-   <p class="cn">${esc(v.n||'')}</p>${(GUIDE[it[0]]||[]).length?`<ul class="gdl">${GUIDE[it[0]].map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`);
+  const itArr=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}${EXC[s.name+'|'+it[0]]?' cexp':''}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
+   <p class="cn">${esc(v.n||'')}</p>${(GUIDE[it[0]]||[]).length?`<ul class="gdl">${GUIDE[it[0]].map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${v.p.length?`<div class="cth${EXC[s.name+'|'+it[0]]?' all':''}">${(EXC[s.name+'|'+it[0]]?v.p:v.p.slice(0,4)).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4&&!EXC[s.name+'|'+it[0]]?`<span class="more" title="나머지 ${v.p.length-4}장 펼치기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>${EXC[s.name+'|'+it[0]]?`<div style="text-align:right"><button type="button" class="gxb" data-cfold="${it[0]}">▲ 접기</button></div>`:''}`:''}</div>`);
   const LI=itArr.filter((_,i)=>cs[i].v.s==='none'||cs[i].v.s==='part'),RI=itArr.filter((_,i)=>!(cs[i].v.s==='none'||cs[i].v.s==='part'));
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">왼쪽은 아직 확인할 카드, 오른쪽은 확인 완료 카드예요(PC). 사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p><div class="chsp"><div class="chp chl"><div class="chpt">확인 필요 <b>${LI.length}</b><small>사진 없음 · 보강 권장</small></div><div class="chg">${LI.join('')}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></div><div class="chp chr"><div class="chpt">확인 완료 <b>${RI.length}</b><small>사진 있음 · 해당 없음</small></div><div class="chg">${RI.join('')||'<div class="chnone">아직 없습니다</div>'}</div></div></div></div></section>`;
 }
@@ -378,7 +378,9 @@ document.addEventListener('click',e=>{
   const sv=e.target.closest('#stm [data-stv]');if(sv){const id=document.getElementById('stm').dataset.id;stMenuClose();ckCycle(id,sv.dataset.stv);return}
   if(!e.target.closest('#stm'))stMenuClose();
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
-  const ct=e.target.closest('[data-ci]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
+  const cfd=e.target.closest('[data-cfold]');if(cfd){delete EXC[M.sites[cur].name+'|'+cfd.dataset.cfold];const y=scrollY;drawSite();scrollTo(0,y);return}
+  const ct=e.target.closest('[data-ci]');if(ct&&ct.querySelector('.more')){EXC[M.sites[cur].name+'|'+ct.dataset.ci]=1;const y=scrollY;drawSite();scrollTo(0,y);return}
+  if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
   const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
   const gfd=e.target.closest('[data-gfold]');if(gfd){e.stopPropagation();SEL.clear();SELM=false;delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
   const redraw=()=>{const y=scrollY;drawSite();scrollTo(0,y)};
