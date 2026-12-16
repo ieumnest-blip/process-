@@ -46,8 +46,8 @@ body{padding:8px 10px 40px}
 .rq{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;background:#e6efff;color:#2a5fc0}
 .rq.c{background:#fff1dc;color:#b86a00}
 .cn{font-size:13px;color:#52617f;margin:3px 0 0;line-height:1.4}
-.cth{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
-.cth button{width:56px;height:42px;border:0;padding:0;border-radius:6px;overflow:hidden;cursor:pointer;background:#dfe6f3}
+.cth{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.cth button{position:relative;width:100%;aspect-ratio:4/3;height:auto;border:0;padding:0;border-radius:7px;overflow:hidden;cursor:pointer;background:#dfe6f3}.cth .more{position:absolute;inset:0;background:rgba(20,30,60,.55);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;pointer-events:none}
 .cth img{width:100%;height:100%;object-fit:cover;display:block}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
 .gc{cursor:pointer;text-align:left;font:inherit;color:inherit;display:block;width:100%}
@@ -259,7 +259,7 @@ function chkHTML(s){
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
   const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
-   <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt=""></button>`).join('')}</div>`:''}</div>`).join('');
+   <p class="cn">${esc(v.n||'')}</p>${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join('');
   return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
 }
 function homeHTML(){const st=M.sites.map(x=>`<button class="sb" data-s="${M.sites.indexOf(x)}">${esc(x.name)}<small>${cnt(x)}장</small></button>`).join(' ');
