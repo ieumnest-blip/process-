@@ -37,7 +37,10 @@ body{padding:8px 10px 40px}
 .sum .pill{display:inline-flex;align-items:center;gap:5px}.sum .si{width:20px;height:20px;font-size:11px;border-width:1.5px;cursor:default}
 .mine{font-size:10.5px;color:#7a88a8;font-weight:600}
 .p-ok{background:#e2f4e8;color:#1f8a52}.p-part{background:#fff1dc;color:#c9700a}.p-none{background:#fdeaea;color:#d6453a}.p-na{background:#eceff5;color:#6b7893}
-.chb{margin-top:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
+.chb{margin-top:8px}
+.chsp{display:grid;grid-template-columns:1fr;gap:12px}.chg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:8px;align-content:start}
+.chpt{font-size:15px;font-weight:800;color:#22336b;margin:2px 2px 7px;display:flex;align-items:baseline;gap:6px}.chpt b{background:#22336b;color:#fff;border-radius:11px;padding:0 9px;font-size:13px}.chr .chpt b{background:#1f8a52}.chpt small{font-weight:500;font-size:12px;color:#7a88a8}.chnone{color:#9aa6c0;font-size:13px;padding:14px}
+@media(min-width:1000px){.chsp{grid-template-columns:1fr 1fr;gap:16px}.chr{border-left:2px dashed #cfe3d8;padding-left:14px}.chl{min-width:0}.chr{min-width:0}}
 .chb[hidden]{display:none}
 .ci{border:1px solid #e6ebf5;border-radius:11px;padding:8px 10px;background:#fbfcff}
 .ci.s-ok{border-left:4px solid #3aa86b}.ci.s-part{border-left:4px solid #f0a030}.ci.s-none{border-left:4px solid #e5605a}.ci.s-na{border-left:4px solid #aab4c8}
@@ -80,7 +83,7 @@ body{padding:8px 10px 40px}
 #gvG{flex:1;overflow:auto;padding:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:5px;align-content:start}
 .th{position:relative;aspect-ratio:4/3;background:#dfe6f3;border-radius:8px;overflow:hidden;cursor:pointer;border:0;padding:0}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
-@media(max-width:700px){body{padding:4px 6px 30px}.cards{grid-template-columns:1fr}.chb{grid-template-columns:1fr}#gvG{grid-template-columns:repeat(3,1fr);gap:3px;padding:4px}.th{border-radius:5px}}
+@media(max-width:700px){body{padding:4px 6px 30px}.cards{grid-template-columns:1fr}.chg{grid-template-columns:1fr}#gvG{grid-template-columns:repeat(3,1fr);gap:3px;padding:4px}.th{border-radius:5px}}
 #lb{position:fixed;inset:0;background:#080c18;z-index:50;display:none;flex-direction:column;user-select:none}
 #lb.on{display:flex}
 #lbTop{display:flex;align-items:center;gap:10px;padding:8px 12px;color:#fff}
@@ -260,9 +263,10 @@ function chkHTML(s){
   const req=cs.filter(x=>x.it[2]==='필수'||x.it[2]==='건물형 필수');
   const req2=req.filter(x=>x.v.s!=='na'),rOk=req2.filter(x=>x.v.s==='ok'||x.v.s==='part').length;
   const pills=`<span class="sum">${ORD.filter(k=>k!=='na'||n('na')).map(k=>`<span class="pill p-${k}" title="${ST[k][1]}">${gl(k)}${n(k)}</span>`).join('')}</span>`;
-  const items=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
-   <p class="cn">${esc(v.n||'')}</p>${(GUIDE[it[0]]||[]).length?`<ul class="gdl">${GUIDE[it[0]].map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`).join('');
-  return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p>${items}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></section>`;
+  const itArr=cs.map(({it,v,mine})=>`<div class="ci s-${v.s}" data-cid="${it[0]}"><div class="cih"><button type="button" class="si s-${v.s}" data-st="${it[0]}" title="${ST[v.s][1]} (누르면 상태를 골라서 바꿈)" aria-label="${it[1]} ${ST[v.s][1]}, 누르면 변경">${ST[v.s][0]}</button><b>${esc(it[1])}</b><span class="rq${it[2]==='필수'||it[2]==='건물형 필수'?'':' c'}">${it[2]}</span>${mine?'<span class="mine">직접 확인</span>':''}${v.p.length?`<span class="pcn">${v.p.length}장</span>`:''}${it[2]==='추가'?`<button type="button" class="cx" data-cren="${it[0]}" title="이름 바꾸기">✎</button><button type="button" class="cx" style="margin-left:0" data-cdel="${it[0]}" title="카드 삭제">✕</button>`:''}</div>
+   <p class="cn">${esc(v.n||'')}</p>${(GUIDE[it[0]]||[]).length?`<ul class="gdl">${GUIDE[it[0]].map(t=>`<li>${t}</li>`).join('')}</ul>`:''}${v.p.length?`<div class="cth">${v.p.slice(0,4).map((f,i)=>`<button data-ci="${it[0]}" data-i="${i}"><img loading="lazy" data-rf="${esc(f)}" src="${tsrc(s,f)}" alt="">${i===3&&v.p.length>4?`<span class="more" title="나머지 ${v.p.length-4}장 보기">+${v.p.length-4}</span>`:''}</button>`).join('')}</div>`:''}</div>`);
+  const LI=itArr.filter((_,i)=>cs[i].v.s==='none'||cs[i].v.s==='part'),RI=itArr.filter((_,i)=>!(cs[i].v.s==='none'||cs[i].v.s==='part'));
+  return `<section class="card chk"><div class="chh" data-chk><h2>설치확인 사진 체크 <small class="arw">${chkOpen?"▴":"▾"}</small></h2><span class="pill p-na">필수 촬영 ${rOk}/${req2.length}</span>${pills}</div><div class="chb" id="chb"${chkOpen?'':' hidden'}><p class="hint" style="grid-column:1/-1">왼쪽은 아직 확인할 카드, 오른쪽은 확인 완료 카드예요(PC). 사진을 끌어서 다른 카드로 옮길 수 있어요 (휴대폰은 꾹 누른 채 끌기). 사진을 크게 보고 <b>📌 분류</b>를 누르면 카드에 넣을 수 있어요.</p><div class="chsp"><div class="chp chl"><div class="chpt">확인 필요 <b>${LI.length}</b><small>사진 없음 · 보강 권장</small></div><div class="chg">${LI.join('')}<div class="ci add" data-cadd>＋ 분류 카드 추가</div></div></div><div class="chp chr"><div class="chpt">확인 완료 <b>${RI.length}</b><small>사진 있음 · 해당 없음</small></div><div class="chg">${RI.join('')||'<div class="chnone">아직 없습니다</div>'}</div></div></div></div></section>`;
 }
 function homeHTML(){const st=M.sites.map(x=>`<button class="sb" data-s="${M.sites.indexOf(x)}">${esc(x.name)}<small>${cnt(x)}장</small></button>`).join(' ');
   const H=(n,t,d)=>`<div class="hw"><span class="hn">${n}</span><div><b>${t}</b><p>${d}</p></div></div>`;
