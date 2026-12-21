@@ -92,6 +92,7 @@ button,input,select{font:inherit;color:inherit}
 @media (min-width:760px){.card{flex-basis:calc(50% - 6px)}}
 @media (min-width:1180px){.card{flex-basis:calc(33.333% - 8px)}}
 .card.flash{animation:flash 1.2s ease}
+.duo1{position:relative}.duoh{position:absolute;top:0;bottom:0;right:-6px;width:12px;cursor:col-resize;z-index:5;touch-action:none}.duoh::after{content:"";position:absolute;top:0;bottom:0;left:5px;width:2px;border-radius:2px;background:transparent;transition:background .15s}.duoh:hover::after,.duoh.on::after{background:var(--accent)}body.duodrag{cursor:col-resize;user-select:none}@media (max-width:759px){.duoh{display:none}}
 .duo{display:grid;grid-template-columns:1fr 2fr 3fr;gap:0;flex:1;min-height:0;grid-template-rows:repeat(6,auto);align-content:start;row-gap:12px}.duo1{min-width:0;display:grid;grid-row:1/span 6;grid-template-rows:subgrid;row-gap:12px;padding:0 8px}.duo1>.ttlrow{grid-row:1;align-self:start}.duo1>.sec:not(:has(.pgrid)):not(:has(.exrow)){grid-row:2}.duo1>.sec:has(.exrow){grid-row:3}.duo1>.sec:has(.pgrid){grid-row:4/span 2;display:grid;grid-template-rows:subgrid;row-gap:0;min-width:0}.duo1>.sec:has(.pgrid)>h3{grid-row:1;align-self:start;margin-bottom:6px}.duo1>.sec:has(.pgrid)>.pgrid{grid-row:2;align-content:start}.duo1>.src{grid-row:6}.duo1>[hidden]{display:none}.duo1:first-child{padding-left:0}.duo1:last-child{padding-right:0}.duo1:not(:last-child){border-right:1px dashed var(--line)}.duo h2{font-size:15px}.duo .ttlrow{flex-wrap:wrap;gap:4px 6px}.duo .pgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.duo .duo1:first-child .pgrid{grid-template-columns:minmax(0,1fr)!important}.duo .duo1:last-child .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 @keyframes flash{0%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.card.flash{animation:none}}
@@ -578,7 +579,16 @@ function phSummary(){
 const PHDUO=["inv_nm","inv","panel"];
 const phIdx=id=>{const hasD=PHDUO.every(x=>D.pcats.some(c=>c.id===x)),key=x=>hasD&&PHDUO.includes(x)?"inv":x,ks=[];D.pcats.forEach(c=>{if(!ks.includes(key(c.id)))ks.push(key(c.id))});return ks.indexOf(key(id))+1};
 function phCards(){const out=[],pc=D.pcats,duo=PHDUO.map(id=>pc.find(c=>c.id===id));const hasD=duo.every(Boolean);let done=false;
-  pc.forEach(c=>{if(hasD&&PHDUO.includes(c.id)){if(done)return;done=true;const xs=duo.map(phCard);out.push({title:"사진 · "+duo.map(d=>d.name).join(" | "),html:`<div class="duo">${xs.map(x=>`<div class="duo1">${x.html}</div>`).join("")}</div>`})}else out.push(phCard(c))});return out}
+  pc.forEach(c=>{if(hasD&&PHDUO.includes(c.id)){if(done)return;done=true;const xs=duo.map(phCard);out.push({title:"사진 · "+duo.map(d=>d.name).join(" | "),html:`<div class="duo">${xs.map((x,i)=>`<div class="duo1">${x.html}${i<xs.length-1?`<i class="duoh" data-duoh="${i}" title="끌어서 열 너비 조정 (더블클릭: 원래대로)"></i>`:""}</div>`).join("")}</div>`})}else out.push(phCard(c))});return out}
+const DUOD=[140,200,290];let DUOW=store.get("bpv-duow",DUOD);if(!Array.isArray(DUOW)||DUOW.length!==3)DUOW=DUOD.slice();
+function applyDuo(){document.querySelectorAll(".duo").forEach(d=>{const c=d.closest(".card");if(!c)return;if(innerWidth>=760){d.style.gridTemplateColumns=DUOW.map(w=>w+"px").join(" ");c.style.flex="0 0 "+(DUOW.reduce((a,b)=>a+b,0)+36)+"px";c.style.maxWidth="none"}else{d.style.gridTemplateColumns="";c.style.flex="";c.style.maxWidth=""}})}
+let DUOG=null;
+document.addEventListener("pointerdown",e=>{const h=e.target.closest&&e.target.closest("[data-duoh]");if(!h)return;e.preventDefault();DUOG={i:+h.dataset.duoh,x:e.clientX,w:DUOW[+h.dataset.duoh],h};h.classList.add("on");document.body.classList.add("duodrag");try{h.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{if(!DUOG)return;DUOW[DUOG.i]=Math.max(90,Math.min(700,Math.round(DUOG.w+e.clientX-DUOG.x)));applyDuo()});
+const duoEnd=()=>{if(!DUOG)return;DUOG.h.classList.remove("on");document.body.classList.remove("duodrag");DUOG=null;store.set("bpv-duow",DUOW);try{syncStageH();postH()}catch(_){}};
+document.addEventListener("pointerup",duoEnd);document.addEventListener("pointercancel",duoEnd);
+document.addEventListener("dblclick",e=>{if(e.target.closest&&e.target.closest("[data-duoh]")){DUOW=DUOD.slice();store.set("bpv-duow",DUOW);applyDuo()}});
+addEventListener("resize",applyDuo);
 function phCard(c){
   const ex=exByCat(c.id),ph=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
   const grp=grpOn(c.id,ph);
@@ -625,7 +635,7 @@ TABS.forEach(t=>{
   stage.appendChild(tr);tracks[t.id]=tr;
 });
 function renderTabs(){ORDER.forEach(id=>tabsEl.appendChild(document.getElementById("tab-"+id)))}
-renderTabs();
+renderTabs();applyDuo();
 
 /* tab order dialog */
 const orddlg=document.getElementById("orddlg"),ordl=document.getElementById("ordl");
@@ -699,7 +709,7 @@ function refreshPhotos(){
   const ss=tracks.photo.querySelector("#sitesel");if(ss){if(siteF&&!SITES.includes(siteF))siteF="";ss.value=siteF}
   drawPhAuth();applySite();loadPhotoNear();
   tracks.photo.querySelectorAll("[data-phadd]").forEach(b=>{b.hidden=!GPU});
-  syncStageH();postH();
+  applyDuo();syncStageH();postH();
 }
 function drawPhAuth(){
   const els=tracks.photo.querySelectorAll("#phauth,[data-phauth]");if(!els.length)return;
