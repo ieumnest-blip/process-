@@ -188,7 +188,7 @@ dz.addEventListener('drop',async e=>{e.preventDefault();dz.classList.remove('ove
 $('udX').onclick=()=>{if(UBUSY&&!confirm('올리는 중입니다. 닫아도 계속 올라갑니다.'))return;$('ud').classList.remove('on')};
 function cardOf(title){const t=(title||'').replace(/\s+/g,'');if(!t)return null;const its=allItems().slice().sort((a,b)=>b[1].length-a[1].length);
   for(const it of its){if(t.includes(it[1].replace(/\s+/g,'')))return it[0]}
-  const R=[[/인버터명판/,'inv_nm'],[/모듈명판|명판/,'mod_nm'],[/기초|앵커|베이스/,'base'],[/체결/,'bolt'],[/인버터/,'inv'],[/분전반|차단기|계량기/,'panel'],[/RTU|모니터링/i,'rtu'],[/REMS|렘스/i,'rems'],[/배열/,'mod'],[/접지|배선/,'cable'],[/변압기/,'trans'],[/사다리|접근|안전/,'safe'],[/전경/,'view']];
+  const R=[[/인버터명판/,'inv_nm'],[/모듈명판|명판/,'mod_nm'],[/기초|앵커|베이스/,'base'],[/체결/,'bolt'],[/인버터/,'inv'],[/분전반.*(외부|외관)|(외부|외관).*분전반/,'panel_out'],[/분전반|차단기|계량기/,'panel'],[/RTU|모니터링/i,'rtu'],[/REMS|렘스/i,'rems'],[/배열/,'mod'],[/접지|배선/,'cable'],[/변압기/,'trans'],[/사다리|접근|안전/,'safe'],[/전경/,'view']];
   for(const r of R)if(r[0].test(t))return r[1];return null}
 function classify(f,site){const nm=f._cn;if(!nm)return null;
   let m=nm.match(/^\s*(\d{1,2})\s*[.)]\s*(?!\d)(.*)$/);if(m)return {gid:'n'+(+m[1]),title:m[2].trim()};
@@ -227,7 +227,7 @@ function ckCycle(id,nx){const s=M.sites[cur],k=s.name+'|'+id;if(!ORD.includes(nx
   const y=window.scrollY;drawSite();window.scrollTo(0,y);}
 function ckMerge(m){let ch=false;Object.keys(m||{}).forEach(k=>{if(k.slice(0,3)!=='ck|')return;const v=m[k],kk=k.slice(3);if(!v||!ORD.includes(v.s))return;const o=CKO[kk];if(!o||(v.u||0)>(o.u||0)){CKO[kk]=v;ch=true}});if(ch){ckSave();if(M)drawSite()}}
 if(window.__PR)prStart();else window.addEventListener('pr-ready',prStart);
-const GUIDE={"view": ["설치완료 후 <b>건물과 설비가 함께</b> 보이는 전경", "드론·옥상 높은 곳에서 전체 배열이 보이게"], "mod": ["모듈 배열·방위, 뒷열·난간 음영 여부", "BAPV는 모듈 배면 이격 10cm 이상 확인 사진"], "mod_nm": ["KS 명판 글자가 읽히게", "모델명 = 시스템구성 = KS인증서"], "struct": ["지지대 전체 형태, 모듈 끝선이 건물 마감선 안"], "base": ["앵커볼트 + 볼트캡, 베이스(시멘트) 시공 상태", "매립 기초는 매립 전·후 사진"], "bolt": ["맞볼트·앵커·T볼트 등 <b>고정방법이 보이게</b>", "간접고정(T볼트·클램프)은 구조안전확인서 첨부"], "inv": ["소유자가 접근·육안확인하기 쉬운 위치"], "inv_nm": ["인버터마다 명판 1장씩, 글자가 읽히게"], "panel": ["보조금·자부담 설비 분리 (인버터별 차단기)", "계량기·차단기 용량이 읽히게"], "cable": ["모듈 뒷면 배선 정리, 바닥 노출 케이블은 전선관·몰드", "모듈→인버터 1C 난연 케이블, 접지 단자"], "rtu": ["외함 전경 · 외함 내부 · RTU 명판 3종", "명판 정보(CID·모델명) = REMS 시스템구성", "모니터링 설비 명판"], "rems": ["금년·금월·금일 생산량과 추이가 보이는 화면", "조회날짜가 보이게 캡쳐"], "trans": ["변압기 명판 (용량·전압이 읽히게)", "변압기를 교체했다면 변경 전·후 명판"], "safe": ["설비 용량·건물높이에 맞는 사다리, 안전난간·발판"], "work": ["공정별 사진, 자재 반입, 전압 측정 등"]};
+const GUIDE={"view": ["설치완료 후 <b>건물과 설비가 함께</b> 보이는 전경", "드론·옥상 높은 곳에서 전체 배열이 보이게"], "mod": ["모듈 배열·방위, 뒷열·난간 음영 여부", "BAPV는 모듈 배면 이격 10cm 이상 확인 사진"], "mod_nm": ["KS 명판 글자가 읽히게", "모델명 = 시스템구성 = KS인증서"], "struct": ["지지대 전체 형태, 모듈 끝선이 건물 마감선 안"], "base": ["앵커볼트 + 볼트캡, 베이스(시멘트) 시공 상태", "매립 기초는 매립 전·후 사진"], "bolt": ["맞볼트·앵커·T볼트 등 <b>고정방법이 보이게</b>", "간접고정(T볼트·클램프)은 구조안전확인서 첨부"], "inv": ["소유자가 접근·육안확인하기 쉬운 위치"], "inv_nm": ["인버터마다 명판 1장씩, 글자가 읽히게"], "panel": ["보조금·자부담 설비 분리 (인버터별 차단기)", "계량기·차단기 용량이 읽히게"], "panel_out": ["분전반 외관 전경·명판이 보이게 <span style=\"color:#6b7893\">(기존 제출자료 기준)</span>"], "cable": ["모듈 뒷면 배선 정리, 바닥 노출 케이블은 전선관·몰드", "모듈→인버터 1C 난연 케이블, 접지 단자"], "rtu": ["외함 전경 · 외함 내부 · RTU 명판 3종", "명판 정보(CID·모델명) = REMS 시스템구성", "모니터링 설비 명판"], "rems": ["금년·금월·금일 생산량과 추이가 보이는 화면", "조회날짜가 보이게 캡쳐"], "trans": ["변압기 명판 (용량·전압이 읽히게)", "변압기를 교체했다면 변경 전·후 명판"], "safe": ["설비 용량·건물높이에 맞는 사다리, 안전난간·발판"], "work": ["공정별 사진, 자재 반입, 전압 측정 등"]};
 const ITEMS=[
  ['view','설치 전경','필수','설치완료 후 건물과 설비가 함께 보이는 전경, 드론·높은 곳에서 전체 배열'],
  ['mod_nm','모듈 명판','필수','KS 명판 글자가 읽히게 · 모델명 = 시스템구성 = KS인증서'],
@@ -235,7 +235,8 @@ const ITEMS=[
  ['bolt','지붕 체결부','건물형 필수','맞볼트·앵커·T볼트 등 고정방법이 보이게 (2중 체결)'],
  ['inv','인버터 설치','필수','소유자가 접근·육안확인하기 쉬운 위치'],
  ['inv_nm','인버터 명판','필수','인버터마다 명판 1장씩, 글자가 읽히게'],
- ['panel','분전반·차단기·계량기','필수','보조금·자부담 설비 분리, 계량기·차단기 용량이 읽히게'],
+ ['panel','분전반 내부','필수','보조금·자부담 설비 분리, 계량기·차단기 용량이 읽히게'],
+ ['panel_out','분전반 외부','필수','분전반 외관 전경·명판이 보이게 (기존 제출자료 기준)'],
  ['rtu','모니터링(RTU)','필수','외함 전경 · 외함 내부 · RTU 명판 3종'],
  ['rems','REMS 화면','필수','금년·금월·금일 생산량과 추이, 조회날짜가 보이게'],
  ['mod','모듈 배열','권장','배열·방위, 뒷열·난간 음영 · BAPV는 모듈 배면 이격 10cm'],
