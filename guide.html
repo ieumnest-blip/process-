@@ -388,7 +388,7 @@ const D={"meta":{"c23":{"name":"설치확인 확인사항 (2023.07.24 게시)","
 let EMB=null;try{EMB=JSON.parse(document.getElementById("imgs").textContent)}catch(e){}
 const pad2=n=>String(n).padStart(2,"0");
 function pageSrc(doc,p){const b=EMB&&EMB.pages&&EMB.pages[doc]&&EMB.pages[doc][p];return b?"data:image/webp;base64,"+b:`pages/${doc}/p${pad2(p)}.webp`}
-function photoSrc(id){if(id.startsWith("x_"))return (typeof EXTRA!=="undefined"&&EXTRA[id])||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";const b=EMB&&EMB.photos&&EMB.photos[id];return b?"data:image/webp;base64,"+b:`photos/${id}`}
+function photoSrc(id){if(id.startsWith("L_"))return LNK[id]||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";if(id.startsWith("x_"))return (typeof EXTRA!=="undefined"&&EXTRA[id])||"data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";const b=EMB&&EMB.photos&&EMB.photos[id];return b?"data:image/webp;base64,"+b:`photos/${id}`}
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const YLBL={"24":"2024","25":"2025","26":"2026"};
 const BASIS={
@@ -569,7 +569,7 @@ const grpOn=(id,list)=>{const dk=PHDUO.includes(id);if(dk){return GRP.duo===unde
 const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex);
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
-const EXTRA={};let GPU=null,GPN="";
+const EXTRA={};const LNK={};let GPU=null,GPN="";
 function phSummary(){
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
   <h2>설치확인에 필요한 사진</h2>
@@ -747,6 +747,23 @@ async function loadExtra(){
   }catch(e){console.warn("추가 사진 불러오기 실패",e);GPN=(e&&e.code==="permission-denied")?"추가 사진을 불러올 수 없습니다 (Firestore 규칙 확인)":""}
   refreshPhotos();
 }
+async function loadLinked(){
+  if(!window.__GP||!window.__GP.linked)return;
+  try{
+    const [r,ck]=await Promise.all([window.__GP.linked(),fetch("photos/checks.json?v="+Date.now()).then(x=>x.json()).catch(()=>({}))]);
+    const ids=new Set(D.pcats.map(c=>c.id)),spT={};r.sp.forEach(x=>{spT["x_"+x.id]=x.t});
+    const dk=(sn,f)=>sn+"|"+f.replace(/\./g,"_"),isDel=(sn,f)=>!!(r.dl[dk(sn,f)]&&r.dl[dk(sn,f)].x);
+    const own={};Object.keys(ck||{}).forEach(sn=>Object.keys(ck[sn]||{}).forEach(id=>{own[sn+"|"+id]=(ck[sn][id]&&ck[sn][id].p)||[]}));
+    Object.keys(r.cp).forEach(k=>{if(k.slice(0,3)!=="cp|")return;const o=r.cp[k];if(o&&Array.isArray(o.p))own[k.slice(3)]=o.p});
+    for(let i=PH.length-1;i>=0;i--)if(PH[i].link)PH.splice(i,1);
+    const seen=new Set();
+    Object.keys(own).forEach(k=>{const a=k.lastIndexOf("|"),sn=k.slice(0,a),id=k.slice(a+1);if(!ids.has(id))return;
+      own[k].forEach(f=>{if(isDel(sn,f))return;const pid="L_"+sn+"|"+f;if(seen.has(pid))return;
+        let src;if(f.startsWith("x_")){src=spT[f];if(!src)return}else src="photos/"+encodeURIComponent(sn)+"/t/"+encodeURIComponent(f);
+        seen.add(pid);LNK[pid]=src;PH.push({id:pid,cat:id,site:sn,cap:"",ex:false,link:true})})});
+  }catch(e){console.warn("현장사진 연동 실패",e)}
+  refreshPhotos();
+}
 function phAuthChanged(u){
   const ok=u&&u.email&&u.email.toLowerCase()===GP_OWNER&&u.emailVerified!==false;
   if(u&&!ok){GPN="이 계정은 사진을 추가·삭제할 수 없습니다";window.__GP.logout();GPU=null}else{GPU=ok?u.email:null;if(ok)GPN=""}
@@ -755,7 +772,7 @@ function phAuthChanged(u){
 function initPhotos(){
   if(!window.__GP||initPhotos.done)return;initPhotos.done=true;
   window.__GP.onAuth(phAuthChanged);
-  loadExtra();
+  loadExtra();loadLinked();
 }
 async function phLogin(){GPN="";try{await window.__GP.login()}catch(e){GPN="로그인 실패: "+(e&&e.code?e.code:e);if(e&&e.code==="auth/unauthorized-domain")GPN+=" (Firebase 승인된 도메인에 이 사이트 주소를 추가하세요)";if(e&&e.code==="auth/popup-blocked")GPN="팝업이 차단되었습니다. 팝업을 허용하거나 크롬/사파리에서 열어주세요";drawPhAuth()}}
 async function phLogout(){try{await window.__GP.logout()}catch(e){}}
@@ -1240,7 +1257,7 @@ addEventListener("resize",()=>{syncStageH();postH()});setTimeout(()=>{syncStageH
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-import {getFirestore,collection,getDocs,getDoc,doc,writeBatch,setDoc,onSnapshot,runTransaction} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+import {getFirestore,collection,getDocs,getDoc,doc,writeBatch,setDoc,onSnapshot,runTransaction,query,where} from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyAhN6R4Fl18rLYSNTIKy2EOtrg2AjomjW4",authDomain:"process-note-b9fc9.firebaseapp.com",projectId:"process-note-b9fc9",storageBucket:"process-note-b9fc9.firebasestorage.app",messagingSenderId:"91360712685",appId:"1:91360712685:web:8ba1edbc6b2024ce48b9e4"});
 const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhotoData",HLDOC=doc(db,"buildingSupportTracker","guideHighlights"),MVDOC=doc(db,"buildingSupportTracker","guidePhotoMove");
 const toURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
@@ -1257,6 +1274,11 @@ window.__GP={
     return q.docs.map(d=>{const x=d.data();return {key:d.id,cat:x.cat||"",site:x.site||"",cap:x.cap||"",ts:x.ts||0}}).filter(x=>x.cat&&x.site);
   },
   async img(key){const d=await getDoc(doc(db,DATA,key));return d.exists()?d.data().img:null},
+  async linked(){
+    const g=async(c,n)=>{try{const d=await getDoc(doc(db,c,n));return d.exists()?(d.data().m||{}):{}}catch(e){return {}}};
+    const [sp,cp,dl]=await Promise.all([getDocs(query(collection(db,META),where("kind","==","sp"))).then(q=>q.docs.map(d=>{const x=d.data();return {id:d.id.slice(3),site:x.site||"",t:x.t||""}})).catch(()=>[]),g("buildingSupportTracker","sitePhotoRot"),g(META,"sitePhotoDel")]);
+    return {sp,cp,dl};
+  },
   async upload(blob,{cat,site,cap}){
     const ts=Date.now(),id=ts.toString(36)+Math.random().toString(36).slice(2,6),img=await toURL(blob);
     if(img.length>900000)throw new Error("사진이 너무 큽니다");
