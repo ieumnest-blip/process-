@@ -283,8 +283,8 @@ body{font-size:17px;line-height:1.45}
 .header p{color:#fff;opacity:.9}
 .tabs{border-bottom:2.5px solid var(--navy);background:#fff;gap:4px;padding:6px 12px 0}
 .tab{border-radius:12px 12px 0 0;border:2px solid var(--line);border-bottom:0;background:#fff;font-weight:700}
-.tgrp{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;border:2px solid #c9d6ee;border-bottom:0;border-radius:12px 12px 0 0;background:#eef3fc;padding:4px 6px 0}.tgrp.on{border-color:var(--navy)}.tgn{font-weight:700;font-size:15px;color:var(--navy);padding:0 6px 0 4px;white-space:nowrap;cursor:pointer}.tgrp .tab{flex:0 0 auto !important;white-space:nowrap;border-radius:12px 12px 0 0 !important;padding:6px 12px !important;font-size:17px !important}
-@media(max-width:700px){.tgn{font-size:13px}.tgrp .tab{padding:5px 9px !important;font-size:14px !important}}
+.tgrp{display:inline-flex;align-items:stretch;align-self:stretch;flex:0 0 auto;gap:0;border:2px solid var(--navy);border-bottom:0;border-radius:12px 12px 0 0;background:var(--navy);padding:0;overflow:hidden}.tgn{display:flex;align-items:center;font-weight:700;font-size:16px;color:var(--gold);padding:0 10px 0 12px;white-space:nowrap;cursor:pointer}.tgi{display:flex;align-items:center;gap:3px;background:#eef3fc;padding:0 6px;border-radius:0 10px 0 0}.tgrp .tab{flex:0 0 auto !important;white-space:nowrap;border:0 !important;border-radius:16px !important;background:transparent !important;color:#52617f !important;padding:4px 11px !important;font-size:16px !important}.tgrp .tab.active{background:var(--navy) !important;color:#fff !important}
+@media(max-width:700px){.tgn{font-size:13px;padding:0 7px 0 9px}.tgrp .tab{padding:3px 8px !important;font-size:13px !important}}
 .tab.active{background:var(--navy);border-color:var(--navy);color:var(--gold)}
 .btn{font-weight:700;border-radius:10px}
 .btn-p,.btn-sv{background:var(--navy);color:var(--gold)}
@@ -1489,7 +1489,7 @@ function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261229l" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261229m" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
   const showYr=!(cv==='calendar'||isFr(cv));
@@ -1499,7 +1499,7 @@ function render(){
   ${selStage?`<div style="text-align:center;margin-top:12px;font-size:18px;color:#F3C39F">'${selStage}' 단계만 보는 중 · <span style="cursor:pointer;text-decoration:underline" onclick="clearStage()">필터 해제</span></div>`:''}
   </div>
   <div class="tabs">
-    ${(()=>{const GK=['duration','app','chg','inst'],tb=t=>`<button class="tab ${cv===t.k?'active':''}" draggable="true" data-k="${t.k}" onclick="sv('${t.k}')" ondragstart="tabDS(event)" ondragover="tabDO(event)" ondragleave="tabDL(event)" ondrop="tabDP(event)" ondragend="tabDE(event)" title="끌어서 순서 변경">${t.l}</button>`;let did=false;return tabOrder().map(t=>{if(GK.indexOf(t.k)<0)return tb(t);if(did)return '';did=true;const ms=tabOrder().filter(x=>GK.indexOf(x.k)>=0);return `<span class="tgrp${GK.indexOf(cv)>=0?' on':''}"><span class="tgn" onclick="sv('${ms[0].k}')">건물지원사업</span>${ms.map(tb).join('')}</span>`}).join('')})()}
+    ${(()=>{const GK=['duration','app','chg','inst'],tb=t=>`<button class="tab ${cv===t.k?'active':''}" draggable="true" data-k="${t.k}" onclick="sv('${t.k}')" ondragstart="tabDS(event)" ondragover="tabDO(event)" ondragleave="tabDL(event)" ondrop="tabDP(event)" ondragend="tabDE(event)" title="끌어서 순서 변경">${t.l}</button>`;let did=false;return tabOrder().map(t=>{if(GK.indexOf(t.k)<0)return tb(t);if(did)return '';did=true;const ms=tabOrder().filter(x=>GK.indexOf(x.k)>=0);return `<span class="tgrp"><span class="tgn" onclick="sv('${ms[0].k}')">건물지원사업</span><span class="tgi">${ms.map(tb).join('')}</span></span>`}).join('')})()}
   </div>
   <div class="toolbar${(cv==='chg'||cv==='app'||cv==='inst')?' nosearch':''}${cv==='calendar'?' calbar':''}">
     ${yrBar}<div class="tb-mid">${cv==='inst'?'':regBar}</div>
