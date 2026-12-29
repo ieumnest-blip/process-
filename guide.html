@@ -598,7 +598,7 @@ const ORDK="bpv-phord";let ORD=store.get(ORDK,{});
 function phOrd(cid,l,grp){const o=ORD[cid];if(!o||!o.length)return l;const pos=new Map(o.map((id,i)=>[id,i])),k=(p,i)=>pos.has(p.id)?pos.get(p.id):1e9+i,sc=(a,b)=>(a.site||"").localeCompare(b.site||"","ko");return l.map((p,i)=>[p,i]).sort((a,b)=>grp?(sc(a[0],b[0])||k(...a)-k(...b)):(k(...a)-k(...b)||sc(a[0],b[0]))).map(x=>x[0])}
 function phCard(c,rows){
   const ex=exByCat(c.id),ph0=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
-  const grp=grpOn(c.id,ph0),ph=phOrd(c.id,ph0,grp);
+  const grp=grpOn(c.id,ph0),ph=phOrd(c.id,grp?ph0:ph0.map((p,i)=>[p,i]).sort((a,b)=>(b[0].ts||0)-(a[0].ts||0)||a[1]-b[1]).map(x=>x[0]),grp);
   const lbl=p=>grp?p.site+(p.cap?" · "+p.cap:""):(p.cap||"").split(p.site).join("").replace(/^[\s·\-_]+|[\s·\-_]+$/g,"");
   const item=(p,i)=>(p.extra?`<button type="button" data-ph="${p.id}" data-pcat="${c.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${lbl(p)}</span></button>`:`<button type="button" data-ph="${p.id}" data-pcat="${c.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${lbl(p)}</span></button>`);
   const hdr=t=>`<div class="phsh" data-sh="${t}"><span>${t}</span><em></em></div>`;
@@ -742,7 +742,7 @@ async function loadExtra(){
   try{
     const list=await window.__GP.list();
     for(let i=PH.length-1;i>=0;i--)if(PH[i].extra)PH.splice(i,1);
-    const keep={...EXTRA};Object.keys(EXTRA).forEach(k=>delete EXTRA[k]);list.sort((a,b)=>a.ts-b.ts).forEach(x=>{const id="x_"+x.key;if(keep[id])EXTRA[id]=keep[id];PH.push({id,cat:x.cat,site:x.site,cap:x.cap||"",ex:false,extra:true,key:x.key})});
+    const keep={...EXTRA};Object.keys(EXTRA).forEach(k=>delete EXTRA[k]);list.sort((a,b)=>a.ts-b.ts).forEach(x=>{const id="x_"+x.key;if(keep[id])EXTRA[id]=keep[id];PH.push({id,cat:x.cat,site:x.site,cap:x.cap||"",ex:false,extra:true,key:x.key,ts:x.ts})});
     GPN="";
   }catch(e){console.warn("추가 사진 불러오기 실패",e);GPN=(e&&e.code==="permission-denied")?"추가 사진을 불러올 수 없습니다 (Firestore 규칙 확인)":""}
   refreshPhotos();
@@ -751,7 +751,7 @@ async function loadLinked(){
   if(!window.__GP||!window.__GP.linked)return;
   try{
     const [r,ck]=await Promise.all([window.__GP.linked(),fetch("photos/checks.json?v="+Date.now()).then(x=>x.json()).catch(()=>({}))]);
-    const ids=new Set(D.pcats.map(c=>c.id)),spT={};r.sp.forEach(x=>{spT["x_"+x.id]=x.t});
+    const ids=new Set(D.pcats.map(c=>c.id)),spT={},spS={};r.sp.forEach(x=>{spT["x_"+x.id]=x.t;spS["x_"+x.id]=x.ts});
     const dk=(sn,f)=>sn+"|"+f.replace(/\./g,"_"),isDel=(sn,f)=>!!(r.dl[dk(sn,f)]&&r.dl[dk(sn,f)].x);
     const own={};Object.keys(ck||{}).forEach(sn=>Object.keys(ck[sn]||{}).forEach(id=>{own[sn+"|"+id]=(ck[sn][id]&&ck[sn][id].p)||[]}));
     Object.keys(r.cp).forEach(k=>{if(k.slice(0,3)!=="cp|")return;const o=r.cp[k];if(o&&Array.isArray(o.p))own[k.slice(3)]=o.p});
@@ -760,7 +760,7 @@ async function loadLinked(){
     Object.keys(own).forEach(k=>{const a=k.lastIndexOf("|"),sn=k.slice(0,a),id=k.slice(a+1);if(!ids.has(id))return;
       own[k].forEach(f=>{if(isDel(sn,f))return;const pid="L_"+sn+"|"+f;if(seen.has(pid))return;
         let src;if(f.startsWith("x_")){src=spT[f];if(!src)return}else src="photos/"+encodeURIComponent(sn)+"/t/"+encodeURIComponent(f);
-        seen.add(pid);LNK[pid]=src;PH.push({id:pid,cat:id,site:sn,cap:"",ex:false,link:true})})});
+        seen.add(pid);LNK[pid]=src;PH.push({id:pid,cat:id,site:sn,cap:"",ex:false,link:true,ts:spS[f]||0})})});
   }catch(e){console.warn("현장사진 연동 실패",e)}
   refreshPhotos();
 }
@@ -1276,7 +1276,7 @@ window.__GP={
   async img(key){const d=await getDoc(doc(db,DATA,key));return d.exists()?d.data().img:null},
   async linked(){
     const g=async(c,n)=>{try{const d=await getDoc(doc(db,c,n));return d.exists()?(d.data().m||{}):{}}catch(e){return {}}};
-    const [sp,cp,dl]=await Promise.all([getDocs(query(collection(db,META),where("kind","==","sp"))).then(q=>q.docs.map(d=>{const x=d.data();return {id:d.id.slice(3),site:x.site||"",t:x.t||""}})).catch(()=>[]),g("buildingSupportTracker","sitePhotoRot"),g(META,"sitePhotoDel")]);
+    const [sp,cp,dl]=await Promise.all([getDocs(query(collection(db,META),where("kind","==","sp"))).then(q=>q.docs.map(d=>{const x=d.data();return {id:d.id.slice(3),site:x.site||"",t:x.t||"",ts:x.ts||0}})).catch(()=>[]),g("buildingSupportTracker","sitePhotoRot"),g(META,"sitePhotoDel")]);
     return {sp,cp,dl};
   },
   async upload(blob,{cat,site,cap}){
