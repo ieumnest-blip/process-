@@ -314,7 +314,7 @@ mark.hl.hasmemo{border-bottom:2px dotted #c28a2a}
 .hlrow{display:flex;justify-content:space-between;margin-top:6px}
 .hlrow button{border:0;background:#eef2fa;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:#2a3a5a}
 @media(max-width:480px){.hlpal{grid-template-columns:repeat(8,26px)}.sw{width:26px;height:26px}}
-</style>
+.phed{font-size:11px;color:#2a4a9a;margin-left:3px;cursor:pointer;opacity:.7}.phed:hover{opacity:1}</style>
 
 </head><body>
 <div class="app" id="app">
@@ -562,7 +562,7 @@ function srcCard(id){
 /* ---------- TAB 6: 사진대지 ---------- */
 const PH=D.photos||[];
 const HID=new Set(store.get("bpv-hidph",[]));
-const MVK="bpv-phmv";let MV=store.get(MVK,{});
+const MVK="bpv-phmv";let MV=store.get(MVK,{});const sn=t=>{const o=MV["@s|"+t];return(o&&o.c&&o.c.length>1)?o.c.slice(1):t};
 const mvApply=()=>PH.forEach(p=>{if(p.cat0===undefined)p.cat0=p.cat;const o=MV[p.id];p.cat=(o&&o.c&&D.pcats.some(c=>c.id===o.c))?o.c:p.cat0});mvApply();
 const GRPK="bpv-phgrp";let GRP=store.get(GRPK,{});
 const grpOn=(id,list)=>{const dk=PHDUO.includes(id);if(dk){return GRP.duo===undefined?true:!!GRP.duo}if(GRP[id]!==undefined)return !!GRP[id];const m={};list.forEach(p=>{m[p.site]=(m[p.site]||0)+1});const k=Object.keys(m).length;return k>0&&list.length/k>=2};
@@ -599,9 +599,9 @@ function phOrd(cid,l,grp){const o=ORD[cid];if(!o||!o.length)return l;const pos=n
 function phCard(c,rows){
   const ex=exByCat(c.id),ph0=phByCat(c.id).map((p,i)=>[p,i]).sort((a,b)=>(a[0].site||"").localeCompare(b[0].site||"","ko")||a[1]-b[1]).map(x=>x[0]);
   const grp=grpOn(c.id,ph0),ph=phOrd(c.id,grp?ph0:ph0.map((p,i)=>[p,i]).sort((a,b)=>(b[0].ts||0)-(a[0].ts||0)||a[1]-b[1]).map(x=>x[0]),grp);
-  const lbl=p=>grp?p.site+(p.cap?" · "+p.cap:""):(p.cap||"").split(p.site).join("").replace(/^[\s·\-_]+|[\s·\-_]+$/g,"");
+  const ped=t=>GPU?`<span class="phed" data-phed="${t}" role="button" title="현장 이름 수정" aria-label="현장 이름 수정">✎</span>`:"";const lbl=p=>grp?sn(p.site)+(p.cap?" · "+p.cap:""):sn(p.site)+ped(p.site);
   const item=(p,i)=>(p.extra?`<button type="button" data-ph="${p.id}" data-pcat="${c.id}" data-site="${p.site}" data-extra="1"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span>${GPU?`<span class="phx phdel" data-phdel role="button" aria-label="이 사진 삭제" title="이 사진 삭제(영구)">✕</span>`:""}<span class="lb">${lbl(p)}</span></button>`:`<button type="button" data-ph="${p.id}" data-pcat="${c.id}" data-site="${p.site}"><span class="th"><img data-src="${p.id}" alt="${p.site} ${p.cap||c.name}"></span><span class="phx" data-phx role="button" aria-label="이 사진 숨기기" title="이 사진 숨기기">✕</span><span class="lb">${lbl(p)}</span></button>`);
-  const hdr=t=>`<div class="phsh" data-sh="${t}"><span>${t}</span><em></em></div>`;
+  const hdr=t=>`<div class="phsh" data-sh="${t}"><span>${sn(t)}</span>${ped(t)}<em></em></div>`;
   const flat=ph.map((p,i)=>(grp&&(i===0||ph[i-1].site!==p.site)?hdr(p.site):"")+item(p,i)).join("");
   let blk="";if(rows){if(grp){const m={};ph.forEach((p,i)=>{(m[p.site]=m[p.site]||[]).push(item(p,i))});blk=rows.map((t,n)=>m[t]?`<div class="phblk" style="grid-row:${n+1}">${hdr(t)}${m[t].join("")}</div>`:"").join("")}else blk=`<div class="phblk" style="grid-row:1/-1">${flat}</div>`}
   return {title:"사진 · "+c.name,html:`<div class="ttlrow"><h2 data-phtitle="${c.id}">${c.name}</h2><span class="chip muted" data-pcnt2="${c.id}">${ph.length}장</span><span class="chip reqtag ${c.req[1]}">${c.req[0]}</span><button type="button" class="phic phhome" data-phhome title="사진대지 첫 페이지로" aria-label="사진대지 첫 페이지로"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M12 3.2 2.5 11.6a.8.8 0 0 0 .5 1.4H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h2a.8.8 0 0 0 .5-1.4L12 3.2z"/></svg></button></div><div class="phgpn" data-phgpn hidden></div>
@@ -1130,6 +1130,9 @@ document.getElementById("vdel").addEventListener("click",async()=>{
     Object.keys(MV).forEach(k=>window.__GP.mvSet(k,MV[k]).catch(()=>{}))}
   if(window.__GP)start();else window.addEventListener("gp-ready",start);
 })();
+document.addEventListener("click",e=>{const b=e.target.closest("[data-phed]");if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const t=b.dataset.phed,n=prompt("현장 이름 수정 (비우면 원래 이름으로)",sn(t));if(n===null)return;
+  const v={c:"@"+n.trim(),u:Date.now()};MV["@s|"+t]=v;store.set(MVK,MV);try{window.__GP&&window.__GP.mvSet("@s|"+t,v).catch(()=>{})}catch(x){}refreshPhotos()},true);
 
 /* 사진을 마우스로 끌어서 다른 분류로 이동 */
 (function(){
