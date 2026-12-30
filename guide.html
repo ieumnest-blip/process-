@@ -314,7 +314,8 @@ mark.hl.hasmemo{border-bottom:2px dotted #c28a2a}
 .hlrow{display:flex;justify-content:space-between;margin-top:6px}
 .hlrow button{border:0;background:#eef2fa;border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:#2a3a5a}
 @media(max-width:480px){.hlpal{grid-template-columns:repeat(8,26px)}.sw{width:26px;height:26px}}
-.phed{font-size:11px;color:#2a4a9a;margin-left:3px;cursor:pointer;opacity:.7}.phed:hover{opacity:1}.phck{border:0;background:none;padding:0 4px;margin-left:6px;font-size:17px;font-weight:700;line-height:1;color:#b8c2d6;cursor:pointer}.phck.on{color:#22336b}.duo1 .sec h3{white-space:nowrap;display:flex;align-items:center;gap:2px;font-size:15px}.duo1 .sec h3 .btn{margin-left:4px !important;padding:2px 7px !important;white-space:nowrap}.duo1 .phck{margin-left:0;padding:0 2px;flex:none}</style>
+.phed{font-size:11px;color:#2a4a9a;margin-left:3px;cursor:pointer;opacity:.7}.phed:hover{opacity:1}.phck{border:0;background:none;padding:0 4px;margin-left:6px;font-size:17px;font-weight:700;line-height:1;color:#b8c2d6;cursor:pointer}.phck.on{color:#22336b}.duo1 .sec h3{white-space:nowrap;display:flex;align-items:center;gap:2px;font-size:15px}.duo1 .sec h3 .btn{margin-left:4px !important;padding:2px 7px !important;white-space:nowrap}.duo1 .phck{margin-left:0;padding:0 2px;flex:none}.phsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}.phsum h2{margin:0;flex:1 1 auto}.phall{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.pab{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:3px 9px;font-size:12px;color:var(--muted);cursor:pointer}.pab.on{background:#22336b;border-color:#22336b;color:#fff}.phall .phck{margin-left:2px}
+.catl{grid-auto-flow:column;grid-template-rows:repeat(var(--R,10),auto)}.catl li{cursor:grab}.catl li.drag{opacity:.4}.catl .no{flex:none;width:20px;height:20px;border-radius:50%;background:#22336b;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;margin-right:2px}.catl .nm{flex:1;min-width:0}.catl .ar{flex:none;color:#8a97b5;font-size:13px;font-weight:400;margin-left:2px}.catl li.pi-b button{box-shadow:0 -3px 0 #3b6fd8}.catl li.pi-a button{box-shadow:0 3px 0 #3b6fd8}.catl button{justify-content:flex-start !important}.catl button em{margin-left:auto}</style>
 
 </head><body>
 <div class="app" id="app">
@@ -566,21 +567,29 @@ const MVK="bpv-phmv";let MV=store.get(MVK,{});const HSNK="bpv-hidsn";const hk=id
 const mvApply=()=>PH.forEach(p=>{if(p.cat0===undefined)p.cat0=p.cat;const o=MV[p.id];p.cat=(o&&o.c&&D.pcats.some(c=>c.id===o.c))?o.c:p.cat0});mvApply();
 const GRPK="bpv-phgrp";let GRP=store.get(GRPK,{});
 const grpOn=(id,list)=>{const dk=PHDUO.includes(id);if(dk){return GRP.duo===undefined?true:!!GRP.duo}if(GRP[id]!==undefined)return !!GRP[id];const m={};list.forEach(p=>{m[p.site]=(m[p.site]||0)+1});const k=Object.keys(m).length;return k>0&&list.length/k>=2};
-const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex);
+let LNKON=store.get("bpv-lnkon",false);const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex&&!(LNKON&&!p.link&&!p.extra));
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
 const EXTRA={};const LNK={};let GPU=null,GPN="";
 function phSummary(){
+  const gs=D.pcats.map(c=>grpOn(c.id,phByCat(c.id))),allG=gs.every(x=>x)?1:(gs.every(x=>!x)?0:-1),allH=D.pcats.every(c=>HSN[hk(c.id)]);
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
-  <h2>설치확인에 필요한 사진</h2>
+  <div class="phsum"><h2>설치확인에 필요한 사진</h2><span class="phall"><button type="button" class="pab${allG===0?" on":""}" data-phall="flat" title="모든 카드를 모아보기로">모두 모아보기</button><button type="button" class="pab${allG===1?" on":""}" data-phall="grp" title="모든 카드를 현장별로 묶어서">모두 현장별로 보기</button><button type="button" class="pab${LNKON?" on":""}" data-phall="lnk" title="예전에 들어 있던 작은 사진은 숨기고, 현장사진에서 연동된 사진만 보기">연동 사진만 보기</button><button type="button" class="phck${allH?" on":""}" data-phall="hsn" title="${allH?"모든 카드 현장명 보이기":"모든 카드 현장명 숨기기"}" aria-label="모든 카드 현장명 숨기기">✓</button></span></div>
   <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phhidview style="padding:3px 9px">숨긴 사진 보기</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
-  <ul class="catl">${D.pcats.map((c,i)=>`<li><button type="button" data-pjump="${phIdx(c.id)}">${c.name}<em data-pcnt="${c.id}">${phByCat(c.id).length}</em></button></li>`).join("")}</ul>`};
+  <ul class="catl" style="--R:${Math.ceil(D.pcats.length/2)}">${D.pcats.map((c,i)=>{const R=Math.ceil(D.pcats.length/2),ar=i===D.pcats.length-1?"":(i%R===R-1?"→":"↓");return `<li data-pcid="${c.id}"><button type="button" data-pjump="${phIdx(c.id)}" title="누르면 이동 · 끌어서 순서 변경"><span class="no">${i+1}</span><span class="nm">${c.name}</span><em data-pcnt="${c.id}">${phByCat(c.id).length}</em><span class="ar">${ar}</span></button></li>`}).join("")}</ul>`};
 }
-const PHDUO=["inv_nm","inv","panel_out","panel"];
+const DUODEF=["inv_nm","inv","panel_out","panel"];let PHDUO=DUODEF.slice();
+const PORDK="bpv-pord";let PORD=store.get(PORDK,[]);if(!Array.isArray(PORD))PORD=[];
+function applyPOrd(){const base=D.pcats0||(D.pcats0=D.pcats.slice());let ids=PORD.filter(i=>base.some(c=>c.id===i)).filter((x,i,a)=>a.indexOf(x)===i);
+  base.forEach((c,bi)=>{if(!ids.includes(c.id)){const pv=bi>0?ids.indexOf(base[bi-1].id):-1;ids.splice(pv+1,0,c.id)}});
+  const hasD=DUODEF.every(x=>ids.includes(x));let duo=DUODEF.slice();
+  if(hasD){if(PORD.length)duo=ids.filter(x=>DUODEF.includes(x));const f=ids.findIndex(x=>DUODEF.includes(x)),rest=ids.filter(x=>!DUODEF.includes(x)),nb=ids.slice(0,f).filter(x=>!DUODEF.includes(x)).length;ids=[...rest.slice(0,nb),...duo,...rest.slice(nb)]}
+  D.pcats=ids.map(i=>base.find(c=>c.id===i));PHDUO=hasD?duo:DUODEF.slice()}
+applyPOrd();
 const phIdx=id=>{const hasD=PHDUO.every(x=>D.pcats.some(c=>c.id===x)),key=x=>hasD&&PHDUO.includes(x)?"inv":x,ks=[];D.pcats.forEach(c=>{if(!ks.includes(key(c.id)))ks.push(key(c.id))});return ks.indexOf(key(id))+1};
 function phCards(){const out=[],pc=D.pcats,duo=PHDUO.map(id=>pc.find(c=>c.id===id));const hasD=duo.every(Boolean);let done=false;
   pc.forEach(c=>{if(hasD&&PHDUO.includes(c.id)){if(done)return;done=true;const u=new Set();duo.forEach(d=>{const l=phList(d);if(grpOn(d.id,l))l.forEach(p=>u.add(p.site))});const rows=[...u].sort((x,y)=>(x||"").localeCompare(y||"","ko")),R=Math.max(1,rows.length);const xs=duo.map(d=>phCard(d,rows));out.push({title:"사진 · "+duo.map(d=>d.name).join(" | "),html:`<div class="duo" style="--R:${R}">${xs.map((x,i)=>`<div class="duo1">${x.html}<i class="duoh${i===xs.length-1?" last":""}" data-duoh="${i}" title="끌어서 열 너비 조정 (더블클릭: 원래대로)"></i></div>`).join("")}</div>`})}else{const x=phCard(c);x.html+=`<i class="cardh" data-cardh="${c.id}" title="끌어서 카드 너비 조정 (더블클릭: 원래대로)"></i>`;out.push(x)}});return out}
-const DUOD=[1,2,2,3],DUOP=[9,17,17,8];let DUON=store.get("bpv-duon5",null);if(!DUON){const o=store.get("bpv-duon5",null);DUON=Array.isArray(o)&&o.length===4?[o[0],o[1],o[3],o[2]]:DUOD.slice()}if(!Array.isArray(DUON)||DUON.length!==PHDUO.length)DUON=DUOD.slice();let DUOS=132;let CARDN=store.get("bpv-cardn",{});if(!CARDN||typeof CARDN!=="object"||Array.isArray(CARDN))CARDN={};
+const DUOD=[1,2,2,3],DUOP=[9,17,17,8];let DUON=store.get("bpv-duon5",null);if(!DUON){const o=store.get("bpv-duon4",null);DUON=Array.isArray(o)&&o.length===4?[o[0],o[1],o[3],o[2]]:DUOD.slice()}if(!Array.isArray(DUON)||DUON.length!==PHDUO.length)DUON=DUOD.slice();let DUOS=132;let CARDN=store.get("bpv-cardn",{});if(!CARDN||typeof CARDN!=="object"||Array.isArray(CARDN))CARDN={};
 const duoS=()=>{const t=[...document.querySelectorAll(".pgrid .th")].find(x=>!x.closest(".duo")&&!x.closest("[data-cn]"));const w=t?Math.round(t.getBoundingClientRect().width):0;if(w>40)DUOS=w;return DUOS};
 const duoW=(i,n)=>n*(DUOS+6)-6+DUOP[i];
 function applyCards(){document.querySelectorAll("[data-cardh]").forEach(h=>{const c=h.closest(".card");if(!c)return;const g=c.querySelector(".pgrid"),n=CARDN[h.dataset.cardh];if(n&&innerWidth>=760){c.dataset.cn=n;c.style.flex="0 0 "+(n*(DUOS+6)-6+36)+"px";c.style.maxWidth="none";if(g){g.style.gridTemplateColumns="repeat("+n+","+DUOS+"px)";g.style.justifyContent="start"}}else{delete c.dataset.cn;c.style.flex="";c.style.maxWidth="";if(g){g.style.gridTemplateColumns="";g.style.justifyContent=""}}})}
@@ -719,7 +728,7 @@ const GP_OWNER="ieumnest@gmail.com";
 function refreshPhotos(){
   mvApply();calcSites();
   const cards=[...tracks.photo.children];
-  [phSummary(),...phCards()].forEach((c,i)=>{if(cards[i])cards[i].querySelector(".body").innerHTML=c.html});
+  [phSummary(),...phCards()].forEach((c,i)=>{if(cards[i]){cards[i].dataset.title=c.title;cards[i].querySelector(".body").innerHTML=c.html}});
   const ss=tracks.photo.querySelector("#sitesel");if(ss){if(siteF&&!SITES.includes(siteF))siteF="";ss.value=siteF}
   drawPhAuth();applySite();loadPhotoNear();
   tracks.photo.querySelectorAll("[data-phadd]").forEach(b=>{b.hidden=!GPU});
@@ -1130,6 +1139,20 @@ document.getElementById("vdel").addEventListener("click",async()=>{
     window.__GP.mvWatch(m=>{let ch=false;Object.keys(m||{}).forEach(k=>{const v=m[k],o=MV[k];if(v&&v.c&&(!o||(v.u||0)>(o.u||0))){MV[k]=v;ch=true}});if(ch){store.set(MVK,MV);refreshPhotos()}});
     Object.keys(MV).forEach(k=>window.__GP.mvSet(k,MV[k]).catch(()=>{}))}
   if(window.__GP)start();else window.addEventListener("gp-ready",start);
+})();
+(function(){let ld=null,nc=false;const clr=()=>document.querySelectorAll(".catl .pi-a,.catl .pi-b").forEach(x=>x.classList.remove("pi-a","pi-b"));
+  document.addEventListener("pointerdown",e=>{const li=e.target.closest&&e.target.closest(".catl li[data-pcid]");if(!li||e.pointerType==="touch"||(e.pointerType==="mouse"&&e.button!==0))return;ld={li,id:li.dataset.pcid,x:e.clientX,y:e.clientY,on:false}});
+  document.addEventListener("pointermove",e=>{if(!ld)return;if(!ld.on){if(Math.hypot(e.clientX-ld.x,e.clientY-ld.y)<6)return;ld.on=true;ld.li.classList.add("drag");document.body.style.userSelect="none"}
+    clr();ld.tgt=null;const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest&&el.closest(".catl li[data-pcid]");if(t&&t!==ld.li){const r=t.getBoundingClientRect();ld.after=e.clientY>r.top+r.height/2;t.classList.add(ld.after?"pi-a":"pi-b");ld.tgt=t}});
+  const end=()=>{if(!ld)return;const d=ld;ld=null;clr();d.li.classList.remove("drag");document.body.style.userSelect="";if(!d.on)return;nc=true;setTimeout(()=>{nc=false},350);
+    if(d.tgt){const ids=D.pcats.map(c=>c.id).filter(i=>i!==d.id),ti=ids.indexOf(d.tgt.dataset.pcid);ids.splice(ti+(d.after?1:0),0,d.id);PORD=ids;store.set(PORDK,PORD);applyPOrd();refreshPhotos()}};
+  document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+  document.addEventListener("click",e=>{if(nc&&e.target.closest&&e.target.closest(".catl")){e.preventDefault();e.stopPropagation()}},true);
+  document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest("[data-phall]");if(!a)return;const v=a.dataset.phall;
+    if(v==="flat"||v==="grp"){D.pcats.forEach(c=>{GRP[PHDUO.includes(c.id)?"duo":c.id]=v==="grp"});store.set(GRPK,GRP)}
+    else if(v==="hsn"){const all=D.pcats.every(c=>HSN[hk(c.id)]);D.pcats.forEach(c=>{HSN[hk(c.id)]=!all});store.set(HSNK,HSN)}
+    else if(v==="lnk"){LNKON=!LNKON;store.set("bpv-lnkon",LNKON)}
+    refreshPhotos()});
 })();
 document.addEventListener("click",e=>{const k=e.target.closest("[data-phsn]");if(k){e.preventDefault();e.stopPropagation();const i=k.dataset.phsn;HSN[i]=!HSN[i];store.set(HSNK,HSN);refreshPhotos();return}const b=e.target.closest("[data-phed]");if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   const t=b.dataset.phed,n=prompt("현장 이름 수정 (비우면 원래 이름으로)",sn(t));if(n===null)return;
