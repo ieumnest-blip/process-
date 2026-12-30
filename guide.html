@@ -55,6 +55,10 @@ button,input,select{font:inherit;color:inherit}
 .ordl li span{flex:1}
 .ordl button{width:36px;height:32px;border:1px solid var(--line);background:var(--surface);border-radius:8px;cursor:pointer;font-size:15px}
 .ordl button:disabled{opacity:.3;cursor:default}
+.pgrid [data-ph].psel .th{outline:3px solid #3b6fd8;outline-offset:-3px}.pgrid [data-ph].psel::after{content:"✓";position:absolute;top:4px;right:4px;width:18px;height:18px;border-radius:50%;background:#3b6fd8;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;pointer-events:none}.pgrid [data-ph]{position:relative}.pab.on{background:#22336b;color:#f3c24a}
+#selbar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:68;background:#22336b;color:#fff;border-radius:14px;padding:8px 12px;display:flex;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(20,30,70,.4);font-size:13px;max-width:96vw;flex-wrap:wrap}#selbar button{all:unset;cursor:pointer;border:1px solid rgba(255,255,255,.5);border-radius:8px;padding:4px 10px;font-size:12.5px}#selbar button.y{background:#f3c24a;color:#22336b;border-color:#f3c24a;font-weight:700}
+#selmenu{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:69;background:#fff;border:2px solid #3b6fd8;border-radius:12px;padding:6px;width:min(420px,94vw);max-height:60vh;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;box-shadow:0 8px 26px rgba(20,30,70,.35)}#selmenu div{padding:7px 8px;border-radius:8px;font-size:12.5px;border:1px solid #e1e7f3;background:#fbfcff;cursor:pointer}
+#selmq{position:fixed;z-index:67;border:1.5px dashed #3b6fd8;background:rgba(59,111,216,.14);pointer-events:none}
 .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 @media (min-width:760px){.pgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pgrid button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -570,11 +574,11 @@ const grpOn=(id,list)=>{const dk=PHDUO.includes(id);if(dk){return GRP.duo===unde
 let LNKON=store.get("bpv-lnkon",false);const phByCat=c=>PH.filter(p=>p.cat===c&&!p.ex&&!(LNKON&&!p.link&&!p.extra));
 const exByCat=c=>PH.filter(p=>p.cat===c&&p.ex);
 let SITES=[];const calcSites=()=>{SITES=[...new Set(PH.filter(p=>!p.ex).map(p=>p.site))].sort((a,b)=>a.localeCompare(b,"ko"))};calcSites();
-const EXTRA={};const LNK={};let GPU=null,GPN="";
+const EXTRA={};const LNK={};let OWN={};let GPU=null,GPN="";
 function phSummary(){
   const gs=D.pcats.map(c=>grpOn(c.id,phByCat(c.id))),allG=gs.every(x=>x)?1:(gs.every(x=>!x)?0:-1),allH=D.pcats.every(c=>HSN[hk(c.id)]);
   return {title:"사진대지 한눈에",html:`<div class="khead"><span class="chip req">설치확인 사진대지</span><span class="chip muted">${SITES.length}개 현장 · <span data-ptot>${PH.filter(p=>!p.ex&&!HID.has(p.id)).length}</span>장</span><span class="phauth" id="phauth"></span></div><div class="phgpn" id="phgpn" hidden></div>
-  <div class="phsum"><h2>설치확인에 필요한 사진</h2><span class="phall"><button type="button" class="pab${allG===0?" on":""}" data-phall="flat" title="모든 카드를 모아보기로">모두 모아보기</button><button type="button" class="pab${allG===1?" on":""}" data-phall="grp" title="모든 카드를 현장별로 묶어서">모두 현장별로 보기</button><button type="button" class="pab${LNKON?" on":""}" data-phall="lnk" title="예전에 들어 있던 작은 사진은 숨기고, 현장사진에서 연동된 사진만 보기">연동 사진만 보기</button><button type="button" class="phck${allH?" on":""}" data-phall="hsn" title="${allH?"모든 카드 현장명 보이기":"모든 카드 현장명 숨기기"}" aria-label="모든 카드 현장명 숨기기">✓</button></span></div>
+  <div class="phsum"><h2>설치확인에 필요한 사진</h2><span class="phall"><button type="button" class="pab${allG===0?" on":""}" data-phall="flat" title="모든 카드를 모아보기로">모두 모아보기</button><button type="button" class="pab${allG===1?" on":""}" data-phall="grp" title="모든 카드를 현장별로 묶어서">모두 현장별로 보기</button><button type="button" class="pab${LNKON?" on":""}" data-phall="lnk" title="예전에 들어 있던 작은 사진은 숨기고, 현장사진에서 연동된 사진만 보기">연동 사진만 보기</button><button type="button" class="pab" data-phsel title="누르면 사진을 눌러서 여러 장 고를 수 있어요 (마우스는 빈 곳을 끌어도 됩니다)">사진 선택</button><button type="button" class="phck${allH?" on":""}" data-phall="hsn" title="${allH?"모든 카드 현장명 보이기":"모든 카드 현장명 숨기기"}" aria-label="모든 카드 현장명 숨기기">✓</button></span></div>
   <div class="sec" id="phrestore" hidden style="font-size:13px;color:var(--muted)">숨긴 사진 <b data-phhid>0</b>장 · <button type="button" class="btn" data-phhidview style="padding:3px 9px">숨긴 사진 보기</button> <button type="button" class="btn" data-phpurge style="padding:3px 9px;color:#c2362b">Claude에게 완전삭제 요청(목록 복사)</button></div>
   <ul class="catl" style="--R:${Math.ceil(D.pcats.length/2)}">${D.pcats.map((c,i)=>{const R=Math.ceil(D.pcats.length/2),ar=i===D.pcats.length-1?"":(i%R===R-1?"→":"↓");return `<li data-pcid="${c.id}"><button type="button" data-pjump="${phIdx(c.id)}" title="누르면 이동 · 끌어서 순서 변경"><span class="no">${i+1}</span><span class="nm">${c.name}</span><em data-pcnt="${c.id}">${phByCat(c.id).length}</em><span class="ar">${ar}</span></button></li>`}).join("")}</ul>`};
 }
@@ -733,7 +737,7 @@ function refreshPhotos(){
   const ss=tracks.photo.querySelector("#sitesel");if(ss){if(siteF&&!SITES.includes(siteF))siteF="";ss.value=siteF}
   drawPhAuth();applySite();loadPhotoNear();
   tracks.photo.querySelectorAll("[data-phadd]").forEach(b=>{b.hidden=!GPU});
-  applyDuo();syncStageH();postH();
+  applyDuo();syncStageH();postH();if(window.__applySel)window.__applySel();
 }
 function drawPhAuth(){
   document.body.classList.toggle("gpu",!!GPU);tracks.photo.querySelectorAll("[data-phtitle]").forEach(h=>{h.title=GPU?"눌러서 이 카드에 사진 추가":""});const els=document.querySelectorAll("#phauthTop");if(!els.length)return;
@@ -766,7 +770,7 @@ async function loadLinked(){
     const own={};Object.keys(ck||{}).forEach(sn=>Object.keys(ck[sn]||{}).forEach(id=>{own[sn+"|"+id]=(ck[sn][id]&&ck[sn][id].p)||[]}));
     Object.keys(r.cp).forEach(k=>{if(k.slice(0,3)!=="cp|")return;const o=r.cp[k];if(o&&Array.isArray(o.p))own[k.slice(3)]=o.p});
     for(let i=PH.length-1;i>=0;i--)if(PH[i].link)PH.splice(i,1);
-    const seen=new Set();
+    OWN=own;const seen=new Set();
     Object.keys(own).forEach(k=>{const a=k.lastIndexOf("|"),sn=k.slice(0,a),id=k.slice(a+1);if(!ids.has(id))return;
       own[k].forEach(f=>{if(isDel(sn,f))return;const pid="L_"+sn+"|"+f;if(seen.has(pid))return;
         let src;if(f.startsWith("x_")){src=spT[f];if(!src)return}else src="photos/"+encodeURIComponent(sn)+"/t/"+encodeURIComponent(f);
@@ -1172,7 +1176,8 @@ document.addEventListener("click",e=>{const k=e.target.closest("[data-phsn]");if
   function end(drop){if(!dg)return;clearTimeout(dg.t);if(dg.on){const h=dg.cur;if(gh)gh.remove();if(pal)pal.remove();gh=pal=null;dg.b.style.opacity="";document.body.style.userSelect="";noClick=true;setTimeout(()=>{noClick=false},350);
       const p=PH.find(q=>q.id===dg.id),to=h&&h.dataset.pc,tg=dg.tgt,af=dg.after,bb=dg.b;document.querySelectorAll(".gi-b,.gi-a").forEach(x=>x.classList.remove("gi-b","gi-a"));dg=null;
       if(drop&&p&&!to&&tg){const cat=bb.dataset.pcat,sc=bb.closest(".duo1")||bb.closest(".card"),cur=[...sc.querySelectorAll("[data-ph][data-pcat]")].map(x=>x.dataset.ph).filter(i=>i!==p.id),ti=cur.indexOf(tg.dataset.ph);if(ti>=0){cur.splice(ti+(af?1:0),0,p.id);ORD[cat]=cur;store.set(ORDK,ORD);refreshPhotos()}}
-      if(drop&&p&&to&&to!==p.cat){const o={c:to,u:Date.now()};MV[p.id]=o;store.set(MVK,MV);if(window.__GP&&window.__GP.mvSet)window.__GP.mvSet(p.id,o).catch(()=>{});refreshPhotos()}}
+      if(drop&&p&&to&&window.__selHas&&window.__selHas(p.id)){window.__moveSel(to)}
+      else if(drop&&p&&to&&to!==p.cat){const o={c:to,u:Date.now()};MV[p.id]=o;store.set(MVK,MV);if(window.__GP&&window.__GP.mvSet)window.__GP.mvSet(p.id,o).catch(()=>{});refreshPhotos()}}
     else dg=null}
   document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest(".pgrid [data-ph]");if(!b||e.target.closest(".phx,.phdel")||(e.pointerType==="mouse"&&e.button!==0))return;const p=PH.find(q=>q.id===b.dataset.ph);if(!p||p.ex)return;
     dg={b,id:p.id,x:e.clientX,y:e.clientY,py:e.pageY,on:false,touch:e.pointerType!=="mouse"};dg.t=setTimeout(()=>{if(dg&&!dg.on)begin()},dg.touch?380:320)});
@@ -1182,6 +1187,58 @@ document.addEventListener("click",e=>{const k=e.target.closest("[data-phsn]");if
   document.addEventListener("touchmove",e=>{if(dg&&dg.on)e.preventDefault()},{passive:false});
   document.addEventListener("dragstart",e=>{if(e.target.closest&&e.target.closest(".pgrid"))e.preventDefault()});
   document.addEventListener("click",e=>{if(noClick&&e.target.closest&&e.target.closest(".pgrid")){e.stopPropagation();e.preventDefault()}},true);
+})();
+
+/* 사진 여러 장 선택 · 분류 이동 */
+(function(){
+  const SEL=new Set();let mode=false,mq=null,bar=null,menu=null,drag=null,skip=false;
+  const items=()=>[...document.querySelectorAll(".pgrid [data-ph]")];
+  const movable=id=>{const p=PH.find(q=>q.id===id);return p&&!p.ex};
+  function ui(){
+    items().forEach(b=>b.classList.toggle("psel",SEL.has(b.dataset.ph)));
+    document.querySelectorAll("[data-phsel]").forEach(b=>b.classList.toggle("on",mode||SEL.size>0));
+    if(!SEL.size){if(bar){bar.remove();bar=null}if(menu){menu.remove();menu=null}return}
+    if(!bar){bar=document.createElement("div");bar.id="selbar";document.body.appendChild(bar)}
+    bar.innerHTML='<b></b><button type="button" class="y" data-sact="mv">분류 이동 ▾</button><button type="button" data-sact="hide">숨기기</button><button type="button" data-sact="clr">선택 해제</button>';
+    bar.firstChild.textContent=SEL.size+"장 선택";
+  }
+  window.__applySel=()=>{[...SEL].forEach(id=>{if(!PH.some(q=>q.id===id))SEL.delete(id)});ui()};
+  window.__selHas=id=>SEL.size>1&&SEL.has(id);
+  function moveSel(to){
+    const now=Date.now(),byKey={};let n=0;
+    [...SEL].forEach(id=>{const p=PH.find(q=>q.id===id);if(!p||p.ex||p.cat===to)return;n++;
+      const o={c:to,u:now};MV[id]=o;if(window.__GP&&window.__GP.mvSet)window.__GP.mvSet(id,o).catch(()=>{});
+      if(p.link&&GPU){const a=id.indexOf("|"),sn=id.slice(2,a),f=id.slice(a+1);
+        Object.keys(OWN).forEach(k=>{if(k.slice(0,k.lastIndexOf("|"))===sn&&OWN[k].includes(f)){OWN[k]=OWN[k].filter(x=>x!==f);byKey[k]=1}});
+        const tk=sn+"|"+to;OWN[tk]=(OWN[tk]||[]).concat([f]);byKey[tk]=1}});
+    store.set(MVK,MV);
+    if(window.__GP&&window.__GP.cpSet)Object.keys(byKey).forEach(k=>window.__GP.cpSet("cp|"+k,{p:OWN[k],u:now}).catch(()=>{}));
+    SEL.clear();if(menu){menu.remove();menu=null}refreshPhotos();return n}
+  window.__moveSel=moveSel;
+  const hit=(r,b)=>{const q=b.getBoundingClientRect();return q.right>r.l&&q.left<r.r&&q.bottom>r.t&&q.top<r.b};
+  document.addEventListener("pointerdown",e=>{
+    if(e.pointerType!=="mouse"||e.button!==0)return;const g=e.target.closest&&e.target.closest(".pgrid");if(!g||e.target.closest("[data-ph]"))return;
+    drag={x:e.clientX,y:e.clientY,add:e.ctrlKey||e.metaKey||e.shiftKey,base:new Set(SEL),on:false}});
+  document.addEventListener("pointermove",e=>{if(!drag)return;
+    if(!drag.on){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6)return;drag.on=true;mq=document.createElement("div");mq.id="selmq";document.body.appendChild(mq);document.body.style.userSelect="none"}
+    const r={l:Math.min(drag.x,e.clientX),r:Math.max(drag.x,e.clientX),t:Math.min(drag.y,e.clientY),b:Math.max(drag.y,e.clientY)};
+    mq.style.cssText+=";left:"+r.l+"px;top:"+r.t+"px;width:"+(r.r-r.l)+"px;height:"+(r.b-r.t)+"px";
+    SEL.clear();if(drag.add)drag.base.forEach(i=>SEL.add(i));items().forEach(b=>{if(movable(b.dataset.ph)&&hit(r,b))SEL.add(b.dataset.ph)});ui()});
+  const fin=()=>{if(!drag)return;if(drag.on){if(mq)mq.remove();mq=null;document.body.style.userSelect="";skip=true;setTimeout(()=>{skip=false},300)}drag=null};
+  document.addEventListener("pointerup",fin);document.addEventListener("pointercancel",fin);
+  document.addEventListener("click",e=>{
+    if(skip&&e.target.closest&&e.target.closest(".pgrid")){e.stopPropagation();e.preventDefault();return}
+    const sb=e.target.closest&&e.target.closest("[data-phsel]");if(sb){e.stopPropagation();e.preventDefault();if(mode||SEL.size){mode=false;SEL.clear()}else mode=true;ui();return}
+    const a=e.target.closest&&e.target.closest("[data-sact]");
+    if(a){e.stopPropagation();const v=a.dataset.sact;
+      if(v==="clr"){SEL.clear();mode=false;ui()}
+      else if(v==="hide"){SEL.forEach(id=>HID.add(id));store.set("bpv-hidph",[...HID]);SEL.clear();applySite();ui()}
+      else if(v==="mv"){if(menu){menu.remove();menu=null;return}menu=document.createElement("div");menu.id="selmenu";menu.innerHTML=D.pcats.map(c=>`<div data-smv="${c.id}">${c.name}</div>`).join("");document.body.appendChild(menu)}
+      return}
+    const m=e.target.closest&&e.target.closest("[data-smv]");if(m){e.stopPropagation();moveSel(m.dataset.smv);return}
+    const b=e.target.closest&&e.target.closest(".pgrid [data-ph]");
+    if(b&&!e.target.closest(".phx,.phdel")&&(e.ctrlKey||e.metaKey||e.shiftKey||mode||SEL.size)){e.stopPropagation();e.preventDefault();const id=b.dataset.ph;if(!movable(id))return;if(SEL.has(id))SEL.delete(id);else SEL.add(id);ui()}
+  },true);
 })();
 
 /* 숨긴 사진 미리보기 · 복원 */
@@ -1293,6 +1350,7 @@ const auth=getAuth(app),db=getFirestore(app),META="guidePhotos",DATA="guidePhoto
 const toURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b)});
 window.__GP={
   mvWatch(cb){return onSnapshot(MVDOC,s=>cb(s.exists()?(s.data().m||{}):{}),()=>{})},
+  cpSet(k,v){return setDoc(doc(db,"buildingSupportTracker","sitePhotoRot"),{m:{[k]:v}},{merge:true})},
   mvSet(id,v){return setDoc(MVDOC,{m:{[id]:v}},{merge:true})},
   hlWatch(cb){return onSnapshot(HLDOC,s=>cb(s.exists()?s.data():null),()=>{})},
   hlSync(merge){return runTransaction(db,async tx=>{const s=await tx.get(HLDOC),cur=s.exists()?s.data():{};const out=merge({items:cur.items||[],del:cur.del||{}});tx.set(HLDOC,{items:out.items,del:out.del,ts:Date.now()});return out})},
