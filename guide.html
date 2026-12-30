@@ -707,7 +707,7 @@ tracks.photo.addEventListener("click",e=>{
   const b=e.target.closest("[data-ph]");if(!b)return;
   const card=b.closest(".card");
   const btns=[...(b.closest(".duo1")||card).querySelectorAll("[data-ph]")].filter(x=>!x.hidden);
-  const mk=()=>btns.map(x=>{const p=PH.find(q=>q.id===x.dataset.ph);return {id:p.id,src:photoSrc(p.id),label:p.ex?"예시 · "+p.cap:`${p.site}${p.cap?" · "+p.cap:""}`}});
+  const mk=()=>btns.map(x=>{const p=PH.find(q=>q.id===x.dataset.ph);return {id:p.id,fid:(p.link&&p.id.indexOf("|x_")>0)?p.id.slice(p.id.indexOf("|x_")+3):"",src:photoSrc(p.id),label:p.ex?"예시 · "+p.cap:`${p.site}${p.cap?" · "+p.cap:""}`}});
   const need=btns.map(x=>x.dataset.ph).filter(i=>i.startsWith("x_")&&!EXTRA[i]);
   if(need.length)ensureExtras(need).then(()=>openGallery(mk(),btns.indexOf(b),null));else openGallery(mk(),btns.indexOf(b),null);
 });
@@ -1071,6 +1071,7 @@ function vUpdate(){
   vprev.disabled=i<=0;vnext.disabled=i>=vitems.length-1;
   loadNear(i);
 }
+const _loadNear=loadNear;loadNear=function(i){_loadNear(i);[i,i+1,i-1].forEach(k=>{const it=vitems[k];if(it&&it.fid&&!it.fdone&&window.__GP&&window.__GP.full){it.fdone=1;window.__GP.full(it.fid).then(d=>{if(d){it.src=d;const im=vtrack.children[k]&&vtrack.children[k].querySelector("img");if(im)im.src=d}}).catch(()=>{})}})};
 function vgo(i,smooth=true){
   const n=vtrack.children.length;i=Math.max(0,Math.min(i,n-1));
   vtrack.scrollTo({left:i*vtrack.clientWidth,behavior:smooth?"smooth":"auto"});
@@ -1277,6 +1278,7 @@ window.__GP={
     return q.docs.map(d=>{const x=d.data();return {key:d.id,cat:x.cat||"",site:x.site||"",cap:x.cap||"",ts:x.ts||0}}).filter(x=>x.cat&&x.site);
   },
   async img(key){const d=await getDoc(doc(db,DATA,key));return d.exists()?d.data().img:null},
+  async full(id){const d=await getDoc(doc(db,DATA,"sp_"+id));return d.exists()?d.data().img:null},
   async linked(){
     const g=async(c,n)=>{try{const d=await getDoc(doc(db,c,n));return d.exists()?(d.data().m||{}):{}}catch(e){return {}}};
     const [sp,cp,dl]=await Promise.all([getDocs(query(collection(db,META),where("kind","==","sp"))).then(q=>q.docs.map(d=>{const x=d.data();return {id:d.id.slice(3),site:x.site||"",t:x.t||"",ts:x.ts||0}})).catch(()=>[]),g("buildingSupportTracker","sitePhotoRot"),g(META,"sitePhotoDel")]);
