@@ -1466,7 +1466,7 @@ function checkFonts(){FONTS.forEach(async f=>{try{const r=await document.fonts.l
 let fontNo=2;try{fontNo=parseInt(localStorage.getItem('bst_font'))||2}catch(e){}
 function applyFont(){document.body.classList.remove('f1','f2','f3','f4','f5','f6','f7','f8','f9','f10');document.body.classList.add('f'+fontNo)}
 window.setFont=v=>{fontNo=parseInt(v)||2;try{localStorage.setItem('bst_font',String(fontNo))}catch(e){}applyFont();const se=document.getElementById('fontSel');if(se)se.value=String(fontNo)};
-const TAB_DEF=[{k:'duration',l:'소요기간'},{k:'app',l:'사업신청'},{k:'chg',l:'사업변경'},{k:'inst',l:'설치확인'},{k:'calendar',l:'달력'},{k:'site',l:'현장별'},{k:'photo',l:'현장사진'},{k:'guide',l:'설치확인 가이드라인'},{k:'corp',l:'참여기업'}];function isFr(c){return c==='guide'||c==='photo'||c==='corp'};
+const TAB_DEF=[{k:'duration',l:'소요기간'},{k:'app',l:'사업신청'},{k:'chg',l:'사업변경'},{k:'inst',l:'설치확인'},{k:'calendar',l:'달력'},{k:'site',l:'현장별'},{k:'photo',l:'현장사진'},{k:'guide',l:'설치확인 가이드라인'},{k:'corp',l:'참여기업'},{k:'sdocs',l:'서류함'}];function isFr(c){return c==='guide'||c==='photo'||c==='corp'};
 function tabOrder(){let o=[];try{o=JSON.parse(localStorage.getItem('bst_taborder')||'[]')}catch(e){}
   const m=Object.fromEntries(TAB_DEF.map(t=>[t.k,t]));const r=[];o.forEach(k=>{if(m[k]){r.push(m[k]);delete m[k]}});TAB_DEF.forEach(t=>{if(m[t.k])r.push(t)});return r;}
 let _tabDrag=null;
@@ -1485,14 +1485,24 @@ window.addEventListener('message',e=>{const d=e.data;if(!d||typeof d!=='object')
   if('gh' in d&&window.innerWidth<=700&&!f.classList.contains('gfull')){f.dataset.h='1';f.style.height=Math.ceil(d.gh)+'px';}
   if('gviewer' in d&&window.innerWidth<=700){f.classList.toggle('gfull',!!d.gviewer);if(!d.gviewer&&f.dataset.h){}}});
 window.toggleFontSel=()=>{window._fsOpen=!window._fsOpen;const e=document.getElementById('gearMenu');if(e)e.style.display=window._fsOpen?'block':'none';};
+const SDOCS_URL='https://claude.ai/artifact/XYYSUG2abZua6Xx3FrHM8r';
+function rSdocs(){ /* 현장 서류함은 클로드 쪽 페이지라 이 안에 띄울 수 없어 새 창으로 엶 */
+  const L=[['서류현황','현장별 서류 목차 체크·메모'],['기본목차 설정','현장마다 쓰는 기본 목차'],['사진대지','현장 사진대지 PDF 만들기'],['제출서류','동의서·공문 값 넣기와 도장']];
+  return `<div style="max-width:720px;margin:18px auto;padding:22px 24px;background:#fff;border:1px solid #e3e6ea;border-radius:12px">
+  <div style="font-size:18px;font-weight:700;margin-bottom:6px">현장 서류함</div>
+  <div style="font-size:13px;color:#667;line-height:1.6;margin-bottom:14px">서류·도장·변경 내용은 현장 서류함에 저장돼요. 이 사이트와 저장하는 곳이 달라서 여기 값과 자동으로 이어지지는 않아요.<br>클로드에 로그인된 창에서 열려요.</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:16px">${L.map(([a,b])=>`<div style="border:1px solid #e3e6ea;border-radius:8px;padding:10px"><div style="font-size:14px;font-weight:600">${a}</div><div style="font-size:12px;color:#778">${b}</div></div>`).join('')}</div>
+  <a href="${SDOCS_URL}" target="_blank" rel="noopener" style="display:inline-block;padding:9px 18px;border-radius:8px;background:#1f6feb;color:#fff;font-weight:600;text-decoration:none">서류함 새 창으로 열기 ↗</a>
+  </div>`;
+}
 function render(){
   if(cv==='date')cv='duration';
   const fl=gf(),sites=gs();
   window._regBar='';
-  const ctHtml=(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261230i" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
+  const ctHtml=cv==='sdocs'?rSdocs():(isFr(cv))?'<iframe id="guideFrame" src="'+(cv==='photo'?'photos.html':cv==='corp'?'corp.html':'guide.html')+'?v=20261230i" style="width:100%;border:0;border-radius:10px;background:#fff" title="'+(cv==='photo'?'현장사진':cv==='corp'?'참여기업':'설치확인 가이드라인')+'"></iframe>':cv==='chg'?rChg():(cv==='app'||cv==='inst')?rHist(cv):rv(fl);
   const regBar=window._regBar||'';
   const years=getYears();
-  const showYr=!(cv==='calendar'||isFr(cv));
+  const showYr=!(cv==='calendar'||cv==='sdocs'||isFr(cv));
   const yrBar=showYr?`<div class="tb-left">${cv==='duration'?`<button class="yp${durAll?' on':''}" onclick="toggleDurAll()" title="모든 연도·차수를 한 화면에 요약해서 보기">📊 전체</button>`:''}${years.map(y=>`<button class="yp${y===selYear&&!(cv==='duration'&&durAll)?' on':''}" onclick="chgYear(${y})">${y}년</button>`).join('')}<span class="yp-sep"></span>${[0,1,2].map(r=>`<button class="rp${r===selRound&&!(cv==='duration'&&durAll)?' on':''}" onclick="chgRound(${r})">${r===0?'전체':r+'차'}</button>`).join('')}${cv==='inst'?regBar:''}</div>`:'';
   let h=`<div class="header"><div class="hd-l">${siteTitleImg?`<img class="site-title-img" ondblclick="openDataMenu()" src="${siteTitleImg}" alt="${esc(siteTitle)}" title="${esc(siteTitle)}">`:`<div class="site-title" ondblclick="openDataMenu()" style="color:${siteTitleColor}" contenteditable="true" spellcheck="false" title="눌러서 제목 수정 (Enter로 저장) · 더블클릭: 데이터 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur()}" onblur="setSiteTitle(this.textContent);this.textContent=siteTitle">${esc(siteTitle)}</div>`}<span class="hd-tools"><label class="hd-t" title="제목 글자색 바꾸기">🎨<input type="color" value="${siteTitleColor}" oninput="setTitleColor(this.value,false)" onchange="setTitleColor(this.value,true)"></label><button class="hd-t" onclick="pickTitleImg()" title="이미지로 제목 넣기">🖼</button>${siteTitleImg?'<button class="hd-t" onclick="clearTitleImg()" title="이미지 빼고 글자 제목으로">✕</button>':''}</span></div><button class="gear" onclick="toggleFontSel()" title="글꼴 설정">⚙</button>
   <div id="gearMenu" class="gear-menu" style="display:${window._fsOpen?'block':'none'}"><div class="gm-t">글꼴</div><select id="fontSel" class="font-sel" onchange="setFont(this.value)" title="글꼴 바꾸기">${FONTS.map((f,i)=>`<option value="${i+1}"${String(fontNo)===String(i+1)?' selected':''}>${f[0]}${f.ok===false?' (글꼴 파일 없음)':''}</option>`).join('')}</select><div class="gm-t">계정</div><div class="gm-r" style="margin-bottom:8px"></div><div class="gm-t">데이터 보관</div><div class="gm-r"><button class="btn btn-icon btn-bk" onclick="exportData()" title="데이터 백업 파일로 저장">💾 백업</button><button class="btn btn-icon btn-rs" onclick="importBackup()" title="백업 파일로 복원">📂 복원</button></div></div>
