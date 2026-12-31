@@ -385,7 +385,7 @@ document.addEventListener('click',e=>{
   const ch=e.target.closest('[data-chk]');if(ch){chkOpen=!chkOpen;$('chb').hidden=!chkOpen;const ar=ch.querySelector('.arw');if(ar)ar.textContent=chkOpen?'▴':'▾';return;}
   const cfd=e.target.closest('[data-cfold]');if(cfd){delete EXC[M.sites[cur].name+'|'+cfd.dataset.cfold];const y=scrollY;drawSite();scrollTo(0,y);return}
   const ct=e.target.closest('[data-ci]');if(ct&&ct.querySelector('.more')){EXC[M.sites[cur].name+'|'+ct.dataset.ci]=1;const y=scrollY;drawSite();scrollTo(0,y);return}
-  if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};openLB(v.p,+ct.dataset.i,it[1]);return;}
+  if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci),v={p:effP(s.name,it[0])};if(e.pointerType!=='mouse')openLB(v.p,+ct.dataset.i,it[1]);return;}
   const gbg=e.target.closest('[data-gbig]');if(gbg){e.stopPropagation();openGV(gbg.dataset.gbig);return}
   const gfd=e.target.closest('[data-gfold]')||(e.target.closest('.gx .gh')&&!e.target.closest('button')?{dataset:{gfold:e.target.closest('.gx').dataset.g}}:null);if(gfd){e.stopPropagation();SEL.clear();SELM=false;delete EXG[M.sites[cur].name+'|'+gfd.dataset.gfold];const y=scrollY;drawSite();scrollTo(0,y);return}
   const redraw=()=>{const y=scrollY;drawSite();scrollTo(0,y)};
@@ -394,10 +394,14 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-gnone]')){SEL.clear();redraw();return}
   if(e.target.closest('[data-gpin]')){if(!SEL.size){alert('먼저 사진을 선택하세요');return}$('pmh').textContent='선택한 '+SEL.size+'장을 넣을 카드';$('pml').innerHTML=allItems().map(it=>`<button class="it" data-pms="${it[0]}"><span class="ck"></span>${esc(it[1])}</button>`).join('');$('pm').classList.add('on');return}
   if(e.target.closest('[data-gdel]')){if(!SEL.size||!PU)return;if(!confirm('선택한 '+SEL.size+'장을 삭제할까요?\n(목록에서 지워지며, 현장 아래쪽 "삭제한 사진 보기"에서 복원할 수 있습니다)'))return;const sn=M.sites[cur].name;SEL.forEach(f=>delSet(sn,f,1));SEL.clear();drawSites();redraw();return}
-  const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx),f=g.photos[+gxt.dataset.i];if(SELM||e.ctrlKey||e.metaKey){if(!SELM)SELM=true;if(SEL.has(f))SEL.delete(f);else SEL.add(f);redraw();return}openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
+  const gxt=e.target.closest('.gxt');if(gxt){const sx=M.sites[cur],g=sx.groups.find(x=>x.id===gxt.dataset.gx),f=g.photos[+gxt.dataset.i];if(SELM||e.ctrlKey||e.metaKey){if(!SELM)SELM=true;if(SEL.has(f))SEL.delete(f);else SEL.add(f);redraw();return}if(e.pointerType!=='mouse')openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
   const gc=e.target.closest('.gc');if(gc){if(gc.classList.contains('gx'))return;SEL.clear();SELM=false;Object.keys(EXG).forEach(k=>{if(k.startsWith(M.sites[cur].name+'|'))delete EXG[k]});EXG[M.sites[cur].name+'|'+gc.dataset.g]=1;const y=scrollY;drawSite();scrollTo(0,y);const n=document.querySelector('.gc.gx[data-g="'+gc.dataset.g+'"]');if(n&&n.scrollIntoView)n.scrollIntoView({block:'nearest'});return;}
-  const th=e.target.closest('[data-gv]');if(th){const s=M.sites[cur],g=s.groups.find(x=>x.id===th.dataset.gv);openLB(g.photos,+th.dataset.i,gtitle(g));return;}
+  const th=e.target.closest('[data-gv]');if(th){const s=M.sites[cur],g=s.groups.find(x=>x.id===th.dataset.gv);if(e.pointerType!=='mouse')openLB(g.photos,+th.dataset.i,gtitle(g));return;}
 });
+document.addEventListener('dblclick',e=>{if(!M||cur<0||e.ctrlKey||e.metaKey||e.shiftKey||SELM||$('lb').classList.contains('on'))return;const t=e.target;if(!t.closest)return;
+  const ct=t.closest('[data-ci][data-i]');if(ct){const s=M.sites[cur],it=allItems().find(x=>x[0]===ct.dataset.ci);if(it){openLB(effP(s.name,it[0]),+ct.dataset.i,it[1])}return}
+  const gxt=t.closest('.gxt');if(gxt){const g=M.sites[cur].groups.find(x=>x.id===gxt.dataset.gx);if(g)openLB(g.photos,+gxt.dataset.i,gtitle(g));return}
+  const th=t.closest('[data-gv]');if(th){const g=M.sites[cur].groups.find(x=>x.id===th.dataset.gv);if(g)openLB(g.photos,+th.dataset.i,gtitle(g))}});
 $('gvBack').onclick=closeGV;
 $('lbX').onclick=closeLB;$('lbP').onclick=()=>step(-1);$('lbN').onclick=()=>step(1);
 $('lb').addEventListener('click',e=>{if(e.target.id==='lbStage'&&moved<10&&z===1)closeLB();});
